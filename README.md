@@ -1,3 +1,13 @@
+# NOVA V3.0.4 — Unified Window Chrome (source release candidate)
+
+This patch extends the shared theme-matched caption to Add/Edit Task, Settings, all dashboard-owned forms, Productivity, Focus and timer settings, plus application-owned OK and Yes/No messages (including the GitHub update confirmation). The robot stays frameless. The operating system file/folder dialogs and emergency startup/recovery or standalone updater failures retain their native appearance. No task schema, renderer, scheduler or release workflow changes. The CS0136 test fix from the GitHub build is included.
+
+## Updating the existing GitHub repository
+
+Use the changed-files ZIP (or selectively copy source files from the full package) into the existing working tree, keeping `.git` intact. Inspect `git status` and `git diff`, especially if you made additional changes after the 3.0.3 version bump. Commit only the intended changes, push to main, download and manually test the new build artifact, then use Actions > Build and release NOVA > Run workflow > main > publish. The workflow publishes `v3.0.4` only after build/tests pass. The local update repository is configured as `sharkherocamap-del/Nova`; CI continues to set it automatically. See Version/GITHUB_SETUP.md for the existing workflow.
+
+The native caption and modal interactions require real Windows testing; see Version/WINDOWS_CHECKLIST.md. No compiled executable is included in this source package.
+
 # NOVA V3.0.2 — GitHub Updates (source RC)
 
 See [GitHub setup guide](Version/GITHUB_SETUP.md) for repository setup, automatic builds and releases. GitHub-built packages embed the repository name automatically. Local builds use `UpdateRepository.txt`. Updates replace only NOVA.exe; the existing portable config remains unchanged. No account credentials or task data are sent.
@@ -9,9 +19,9 @@ Windows 10/11, Visual Studio 2022, WPF, C# 7.3, .NET Framework 4.8. Offline oper
 ## Build and upgrade
 1. Exit older NOVA from its tray and back up `%LOCALAPPDATA%\NOVA` to a separate folder.
 2. Extract this package. Install the Visual Studio .NET desktop development workload and .NET Framework 4.8 targeting pack if not already present (IT approval may be needed). No Developer Mode is needed.
-3. From Developer Command Prompt for VS 2022, run `BuildPortable.cmd`. It builds Release, runs `Tests\RunTests.cmd`, and stages `dist\NOVA-3.0.1\NOVA.exe` only after a successful rebuild, console tests and packaging. The previous canonical folder is retained as `dist\NOVA-3.0.1.previous` (replacing the older previous folder). Build/test logs are in `dist` and the successful portable folder. `BUILD-VERIFIED.txt` is written only after success and removed before a rebuild. Failed staging is not a release; check the exit code and marker.
+3. From Developer Command Prompt for VS 2022, run `BuildPortable.cmd`. It builds Release, runs `Tests\RunTests.cmd`, and stages `dist\NOVA-3.0.4\NOVA.exe` only after a successful rebuild, console tests and packaging. The previous canonical folder is retained as `dist\NOVA-3.0.4.previous` (replacing the older previous folder). Build/test logs are in `dist` and the successful portable folder. `BUILD-VERIFIED.txt` is written only after success and removed before a rebuild. Failed staging is not a release; check the exit code and marker.
 4. Alternatively build `NOVA.csproj` in Release and launch `bin\Release\net48\NOVA.exe`. The resulting executable is not bundled here. Runtime requires .NET Framework 4.8.
-5. Existing data stays in `%LOCALAPPDATA%\NOVA\tasks.json`. A one-time byte copy `before-v3.0.1.json` is attempted. V2.2 re-enables smart scheduling, pet animations and the work countdown when migrating an older schema; all seven selected optional modules are enabled. Existing tasks, recurrence configuration, timestamps, cosmetic credits and older dependency IDs are retained. The latter never block work. Do not open upgraded data with earlier versions; unknown fields may be dropped.
+5. Existing data stays in `%LOCALAPPDATA%\NOVA\tasks.json`. A one-time byte copy `before-v3.0.4.json` is attempted. V2.2 re-enables smart scheduling, pet animations and the work countdown when migrating an older schema; all seven selected optional modules are enabled. Existing tasks, recurrence configuration, timestamps, cosmetic credits and older dependency IDs are retained. The latter never block work. Do not open upgraded data with earlier versions; unknown fields may be dropped.
 
 ## V3.0.1 — Compact Neon UI
 - Dashboard and Productivity use a matching 30-DIP client caption instead of the native light title bar. Native resize hit testing, drag/double-click caption, maximize/restore and close remain available; main dashboard can also minimize. Other dialogs keep their normal system title bars.

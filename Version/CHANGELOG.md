@@ -1,3 +1,14 @@
+## V3.0.4 — Unified Window Chrome (source RC)
+
+- Applies shared 32-DIP themed title bar to dashboard, Productivity, Focus, all dashboard-created forms, and nested timer settings. Uses accent title text, subtle divider, themed hover states and red close hover. Native caption dragging and resize hit testing retained. Modal forms omit minimize; resizable forms retain maximize/restore and close. Main dashboard keeps minimize as well.
+- Adds themed application-owned OK and Yes/No dialogs (task validation, delete/archive, backup, settings, and update prompts). Yes/No defaults to No; Escape or close cannot approve a destructive action. Startup/recovery emergency messages, updater-helper failures, and OS file pickers retain native appearance. Robot remains frameless.
+- Includes previously reported CS0136 lambda rename in LogicTests.cs. Sets project/manifest version to 3.0.4 and configures local GitHub update repository; GitHub Actions workflow remains byte-identical.
+- No new task features, schema changes, timers or dependencies. Runtime window chrome and dialog tests pending on Windows.
+
+## V3.0.3 — Automatic update test (user-directed version bump)
+
+- Version-only update test requested in the GitHub setup workflow. No new feature changes supplied. Publication and installed-update result have not been independently checked in this environment.
+
 ## V3.0.2 — GitHub Updates (source RC)
 
 - Added hourly and manual GitHub Releases checks, a clickable robot Update badge, explicit installation confirmation and SHA-256/assembly version validation.

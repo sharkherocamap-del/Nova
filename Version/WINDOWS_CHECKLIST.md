@@ -1,16 +1,21 @@
-# NOVA 3.0.1 RC2 — Windows acceptance checklist
+# NOVA 3.0.4 — Windows acceptance checklist
 
 Run on the target Windows 10/11 PC, using disposable test data or a separate Windows user. Back up `%LOCALAPPDATA%\NOVA` first. Record Windows build, .NET Framework version, screen scaling/monitor layout, CPU, GPU and NOVA configuration. Mark each item Pass/Fail/Not tested with notes and reproduction steps. Never test corruption against your only copy.
 
 | Area | Check | Expected result |
 |---|---|---|
+| Unified chrome | Open Add/Edit Task, Settings, More tools, feature manager, templates, activity log, attachments, board/column manager, task transfer, name prompt, appearance, Pet, desktop settings, smart reminders, briefing, Productivity tabs, Focus and nested timer settings | All NOVA forms have theme-matched 32-DIP captions, no pale native top strip; child ownership and focus preserved |
+| Title bar interactions | Try each form in both themes; drag caption, resize each edge, maximize/restore, close; minimize main dashboard | Working controls, readable text; maximize/restore does not cover taskbar; modal forms close back to owner; robot unaffected |
+| Themed messages | Trigger validation, delete/archive confirmations, restore confirmations, tray update prompt; try Enter, Escape and close; try explicit Yes and No | Theme matches current setting; No is default for Yes/No; Escape and close never approve; explicit Yes only performs action; OK closes alerts; long text scrolls |
+| Native exceptions | Open file picker, backup path picker, and test duplicate launch | System-provided window remains native; startup/helper failures remain usable even when WPF theme cannot load |
+| GitHub update | After successful build, publish v3.0.4 and update from v3.0.3 in a writable install folder | Correct version and digest, old EXE backup, local data retained; subsequent update dialogs use themed chrome |
 | UI hotfix | Open dashboard and Productivity in both themes; drag caption, double-click caption, use maximize/restore and close; minimize dashboard | Theme-matched caption, no pale OS strip on these two windows; no clipped controls, taskbar remains accessible, resize works |
 | Selected tabs | Switch all three Productivity tabs repeatedly with mouse and keyboard, for each accent and theme | Selected accent background with dark ink in dark mode / white ink in light mode; inactive tab and selected content text remain readable |
 | Dropdowns | Workspace/category, Productivity range/filter and settings; click, arrow keys, Escape and outside click; scroll long list | No pale rectangle or white-on-white text; selection updates correctly and popup closes; long names accessible |
 | Compact board | Open at approximately 1084×730, create at least 8 tasks in one lane; compare old and new layout; resize and scroll | More complete cards visible than RC1; no percentage bar; task title, due metadata, drag grip and action buttons visible; scrollbars theme-aware |
 | Compact cards | Add long title, multiline notes, tags, subtasks and attachments; hover, edit, start, complete, reopen, move, archive and undo | Truncated text only in display; full saved text present; actions still work; no unwanted data loss |
 | Robot toggle | Click robot twice, repeat, minimize dashboard then click, drag robot, open a modal dialog, click reminder and mini-widget task | First click opens/restores, second hides; drag does not toggle; modal stays safe; reminder/task links open only; click-through behavior unchanged |
-| Build | Developer Command Prompt: BuildPortable.cmd | Clean Release build, console tests pass, canonical dist\NOVA-3.0.1 published; fresh BUILD-VERIFIED.txt and build/test logs; no successful-build marker after a failed rebuild |
+| Build | Developer Command Prompt: BuildPortable.cmd | Clean Release build, console tests pass, canonical dist\NOVA-3.0.4 published; fresh BUILD-VERIFIED.txt and build/test logs; no successful-build marker after a failed rebuild |
 | Startup | Launch, restart, second launch, exit via tray | One instance in current session, no blank window or orphan tray icon, saved tasks retained |
 | Migration | Restore disposable V2.7 JSON | Boards, columns, titles, subtasks, recurrence, attachments, timestamps, settings, credits and neon theme preserved |
 | Kanban | Add/edit/move/complete/reopen/pin/archive, filters and multiple boards | Correct columns and history; no unintended duplication; undo/redo and successor generation consistent |

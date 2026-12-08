@@ -65,7 +65,8 @@ partial class Dashboard {
   var enabled=Check(p,L("Enable desktop wandering","Bật robot đi dạo"),c.S.WanderEnabled);
   var minutes=Field(p,L("Begin after inactivity (1–30 minutes)","Bắt đầu sau khi không thao tác (1–30 phút)"),c.S.WanderIdleMinutes.ToString());
   var speed=Field(p,L("Movement speed (15–100 logical pixels/sec)","Tốc độ di chuyển (15–100 pixel logic/giây)"),c.S.WanderSpeed.ToString());
-  var freq=Choice(p,L("Frequency (Rarely 15–30m, Occasionally 5–15m, Frequently 1–5m)","Tần suất (hiếm 15–30p, thỉnh thoảng 5–15p, thường 1–5p)"),WanderRules.Frequencies,c.S.WanderFrequency);
+  var freq=Choice(p,L("Frequency (Rarely 15–30m, Occasionally 5–15m, Frequently 1–5m, Test 10s)","Tần suất (hiếm 15–30p, thỉnh thoảng 5–15p, thường 1–5p)"),WanderRules.Frequencies,c.S.WanderFrequency);
+  Label(p,L("Test (10 seconds): overrides idle to 5 seconds and repeats 10 seconds after a normal return. Use only for testing; switch back afterwards.","Chế độ thử: chờ 5 giây không thao tác và lặp lại sau 10 giây. Hãy đổi lại sau khi thử."));
   var area=Choice(p,L("Movement area","Khu vực di chuyển"),WanderRules.Areas,c.S.WanderArea);
   var home=Check(p,L("Return home automatically after exploring","Tự về chỗ cũ sau khi đi dạo"),c.S.WanderReturnHome);
   Label(p,L("Any keyboard or mouse activity always sends NOVA home with a Back to work! bubble. The current monitor is used; foreground windows are avoided where possible.","Khi dùng bàn phím hoặc chuột, NOVA luôn trở về chỗ cũ và hiện lời nhắc. Robot chỉ đi trên màn hình hiện tại và cố tránh cửa sổ đang hoạt động."));

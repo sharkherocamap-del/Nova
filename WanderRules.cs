@@ -4,9 +4,12 @@ namespace Nova {
 // Logical desktop coordinates, independent of WPF and wall-clock time.
 public static class WanderRules {
  public static readonly string[] Areas={"Screen edges","Bottom edge","Entire screen"};
- public static readonly string[] Frequencies={"Rarely","Occasionally","Frequently"};
+ public const string TestFrequency="Test (10 seconds)";
+ public static readonly string[] Frequencies={"Rarely","Occasionally","Frequently",TestFrequency};
  public static void Normalize(State s){s.WanderIdleMinutes=Math.Max(1,Math.Min(30,s.WanderIdleMinutes));s.WanderSpeed=Math.Max(15,Math.Min(100,s.WanderSpeed));if(Array.IndexOf(Areas,s.WanderArea)<0)s.WanderArea=Areas[0];if(Array.IndexOf(Frequencies,s.WanderFrequency)<0)s.WanderFrequency=Frequencies[1];}
- public static int DelaySeconds(string frequency,Random rng){return frequency=="Rarely"?rng.Next(900,1801):frequency=="Frequently"?rng.Next(60,301):rng.Next(300,901);}
+ public static int DelaySeconds(string frequency,Random rng){return frequency==TestFrequency?10:frequency=="Rarely"?rng.Next(900,1801):frequency=="Frequently"?rng.Next(60,301):rng.Next(300,901);}
+ public static uint IdleThresholdMilliseconds(string frequency,int minutes){return frequency==TestFrequency?5000u:(uint)(Math.Max(1,Math.Min(30,minutes))*60000);}
+ public static int RetrySeconds(string frequency){return frequency==TestFrequency?3:30;}
  public static uint IdleMilliseconds(uint now,uint last){return unchecked(now-last);}
  public static double RushSpeed(double speed){return Math.Max(240,Math.Min(500,speed*5));}
  public struct Point {public double X,Y;public Point(double x,double y){X=x;Y=y;}public double Distance(Point p){double x=X-p.X,y=Y-p.Y;return Math.Sqrt(x*x+y*y);}}
@@ -28,6 +31,13 @@ public static class WanderRules {
    return via.Distance(home)<.01?new[]{home,dest}:new[]{home,via,dest};
   }return null;
  }
+}
+public sealed class WanderSchedule {
+ public double Due {get;private set;}
+ public bool Ready(double now){return now>=Due;}
+ public void Reset(){Due=0;}
+ public void Complete(double now,string frequency,Random rng){Due=now+WanderRules.DelaySeconds(frequency,rng);}
+ public void Retry(double now,string frequency){Due=now+WanderRules.RetrySeconds(frequency);}
 }
 public sealed class WanderMotion {
  public enum Phase { Home, Outbound, Exploring, Returning, Rushing }

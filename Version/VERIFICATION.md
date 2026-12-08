@@ -1,3 +1,7 @@
+# Alpha 1 Hotfix 1 — verification
+
+Based on the exact distributed Alpha 1 source ZIP. Source inspection identified stationary hover as an indefinite eligibility gate, potential animation callback reentry, and silent route/priority deferrals. User's actual blocker is unconfirmed. The repeat schedule is now explicitly monotonic and rearmed on completion. New C# tests cover five complete cycles, route retry, reset and test-mode idle/cooldown behavior; Windows compilation and execution remain pending. No new timer, dependencies or state fields. Original verification below is historical and does not certify this hotfix.
+
 # NOVA V3.1 Alpha 1 — Wandering Engine verification
 
 Baseline: supplied V3.0.4 GitHub source ZIP. The prior CS0136 test fix is retained. The live repository was not accessed or modified. This is a source-only experimental build.

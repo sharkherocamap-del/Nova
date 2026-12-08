@@ -1,3 +1,10 @@
+# Alpha 1 Hotfix 1 — Repeat wandering
+
+- [ ] Select Test (10 seconds), Entire screen, automatic return ON; close dashboard and minimize applications. Leave input untouched until at least three excursions complete, including 10-second home cooldowns. A trip itself can take additional time.
+- [ ] Repeat with the stationary cursor over the robot's home position; stationary hover alone must not block trips. Move cursor during outbound/dwell/return and check direct return and one Back to work bubble.
+- [ ] Tray > Wandering status (debug): verify normal returns and trip counts increment; inspect last block and cooldown. Opening menu counts as input; the diagnostic is a snapshot, not a passive live monitor.
+- [ ] Try with foreground maximized, visible reminder, work timer or dashboard; each blocks motion with a readable reason. Close the blocker and verify retry resumes without restarting. Restore normal frequency after testing.
+
 # V3.1 Alpha 1 — Additional manual checks
 
 - [ ] Build on GitHub branch `alpha/nova-3.1` and download `nova-windows`; confirm no stable release is published, even with publish requested from main for a preview version.

@@ -12,7 +12,7 @@ using WF=System.Windows.Forms;
 namespace Nova {
 class Robot:Window {
  readonly WanderMotion wander=new WanderMotion();readonly System.Diagnostics.Stopwatch wanderClock=System.Diagnostics.Stopwatch.StartNew();
- readonly Border wanderNotice;double lastWanderTick,nextWander,nextProbe,wanderNoticeUntil;uint wanderInput;
+ readonly Border wanderNotice;readonly WanderSchedule wanderSchedule=new WanderSchedule();double lastWanderTick,nextProbe,wanderNoticeUntil;uint wanderInput; bool animating; int wanderTrips,wanderNormal,wanderRush,wanderCancelled; string wanderStatus="Waiting for first check",wanderLastEvent="None",wanderLastBlock="None";
  readonly Core c; readonly Canvas canvas; public readonly Face Head; readonly Border bubble; readonly TextBlock message,workLabel; readonly Button updateBadge; readonly StackPanel panel;readonly ScrollViewer panelScroll;DateTime lastInteraction=DateTime.Now;double lastHeadOpacity=-1;bool panelHover;int panelGeneration,visibilityGeneration;bool fadingOut; readonly DispatcherTimer anim; readonly Random random=new Random();
  double ax,ay,hw,hh,left,top; WF.Screen screen; HwndSource source; string topology=""; public bool FullscreenHidden {get;private set;} public bool ClickThroughActive {get;private set;} bool dragging,moved,hovering; Point start; string alert="",idle="Idle"; DateTime nextIdle,idleUntil,nextBlink,blinkUntil,celebrateUntil,talkUntil; double motionClock; bool secondBlink; DateTime lastPose=DateTime.MinValue;
  public Robot(Core core){c=core;WindowStyle=WindowStyle.None;AllowsTransparency=true;Background=Brushes.Transparent;ResizeMode=ResizeMode.NoResize;ShowInTaskbar=false;ShowActivated=false;Topmost=c.S.Top;WindowStartupLocation=WindowStartupLocation.Manual;
@@ -73,31 +73,51 @@ class Robot:Window {
  public static void PlaySound(bool late){try{if(late)System.Media.SystemSounds.Exclamation.Play();else System.Media.SystemSounds.Asterisk.Play();}catch(System.ComponentModel.Win32Exception){}catch(InvalidOperationException){}}
  void ResetIdle(){var now=DateTime.Now;idle="Idle";idleUntil=now;nextIdle=now.AddSeconds(Personality.IdleDelay(c.S.PersonalityMode,random));nextBlink=now.AddSeconds(random.Next(3,8));blinkUntil=DateTime.MinValue;secondBlink=false;}
  // Only the saved home anchor is persisted; movement coordinates are transient.
- public void StopWandering(bool returnHome=true){nextProbe=wanderClock.Elapsed.TotalSeconds+.5;bool active=wander.Active;bool notice=wanderNotice.Visibility==Visibility.Visible;if(active){if(returnHome){ax=wander.Home.X;ay=wander.Home.Y;}wander.Reset();nextWander=wanderClock.Elapsed.TotalSeconds+WanderRules.DelaySeconds(c.S.WanderFrequency,random);}wanderNotice.Visibility=Visibility.Collapsed;wanderNoticeUntil=0;if(active||notice)LayoutRobot();}
- public void ApplyWandering(){StopWandering();WanderRules.Normalize(c.S);nextWander=0;nextProbe=0;lastWanderTick=wanderClock.Elapsed.TotalSeconds;Animate();}
+ public void StopWandering(bool returnHome=true){bool active=wander.Active;bool notice=wanderNotice.Visibility==Visibility.Visible;if(active){if(returnHome){ax=wander.Home.X;ay=wander.Home.Y;}wander.Reset();wanderCancelled++;wanderLastEvent="Interrupted by higher priority / manual action";wanderSchedule.Complete(wanderClock.Elapsed.TotalSeconds,c.S.WanderFrequency,random);}wanderNotice.Visibility=Visibility.Collapsed;wanderNoticeUntil=0;if(active||notice){nextProbe=wanderClock.Elapsed.TotalSeconds+.5;LayoutRobot();}}
+ public void ApplyWandering(){StopWandering();WanderRules.Normalize(c.S);wanderSchedule.Reset();nextProbe=0;lastWanderTick=wanderClock.Elapsed.TotalSeconds;Animate();}
+ string WanderBlock(DateTime now,bool suppressed){
+  if(!c.S.WanderEnabled)return "Wandering disabled";
+  if(!c.S.AnimateRobot||c.S.PersonalityMode=="Minimal")return "Animation disabled / Minimal personality";
+  if(!IsVisible||fadingOut||c.SessionSuspended||FullscreenHidden||c.S.Hidden||!c.S.CompanionModule)return "Robot hidden / fullscreen / standby";
+  if(ClickThroughActive)return "Click-through enabled";
+  if(c.Work.Active)return "Work or focus timer active";
+  if(alert!="")return "Task reminder visible";
+  if(updateBadge.Visibility==Visibility.Visible)return "Update notification visible";
+  if(now<celebrateUntil)return "Celebrating";
+  if(c.Dash!=null&&c.Dash.IsVisible&&c.Dash.WindowState!=WindowState.Minimized)return "Dashboard open";
+  if(Head.ContextMenu!=null&&Head.ContextMenu.IsOpen)return "Robot menu open";
+  if(suppressed)return "Reminders paused / snoozed / quiet hours / focus";
+  return null;
+ }
+ public string WanderingStatus(){double clock=wanderClock.Elapsed.TotalSeconds;uint stamp,idleMs;string input=DesktopNative.InputStamp(out stamp,out idleMs)?(idleMs/1000.0).ToString("0.0")+" s":"Unavailable";return "Alpha 1 Hotfix 1\nState: "+wander.Mode+"\nLast scheduler check: "+wanderStatus+"\nLast blocking reason: "+wanderLastBlock+"\nLast event: "+wanderLastEvent+"\nTrips started: "+wanderTrips+" | Normal returns: "+wanderNormal+" | Input returns: "+wanderRush+" | Cancelled: "+wanderCancelled+"\nCooldown / retry remaining: "+Math.Max(0,wanderSchedule.Due-clock).ToString("0.0")+" s\nCurrent idle: "+input+" (opening this status uses the mouse)\nFrequency: "+c.S.WanderFrequency+"\nIdle threshold: "+WanderRules.IdleThresholdMilliseconds(c.S.WanderFrequency,c.S.WanderIdleMinutes)/1000+" s\nHome: "+(wander.Active?wander.Home.X:ax).ToString("0")+", "+(wander.Active?wander.Home.Y:ay).ToString("0");}
  void TickWander(DateTime now,bool suppressed){
   double clock=wanderClock.Elapsed.TotalSeconds,dt=clock-lastWanderTick;lastWanderTick=clock;
-  if(dragging)return;
-  bool blocked=!c.S.WanderEnabled||!c.S.AnimateRobot||c.S.PersonalityMode=="Minimal"||suppressed||!IsVisible||fadingOut||c.SessionSuspended||FullscreenHidden||c.S.Hidden||!c.S.CompanionModule||ClickThroughActive||c.Work.Active||alert!=""||updateBadge.Visibility==Visibility.Visible||now<celebrateUntil||(c.Dash!=null&&c.Dash.IsVisible&&c.Dash.WindowState!=WindowState.Minimized)||(Head.ContextMenu!=null&&Head.ContextMenu.IsOpen);
-  if(blocked){StopWandering();return;}
+  if(dragging){wanderStatus="Dragging";return;}
+  string blocked=WanderBlock(now,suppressed);
+  if(blocked!=null){wanderStatus=blocked;wanderLastBlock=blocked;StopWandering();return;}
   if(wanderNotice.Visibility==Visibility.Visible&&!wander.Active&&clock>=wanderNoticeUntil){wanderNotice.Visibility=Visibility.Collapsed;LayoutRobot();}
-  if(!wander.Active&&(clock<nextWander||clock<nextProbe||hovering||panelHover))return;
-  nextProbe=clock+.5;uint stamp,idleMs;if(!DesktopNative.InputStamp(out stamp,out idleMs)){StopWandering();nextWander=clock+30;return;}
+  // Hover flags can remain true while the cursor is stationary or the window moves beneath it.
+  // Only actual session input gates a new trip. A stationary hover must not latch the scheduler.
+  if(!wander.Active){if(!wanderSchedule.Ready(clock)){wanderStatus="Waiting for next excursion / route retry";return;}if(clock<nextProbe)return;}
+  nextProbe=clock+.5;uint stamp,idleMs;if(!DesktopNative.InputStamp(out stamp,out idleMs)){wanderStatus=wanderLastBlock="Windows idle input unavailable";StopWandering();wanderSchedule.Retry(clock,c.S.WanderFrequency);return;}
   if(wander.Active){
-   if(stamp!=wanderInput||idleMs<1000){if(wander.Rush()){wanderNotice.BorderBrush=PanelAccent();((TextBlock)wanderNotice.Child).Text=L("Back to work!","Quay lại làm việc!");wanderNotice.Visibility=Visibility.Visible;wanderNoticeUntil=double.PositiveInfinity;Touch();LayoutRobot();}} 
+   if(stamp!=wanderInput||idleMs<1000){if(wander.Rush()){wanderLastEvent="Input detected: rushing home";wanderNotice.BorderBrush=PanelAccent();((TextBlock)wanderNotice.Child).Text=L("Back to work!","Quay lại làm việc!");wanderNotice.Visibility=Visibility.Visible;wanderNoticeUntil=double.PositiveInfinity;Touch();LayoutRobot();}}
+   bool rushing=wander.Mode==WanderMotion.Phase.Rushing;
    bool changed=wander.Tick(dt,c.S.WanderSpeed);if(changed){ax=wander.Position.X;ay=wander.Position.Y;LayoutRobot();}
-   if(!wander.Active){nextWander=clock+WanderRules.DelaySeconds(c.S.WanderFrequency,random);if(wanderNotice.Visibility==Visibility.Visible)wanderNoticeUntil=clock+2.5;}
+   if(!wander.Active){if(rushing)wanderRush++;else wanderNormal++;wanderLastEvent=rushing?"Input return completed":"Normal return completed";wanderSchedule.Complete(clock,c.S.WanderFrequency,random);wanderStatus="Waiting for next excursion";if(wanderNotice.Visibility==Visibility.Visible)wanderNoticeUntil=clock+2.5;}
+   else wanderStatus=wander.Mode.ToString();
    return;
   }
-  if(wanderNotice.Visibility==Visibility.Visible||idleMs<(uint)(c.S.WanderIdleMinutes*60000))return;
-  // Recheck the foreground window when planning a trip, not every animation frame.
-  if(c.S.HideFullscreen&&DesktopNative.Fullscreen(screen)){nextWander=clock+10;return;}
+  if(wanderNotice.Visibility==Visibility.Visible){wanderStatus="Return message visible";return;}
+  if(idleMs<WanderRules.IdleThresholdMilliseconds(c.S.WanderFrequency,c.S.WanderIdleMinutes)){wanderStatus="Waiting for inactivity";return;}
+  if(c.S.HideFullscreen&&DesktopNative.Fullscreen(screen)){wanderStatus=wanderLastBlock="Fullscreen foreground";wanderSchedule.Retry(clock,c.S.WanderFrequency);return;}
   var a=Area();var obstacle=new WanderRules.Box();int fl,ft,fr,fb;if(DesktopNative.ForegroundBounds(out fl,out ft,out fr,out fb)){var p=ToDip(fl,ft);var q=ToDip(fr,fb);obstacle=new WanderRules.Box(p.X,p.Y,q.X,q.Y);}
   var path=WanderRules.Route(new WanderRules.Point(ax,ay),new WanderRules.Box(a.Left,a.Top,a.Right,a.Bottom),hw,hh,c.S.WanderArea,obstacle,random);
-  if(path==null){nextWander=clock+30;return;}
-  wander.Start(path,c.S.WanderReturnHome);wanderInput=stamp;if(mini||bubble.Visibility==Visibility.Visible)ClearBubble(false,false);Touch();
+  if(path==null){wanderStatus=wanderLastBlock=obstacle.Valid?"No safe route around foreground window":"No suitable route in selected area";wanderSchedule.Retry(clock,c.S.WanderFrequency);return;}
+  wander.Start(path,c.S.WanderReturnHome);wanderTrips++;wanderLastEvent="Excursion started";wanderStatus="Outbound";wanderInput=stamp;if(mini||bubble.Visibility==Visibility.Visible)ClearBubble(false,false);Touch();
  }
- void Animate(){var now=DateTime.Now;bool suppressed=Rules.Suppressed(c.S,now);TickWander(now,suppressed);bool active=c.S.AnimateRobot&&!suppressed; if(active){if(now>=idleUntil)idle="Idle";if(now>=nextIdle){idle=c.S.PetModule?Pet.IdleMood(c.S,random.Next(100),random.Next(100)):Personality.IdleMood(c.S.PersonalityMode,random.Next(100));idleUntil=now.AddSeconds(Personality.ExpressionDuration(idle));nextIdle=now.AddSeconds(Personality.IdleDelay(c.S.PersonalityMode,random));}if(now>=nextBlink){blinkUntil=now.AddMilliseconds(160);if(!secondBlink&&Head.Live&&c.S.PersonalityMode!="Minimal"&&random.Next(6)==0){secondBlink=true;nextBlink=now.AddMilliseconds(350);}else{secondBlink=false;nextBlink=now.AddSeconds(random.Next(3,9));}if(!Head.Live||c.S.PersonalityMode=="Minimal"||anim.Interval.TotalMilliseconds>=125)blinkUntil=now.AddMilliseconds(300);}}
+ void Animate(){if(animating)return;animating=true;try{AnimateCore();}finally{animating=false;}}
+ void AnimateCore(){var now=DateTime.Now;bool suppressed=Rules.Suppressed(c.S,now);TickWander(now,suppressed);bool active=c.S.AnimateRobot&&!suppressed; if(active){if(now>=idleUntil)idle="Idle";if(now>=nextIdle){idle=c.S.PetModule?Pet.IdleMood(c.S,random.Next(100),random.Next(100)):Personality.IdleMood(c.S.PersonalityMode,random.Next(100));idleUntil=now.AddSeconds(Personality.ExpressionDuration(idle));nextIdle=now.AddSeconds(Personality.IdleDelay(c.S.PersonalityMode,random));}if(now>=nextBlink){blinkUntil=now.AddMilliseconds(160);if(!secondBlink&&Head.Live&&c.S.PersonalityMode!="Minimal"&&random.Next(6)==0){secondBlink=true;nextBlink=now.AddMilliseconds(350);}else{secondBlink=false;nextBlink=now.AddSeconds(random.Next(3,9));}if(!Head.Live||c.S.PersonalityMode=="Minimal"||anim.Interval.TotalMilliseconds>=125)blinkUntil=now.AddMilliseconds(300);}}
  else {idle="Idle";blinkUntil=DateTime.MinValue;}
  string mood=Personality.Resolve(suppressed,alert,now<celebrateUntil,hovering&&!dragging,c.S.HoverReaction,c.S.AnimateRobot,idle);bool blink=active&&now<blinkUntil&&alert==""&&mood!="Celebrate"&&mood!="Yawn"&&mood!="Wink";bool motion=active&&c.S.PersonalityMode!="Minimal";if(!suppressed&&alert==""&&!hovering&&now>=celebrateUntil&&c.Work.Active&&!c.Work.Paused&&(c.Work.Kind=="Short break"||c.Work.Kind=="Long break")){mood="Sleepy";motion=false;}bool talking=active&&alert!=""&&now<talkUntil;bool moving=motion||talking||(active&&mood=="Celebrate");
  if(!IsVisible||fadingOut)return;

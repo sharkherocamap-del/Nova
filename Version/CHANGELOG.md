@@ -1,3 +1,10 @@
+## V3.1 Alpha 1 — Hotfix 1 (3.1.0-alpha.1, manual preview rebuild)
+
+- User reported first outing and normal return worked, then no more wandering. Remove the persistent hover gate; actual Windows input still enforces idle eligibility and interrupts outings. Guard animation callbacks against reentry while moving WPF windows. Explicit monotonic cooldown/retry scheduler; repeated blocked checks no longer push the probe deadline forward.
+- Add opt-in Test (10 seconds) frequency: 5-second idle threshold, 10-second cooldown, 3-second route retries. Normal frequencies unchanged. Test choice is saved like other settings; switch back after testing.
+- Tray > Wandering status (debug) reports last scheduler state, last block/event, trip/return/cancellation counts, remaining cooldown and idle time. Foreground avoidance and other priority gates retained. Exact cause on user PC not established until runtime diagnostics.
+- Added five consecutive normal return/rearm tests and retry/idle threshold tests. No new timer or data schema; Windows build and repeat behavior pending. Alpha 2 remains reserved for return animations and touch reactions.
+
 ## V3.1 Alpha 1 — Wandering Engine (3.1.0-alpha.1)
 
 - Opt-in idle desktop wandering, configurable idle minutes, movement speed, frequency, movement area and automatic return. Current monitor bounds and foreground-window footprint checks at route planning; no route means defer. Home anchor remains unchanged unless the user manually drags the robot.

@@ -1,0 +1,66 @@
+using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Media3D;
+namespace Nova {
+// Native retained-mode WPF 3D. Geometry is generated once and shared; only
+// transforms, materials and the small visor drawing change during animation.
+sealed class LivingScene {
+ public readonly Viewport3D View;
+ readonly Model3DGroup head=new Model3DGroup();
+ readonly AxisAngleRotation3D yaw=new AxisAngleRotation3D(new Vector3D(0,1,0),0), pitch=new AxisAngleRotation3D(new Vector3D(1,0,0),0), roll=new AxisAngleRotation3D(new Vector3D(0,0,1),0);
+ readonly TranslateTransform3D bob=new TranslateTransform3D();
+ readonly GeometryModel3D shell,earL,earR,visor;
+ readonly Model3DGroup accessories=new Model3DGroup(),phones=new Model3DGroup(),wave=new Model3DGroup();
+ readonly AxisAngleRotation3D waveRotation=new AxisAngleRotation3D(new Vector3D(0,0,1),0);
+ readonly DirectionalLight rim=new DirectionalLight(Color.FromRgb(80,145,195),new Vector3D(.9,.25,1));
+ readonly MaterialGroup visorMaterial=new MaterialGroup();
+ readonly EmissiveMaterial display=new EmissiveMaterial();
+ readonly DiffuseMaterial baseVisor=new DiffuseMaterial(Brushes.Black);
+ static readonly MeshGeometry3D Ball=Surface(24,14,false), Screen=Surface(24,16,true), Ring=RingMesh();
+ static readonly Material Dark=Mat(Color.FromRgb(39,54,73),40), Metal=Mat(Color.FromRgb(119,148,174),65), Blue=Lit(Color.FromRgb(83,223,249)), Gold=Mat(Color.FromRgb(245,185,65),50), Pink=Mat(Color.FromRgb(240,114,156),35);
+ string skin="",accessory="",faceKey="";
+ bool focus;
+ public LivingScene(){
+  View=new Viewport3D{IsHitTestVisible=false,ClipToBounds=true};
+  View.Camera=new PerspectiveCamera(new Point3D(0,0,6.9),new Vector3D(0,0,-1),new Vector3D(0,1,0),27);
+  var world=new Model3DGroup();world.Children.Add(new AmbientLight(Color.FromRgb(105,115,135)));
+  world.Children.Add(new DirectionalLight(Color.FromRgb(245,248,255),new Vector3D(-.65,-.9,-1.3)));
+  world.Children.Add(rim);
+  world.Children.Add(new DirectionalLight(Color.FromRgb(95,100,125),new Vector3D(.8,-.35,-.5)));
+  var transforms=new Transform3DGroup();transforms.Children.Add(new RotateTransform3D(yaw));transforms.Children.Add(new RotateTransform3D(pitch));transforms.Children.Add(new RotateTransform3D(roll));transforms.Children.Add(bob);head.Transform=transforms;world.Children.Add(head);
+  shell=Ellipsoid(head,0,0,0,1.06,.90,.72,Metal);
+  earL=Ellipsoid(head,-1.04,0,0,.19,.34,.34,Metal);earR=Ellipsoid(head,1.04,0,0,.19,.34,.34,Metal);
+  foreach(double x in new[]{-1.14,1.14}){Ellipsoid(head,x,0,.035,.10,.26,.27,Dark);Ellipsoid(head,x,.015,.26,.065,.14,.06,Blue);}
+  Ellipsoid(head,0,.86,0,.065,.18,.065,Metal);Ellipsoid(head,0,1.02,0,.105,.105,.105,Blue);
+  visorMaterial.Children.Add(baseVisor);visorMaterial.Children.Add(new SpecularMaterial(new SolidColorBrush(Color.FromRgb(100,125,150)),75));visorMaterial.Children.Add(display);
+  visor=new GeometryModel3D(Screen,visorMaterial);head.Children.Add(visor);
+  head.Children.Add(accessories);head.Children.Add(phones);
+  Ellipsoid(wave,0,.16,0,.09,.25,.09,Metal);Ellipsoid(wave,0,.41,0,.14,.13,.09,Blue);
+  var wt=new Transform3DGroup();wt.Children.Add(new RotateTransform3D(waveRotation));wt.Children.Add(new TranslateTransform3D(1.16,-.27,.18));wave.Transform=wt;
+  var visual=new ModelVisual3D{Content=world};View.Children.Add(visual);
+ }
+ static Material Mat(Color c,double shine){var m=new MaterialGroup();m.Children.Add(new DiffuseMaterial(new SolidColorBrush(c)));m.Children.Add(new SpecularMaterial(new SolidColorBrush(Color.FromRgb(170,182,198)),shine));m.Freeze();return m;}
+ static Material Lit(Color c){var m=new MaterialGroup();m.Children.Add(new DiffuseMaterial(new SolidColorBrush(c)));m.Children.Add(new EmissiveMaterial(new SolidColorBrush(Color.FromArgb(170,c.R,c.G,c.B))));m.Freeze();return m;}
+ static GeometryModel3D Model(Model3DGroup parent,MeshGeometry3D mesh,Material mat,double x,double y,double z,double sx,double sy,double sz){var g=new Transform3DGroup();g.Children.Add(new ScaleTransform3D(sx,sy,sz));g.Children.Add(new TranslateTransform3D(x,y,z));var model=new GeometryModel3D(mesh,mat){Transform=g};parent.Children.Add(model);return model;}
+ static GeometryModel3D Ellipsoid(Model3DGroup p,double x,double y,double z,double sx,double sy,double sz,Material m){return Model(p,Ball,m,x,y,z,sx,sy,sz);}
+ static MeshGeometry3D Surface(int cols,int rows,bool visor){var m=new MeshGeometry3D();for(int j=0;j<=rows;j++){double v=(double)j/rows;for(int i=0;i<=cols;i++){double u=(double)i/cols;double a=(u-.5)*(visor?1.98:2*Math.PI),b=(.5-v)*(visor?1.36:Math.PI);if(visor){ // rounded corners; all vertices sit slightly outside shell
+ double edge=Math.Abs(2*u-1);b*=1-.16*Math.Pow(edge,8);
+ }double x=Math.Cos(b)*Math.Sin(a),y=Math.Sin(b),z=Math.Cos(b)*Math.Cos(a);m.Positions.Add(visor?new Point3D(x*1.078,y*.918,z*.738):new Point3D(x,y,z));var normal=visor?new Vector3D(x/1.078,y/.918,z/.738):new Vector3D(x,y,z);normal.Normalize();m.Normals.Add(normal);m.TextureCoordinates.Add(new Point(u,v));}}
+ for(int j=0;j<rows;j++)for(int i=0;i<cols;i++){int a=j*(cols+1)+i,b=a+cols+1;if(visor||j>0){m.TriangleIndices.Add(a);m.TriangleIndices.Add(b);m.TriangleIndices.Add(a+1);}if(visor||j<rows-1){m.TriangleIndices.Add(a+1);m.TriangleIndices.Add(b);m.TriangleIndices.Add(b+1);}}m.Freeze();return m;}
+ static MeshGeometry3D RingMesh(){var m=new MeshGeometry3D();const int n=32,k=8;for(int i=0;i<=n;i++){double a=2*Math.PI*i/n;for(int j=0;j<=k;j++){double b=2*Math.PI*j/k;double r=1+.075*Math.Cos(b);m.Positions.Add(new Point3D(r*Math.Cos(a),.075*Math.Sin(b),r*Math.Sin(a)));m.Normals.Add(new Vector3D(Math.Cos(a)*Math.Cos(b),Math.Sin(b),Math.Sin(a)*Math.Cos(b)));}}for(int i=0;i<n;i++)for(int j=0;j<k;j++){int a=i*(k+1)+j,b=a+k+1;foreach(int t in new[]{a,a+1,b,a+1,b+1,b})m.TriangleIndices.Add(t);}m.Freeze();return m;}
+ static Color Skin(string s){switch(s){case "Midnight":return Color.FromRgb(52,65,86);case "Mint":return Color.FromRgb(130,205,180);case "Sunset":return Color.FromRgb(227,151,105);case "Violet":return Color.FromRgb(169,145,217);case "Retro":return Color.FromRgb(211,192,153);case "Aurora":return Color.FromRgb(130,166,216);case "Solar":return Color.FromRgb(227,185,79);default:return Color.FromRgb(217,230,242);}}
+ void Cosmetics(string next,bool work){if(next==accessory&&focus==work)return;accessory=next;focus=work;accessories.Children.Clear();phones.Children.Clear();switch(next){case "Halo":Model(accessories,Ring,Gold,0,1.14,0,.59,.6,.59);break;case "Bow":Ellipsoid(accessories,-.59,.74,.45,.18,.095,.08,Pink);Ellipsoid(accessories,-.29,.74,.45,.18,.095,.08,Pink);Ellipsoid(accessories,-.44,.74,.49,.085,.085,.08,Gold);break;case "Crown":Model(accessories,Ring,Gold,.38,.78,.14,.28,1,.28);for(int i=0;i<5;i++){double a=2*Math.PI*i/5;Ellipsoid(accessories,.38+.23*Math.Cos(a),.93,.14+.23*Math.Sin(a),.065,.20,.065,Gold);}break;case "Star pin":for(int i=0;i<5;i++){double a=2*Math.PI*i/5;Ellipsoid(accessories,.7+.12*Math.Sin(a),.52+.12*Math.Cos(a),.48,.075,.075,.055,Gold);}Ellipsoid(accessories,.7,.52,.51,.105,.105,.055,Gold);break;}
+ if(work){foreach(double x in new[]{-1.15,1.15})Ellipsoid(phones,x,0,0,.16,.39,.37,Dark); // band is a vertical ring, mostly occluded by shell
+ var band=Model(phones,Ring,Dark,0,.02,0,1.09,.85,1.03);var g=new Transform3DGroup();g.Children.Add(new ScaleTransform3D(1.09,1,1.04));g.Children.Add(new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(1,0,0),90)));g.Children.Add(new TranslateTransform3D(0,.02,0));band.Transform=g;}
+ }
+ public void Update(Face f){if(f.Skin!=skin){skin=f.Skin;var material=Mat(Skin(skin),65);shell.Material=earL.Material=earR.Material=material;}
+ Cosmetics(f.Accessory,f.WorkFocus);yaw.Angle=f.Yaw;pitch.Angle=f.Pitch;roll.Angle=f.Mood=="Confused"?8:f.Motion?Math.Sin(f.MotionTime*.96)*1.8:0;bob.OffsetY=f.Motion?Math.Sin(f.MotionTime*1.12)*.035+(f.Mood=="Bounce"?Math.Abs(Math.Sin(f.MotionTime*3.6))*.065:0):0;
+ var light=f.Mood=="Overdue"?Color.FromRgb(180,55,65):f.Mood=="Reminder"?Color.FromRgb(185,125,55):f.Mood=="Celebrate"?Color.FromRgb(65,175,110):Color.FromRgb(80,145,195);if(rim.Color!=light)rim.Color=light;
+ bool waving=f.Mood=="Wave";if(waving&&!head.Children.Contains(wave))head.Children.Add(wave);else if(!waving&&head.Children.Contains(wave))head.Children.Remove(wave);if(waving)waveRotation.Angle=-20+Math.Sin(f.MotionTime*9)*22;
+ var key=f.Mood+"|"+f.Blink+"|"+f.Talking+"|"+(f.Talking||f.Mood=="Scan"?f.Phase%8:0)+"|"+Math.Round(f.EyeX)+"|"+Math.Round(f.EyeY);
+ if(key==faceKey)return;faceKey=key;var drawing=new DrawingGroup();using(var d=drawing.Open()){d.DrawRectangle(Brushes.Transparent,null,new Rect(62,96,132,76));f.DrawFeatures(d);}drawing.Freeze();var brush=new DrawingBrush(drawing){ViewboxUnits=BrushMappingMode.Absolute,Viewbox=new Rect(62,96,132,76),Stretch=Stretch.Fill};brush.Freeze();display.Brush=brush;
+ }
+}
+}

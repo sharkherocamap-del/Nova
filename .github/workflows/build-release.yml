@@ -1,0 +1,89 @@
+name: Build and release NOVA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish a new public release after build and tests pass'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: nova-build-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: microsoft/setup-msbuild@v2
+      - name: Configure update repository and build
+        shell: powershell
+        run: |
+          Set-Content -LiteralPath UpdateRepository.txt -Value $env:GITHUB_REPOSITORY -Encoding ASCII
+          cmd /c BuildPortable.cmd
+          if ($LASTEXITCODE -ne 0) { throw 'Build or logic tests failed' }
+      - name: Package verified build
+        id: package
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $v = ([xml](Get-Content -Raw NOVA.csproj)).Project.PropertyGroup.Version
+          if ($v -notmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') { throw 'Use a three-part stable version' }
+          $folder = "dist/NOVA-$v"
+          if (!(Test-Path "$folder/BUILD-VERIFIED.txt")) { throw 'Missing verification marker' }
+          $actual = [Reflection.AssemblyName]::GetAssemblyName((Resolve-Path "$folder/NOVA.exe").Path).Version
+          if ($actual.ToString() -ne "$v.0") { throw "Version mismatch: $actual" }
+          New-Item -ItemType Directory -Path release-files | Out-Null
+          Copy-Item "$folder/NOVA.exe" release-files/NOVA.exe
+          Compress-Archive -Path "$folder/*" -DestinationPath "release-files/NOVA-$v-Windows.zip"
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nova-windows
+          path: release-files/*
+          if-no-files-found: error
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            dist/build.log
+            dist/tests.log
+          if-no-files-found: ignore
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: windows-2022
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NOVA_VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nova-windows
+          path: release-files
+      - name: Publish release
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "v$env:NOVA_VERSION"
+          # Refuse to reuse a tag. Never silently replace an existing release.
+          $existing = git ls-remote --tags "https://github.com/$env:GH_REPO.git" "refs/tags/$tag"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not verify the release tag' }
+          if ($existing) { throw "Tag $tag already exists. Increment the project version." }
+          gh release create $tag release-files/NOVA.exe "release-files/NOVA-$env:NOVA_VERSION-Windows.zip" --target $env:GITHUB_SHA --title "NOVA $tag" --notes "Windows build and console tests passed. Manual UI testing is not certified." --draft
+          if ($LASTEXITCODE -ne 0) { throw 'Release creation failed' }
+          gh release edit $tag --draft=false --latest
+          if ($LASTEXITCODE -ne 0) { throw 'Publication failed; review the draft in Releases' }

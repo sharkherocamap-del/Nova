@@ -1,0 +1,11 @@
+.vs/
+**/bin/
+**/obj/
+dist/
+release-files/
+*.user
+*.suo
+*.pfx
+*.snk
+tasks.json*
+DailyBackups/

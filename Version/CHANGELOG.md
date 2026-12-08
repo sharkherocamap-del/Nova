@@ -1,3 +1,12 @@
+## V3.1 Alpha 1 — Wandering Engine (3.1.0-alpha.1)
+
+- Opt-in idle desktop wandering, configurable idle minutes, movement speed, frequency, movement area and automatic return. Current monitor bounds and foreground-window footprint checks at route planning; no route means defer. Home anchor remains unchanged unless the user manually drags the robot.
+- Windows last-input timestamp detects mouse/keyboard activity without recording input content. On resumed activity, rush directly home at 240–500 logical pixels/s, show “Back to work!” while returning and for 2.5 seconds after arrival. Higher-priority work, reminders, updates, hiding, fullscreen and manual interaction cancel the excursion. The transient bubble never consumes a task reminder.
+- Existing animation timer reused (moving target ~30 updates/sec, exploration dwell 10/sec); hidden robot still stops its timer. Existing 3D and cached renderers retained. Wandering disabled by default for safe migration. New saved settings have backward-compatible defaults. No new dependencies.
+- Preview-only CI builds for `alpha/**` branches; stable release publishing rejects version suffixes. Updater still accepts stable releases only, including the matching final version for an alpha build. Alpha binaries are manually installed by testers.
+- Alpha 2 planned: startled face, head lean, accelerated running/flying pose, braking/bounce and relieved return expression, plus touch reactions. These dedicated animations are NOT implemented in Alpha 1.
+- Windows build, console tests, actual desktop behavior and performance pending.
+
 ## V3.0.4 — Unified Window Chrome (source RC)
 
 - Applies shared 32-DIP themed title bar to dashboard, Productivity, Focus, all dashboard-created forms, and nested timer settings. Uses accent title text, subtle divider, themed hover states and red close hover. Native caption dragging and resize hit testing retained. Modal forms omit minimize; resizable forms retain maximize/restore and close. Main dashboard keeps minimize as well.

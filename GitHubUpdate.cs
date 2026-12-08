@@ -30,6 +30,7 @@ namespace Nova {
   readonly Core core; readonly string repo; readonly HttpClient http;
   readonly Stopwatch clock=Stopwatch.StartNew(); TimeSpan next=TimeSpan.FromSeconds(10);
   bool checking,installing,disposed; ReleaseInfo available; ReleaseAsset asset;
+  static bool CurrentPreview {get{var a=Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>();return a!=null&&a.InformationalVersion.Split('+')[0].Contains("-");}}
   static Version Current {get{return Assembly.GetExecutingAssembly().GetName().Version;}}
   public GitHubUpdate(Core c) {core=c; using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("Nova.UpdateRepository.txt")){if(s!=null)using(var r=new StreamReader(s))repo=r.ReadToEnd().Trim();} http=new HttpClient(new HttpClientHandler{AllowAutoRedirect=true,MaxAutomaticRedirections=5}){Timeout=TimeSpan.FromSeconds(90)};http.DefaultRequestHeaders.UserAgent.ParseAdd("NOVA/"+Current.ToString(3));}
   public void Tick(){if(!disposed&&clock.Elapsed>=next&&!checking&&!installing){next=clock.Elapsed+TimeSpan.FromHours(1);Check(false);}}
@@ -41,8 +42,8 @@ namespace Nova {
      response.EnsureSuccessStatusCode();using(var stream=await response.Content.ReadAsStreamAsync())using(var buf=new MemoryStream()){
       await CopyBounded(stream,buf,2*1024*1024);buf.Position=0;var r=(ReleaseInfo)new DataContractJsonSerializer(typeof(ReleaseInfo)).ReadObject(buf);if(disposed)return;
       var version=UpdateRules.StableVersion(r.Tag);var a=(r.Assets??new ReleaseAsset[0]).FirstOrDefault(x=>x.Name=="NOVA.exe"&&x.Size>0&&x.Size<=MaxExe&&UpdateRules.Digest(x.Digest)&&UpdateRules.AssetUrl(repo,r.Tag,x.Url));
-      if(!r.Draft&&!r.Prerelease&&version!=null&&version>Current&&a!=null){available=r;asset=a;core.Robot.SetUpdate(r.Tag);if(manual)Install();}
-      else {available=null;asset=null;core.Robot.SetUpdate(null);if(manual)NovaMessage.Show(core.S,version!=null&&version>Current?"The release has no supported, hash-verified NOVA.exe asset.":"You are running the latest supported version.","NOVA Update");}
+      if(!r.Draft&&!r.Prerelease&&UpdateRules.NewerStable(version,Current,CurrentPreview)&&a!=null){available=r;asset=a;core.Robot.SetUpdate(r.Tag);if(manual)Install();}
+      else {available=null;asset=null;core.Robot.SetUpdate(null);if(manual)NovaMessage.Show(core.S,UpdateRules.NewerStable(version,Current,CurrentPreview)?"The release has no supported, hash-verified NOVA.exe asset.":"You are running the latest supported version.","NOVA Update");}
      }
     }
    }
@@ -64,7 +65,7 @@ namespace Nova {
   static void Verify(string path,string digest,long size,Version version){if(!UpdateRules.Digest(digest)||version==null||size<=0||size>MaxExe||new FileInfo(path).Length!=size)throw new IOException("Invalid update metadata or file size.");using(var f=File.OpenRead(path))using(var sha=SHA256.Create()){string actual="sha256:"+BitConverter.ToString(sha.ComputeHash(f)).Replace("-","");if(!string.Equals(actual,digest,StringComparison.OrdinalIgnoreCase))throw new IOException("Update SHA-256 verification failed.");}var name=AssemblyName.GetAssemblyName(path);if(name.Name!="NOVA"||name.Version!=version)throw new IOException("Unexpected executable name or version.");}
   public static void Apply(string[] args){string target=null,backup=null,pending=null;bool replaced=false;try{
    if(args.Length!=7)throw new ArgumentException("Invalid update arguments.");int pid=int.Parse(args[1]);target=Path.GetFullPath(args[2]);string staged=Path.GetFullPath(args[3]);var version=UpdateRules.StableVersion(args[6]);long size=long.Parse(args[5]);
-   if(!string.Equals(Path.GetFileName(target),"NOVA.exe",StringComparison.OrdinalIgnoreCase)||version==null||version<=Current||AssemblyName.GetAssemblyName(target).Version!=Current)throw new IOException("Unexpected installation path or version.");
+   if(!string.Equals(Path.GetFileName(target),"NOVA.exe",StringComparison.OrdinalIgnoreCase)||!UpdateRules.NewerStable(version,Current,CurrentPreview)||AssemblyName.GetAssemblyName(target).Version!=Current)throw new IOException("Unexpected installation path or version.");
    try{using(var parent=Process.GetProcessById(pid)){if(!parent.WaitForExit(60000))throw new IOException("NOVA did not close. Please retry.");}}catch(ArgumentException){}
    Verify(staged,args[4],size,version);pending=target+".pending-"+Guid.NewGuid().ToString("N");File.Copy(staged,pending);Verify(pending,args[4],size,version);backup=target+".previous-"+Current.ToString(3)+"-"+Guid.NewGuid().ToString("N")+".bak";File.Replace(pending,target,backup);replaced=true;
    using(var p=Process.Start(new ProcessStartInfo(target){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(target)})){if(p==null)throw new IOException("Could not restart NOVA.");}

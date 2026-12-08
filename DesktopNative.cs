@@ -11,6 +11,10 @@ namespace Nova {
 // System-DPI-aware process: use one desktop-wide scale between Win32 screen coordinates and WPF DIPs.
 internal static class DesktopNative {
  [StructLayout(LayoutKind.Sequential)] struct NativeRect {public int Left,Top,Right,Bottom;}
+ [StructLayout(LayoutKind.Sequential)] struct LastInput {public uint Size,Time;}
+ [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref LastInput info);
+ public static bool InputStamp(out uint stamp,out uint idle){var info=new LastInput{Size=(uint)Marshal.SizeOf(typeof(LastInput))};bool ok=GetLastInputInfo(ref info);stamp=info.Time;idle=ok?WanderRules.IdleMilliseconds(unchecked((uint)Environment.TickCount),stamp):0;if(idle>0x7fffffffU)idle=0;return ok;}
+ public static bool ForegroundBounds(out int l,out int t,out int r,out int b){l=t=r=b=0;var hwnd=GetForegroundWindow();if(hwnd==IntPtr.Zero||IsIconic(hwnd))return false;uint pid;GetWindowThreadProcessId(hwnd,out pid);if(pid==OwnPid)return false;var name=new StringBuilder(256);GetClassName(hwnd,name,name.Capacity);string cls=name.ToString();if(cls=="Progman"||cls=="WorkerW"||cls=="Shell_TrayWnd"||cls=="Shell_SecondaryTrayWnd")return false;NativeRect rect;if(!GetWindowRect(hwnd,out rect))return false;l=rect.Left;t=rect.Top;r=rect.Right;b=rect.Bottom;return r>l&&b>t;}
  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd,out NativeRect rect);
  [DllImport("user32.dll")] static extern bool IsIconic(IntPtr hwnd);

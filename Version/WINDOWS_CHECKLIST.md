@@ -1,3 +1,18 @@
+# V3.1 Alpha 1 — Additional manual checks
+
+- [ ] Build on GitHub branch `alpha/nova-3.1` and download `nova-windows`; confirm no stable release is published, even with publish requested from main for a preview version.
+- [ ] Back up existing local data, exit all NOVA instances, run preview from a separate writable folder. Existing tasks, settings, themes and update checks remain available.
+- [ ] Right-click robot > Wandering settings. Default OFF; enable, choose 1 minute, Entire screen, speed 40, automatic return. Save, close dashboard, minimize foreground windows, avoid input for 60 seconds. Robot should move smoothly and stay within current monitor.
+- [ ] During outbound movement, press a keyboard key (while another app has focus). Robot should promptly return to saved home with Back to work! bubble. Repeat with mouse movement, during exploration and normal return. Bubble clears shortly after arrival and no task reminder is acknowledged or consumed by it.
+- [ ] Repeat with automatic return OFF: the robot waits at destination until input, then still rushes home. With automatic return ON it returns normally after the dwell if no input occurs.
+- [ ] Test Screen edges / Bottom edge / Entire screen; maximize a foreground window and verify blocked routes defer. Try a monitor with negative coordinates, disconnect the current monitor, test on mixed DPI (existing limitation).
+- [ ] While moving, trigger reminder, update badge, manual dashboard open, work timer, click-through, hide, lock, sleep, fullscreen and appearance changes. Each cancels or prevents wandering; no persisted home drift. Mini task widget reappears when appropriate.
+- [ ] Drag robot to a new home and restart; manual home saved. Restart after unattended wandering; original home preserved. Test normal single-click dashboard toggle and right-click menu.
+- [ ] Verify no repeated return bubbles on continuous input. Disable wandering and confirm no autonomous motion. Test both cached and live 3D.
+- [ ] Measure CPU/working-set in stationary, outbound, dwell, rush and hidden states. No new background timer should be necessary; actual FPS/CPU/GPU not certified.
+
+---
+
 # NOVA 3.0.4 — Windows acceptance checklist
 
 Run on the target Windows 10/11 PC, using disposable test data or a separate Windows user. Back up `%LOCALAPPDATA%\NOVA` first. Record Windows build, .NET Framework version, screen scaling/monitor layout, CPU, GPU and NOVA configuration. Mark each item Pass/Fail/Not tested with notes and reproduction steps. Never test corruption against your only copy.

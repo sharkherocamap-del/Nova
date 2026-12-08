@@ -1,7 +1,7 @@
 name: Build and release NOVA
 on:
   push:
-    branches: [main]
+    branches: [main, "alpha/**"]
   workflow_dispatch:
     inputs:
       publish:
@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 20
     outputs:
       version: ${{ steps.package.outputs.version }}
+      preview: ${{ steps.package.outputs.preview }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,15 +37,18 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $v = ([xml](Get-Content -Raw NOVA.csproj)).Project.PropertyGroup.Version
-          if ($v -notmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') { throw 'Use a three-part stable version' }
+          if ($v -notmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.[1-9][0-9]*)?$') { throw 'Use x.y.z or x.y.z-alpha.N / beta.N / rc.N' }
+          $base = ($v -split '-')[0]
+          $preview = ($v -ne $base).ToString().ToLowerInvariant()
           $folder = "dist/NOVA-$v"
           if (!(Test-Path "$folder/BUILD-VERIFIED.txt")) { throw 'Missing verification marker' }
           $actual = [Reflection.AssemblyName]::GetAssemblyName((Resolve-Path "$folder/NOVA.exe").Path).Version
-          if ($actual.ToString() -ne "$v.0") { throw "Version mismatch: $actual" }
+          if ($actual.ToString() -ne "$base.0") { throw "Version mismatch: $actual" }
           New-Item -ItemType Directory -Path release-files | Out-Null
           Copy-Item "$folder/NOVA.exe" release-files/NOVA.exe
           Compress-Archive -Path "$folder/*" -DestinationPath "release-files/NOVA-$v-Windows.zip"
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "preview=$preview" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
       - uses: actions/upload-artifact@v4
         with:
           name: nova-windows
@@ -60,7 +64,7 @@ jobs:
             dist/tests.log
           if-no-files-found: ignore
   publish:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' && needs.build.outputs.preview == 'false'
     needs: build
     runs-on: windows-2022
     permissions:

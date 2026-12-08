@@ -1,21 +1,25 @@
-# NOVA V3.0.4 — Unified Window Chrome verification
+# NOVA V3.1 Alpha 1 — Wandering Engine verification
 
-Source release candidate based on the supplied V3.0.2 GitHub package, the user-directed V3.0.3 version bump and the exact corrected LogicTests.cs from the previous CS0136 fix. The user's current repository was not cloned or modified; inspect Git differences before applying the patch if it contains other changes.
+Baseline: supplied V3.0.4 GitHub source ZIP. The prior CS0136 test fix is retained. The live repository was not accessed or modified. This is a source-only experimental build.
 
-## Checks executed in this environment
+## Checks performed here
 
-- Lexical delimiter checks of 36 C# source files, including excluded legacy modules and tests: passed. This is not compilation.
-- XML parsing of both projects, WPF resource dictionary and application manifest: passed.
-- Project version 3.0.4 and manifest version 3.0.4.0: verified.
-- Exact corrected LogicTests.cs retained: byte-identical to the previously supplied correction.
-- Shared frame coverage: dashboard calls WindowFrame directly; dashboard dialog factory, Productivity, Focus and nested timer settings call StyleSecondary, which wraps their UI once; themed OK/Yes-No windows call WindowFrame directly. Transparent Robot window is excluded.
-- Application-owned OK and Yes/No calls audited. Default answer for confirmation is No; Escape/close cannot approve. Native startup/recovery/helper errors and native OS pickers intentionally excluded.
-- All eight embedded robot textures and .github/workflows/build-release.yml byte-identical to V3.0.2. Task model, scheduler rules, backup/recovery engine and renderer are unchanged.
-- GitHub update download, validation and replacement logic unchanged; only message presentation changed. Local repository configuration set to sharkherocamap-del/Nova; CI overrides this from GITHUB_REPOSITORY as before.
-- ZIP integrity checked during packaging.
+- C# lexical/delimiter checks: 37 files passed; 28 C# files byte-identical to baseline. This does not establish compilation.
+- XML parse: NOVA.csproj, LogicTests.csproj, app.manifest and ThemeTemplates.xaml passed. Workflow YAML parsed; preview guard and version metadata checked.
+- All eight original robot textures byte-identical. Task/reminder rule engines, data store, Kanban UI, focus engine, productivity, face and live 3D scene retained. State has six new wandering preference fields with explicit old-save defaults and normalization.
+- Independent Python reproduction of the route and direct return math: 6,000 randomized cases with varied positive/negative monitor origins, monitor sizes, robot sizes and foreground rectangles; 4,447 valid routes checked for bounds, route-segment clearance and direct rush arrival, 1,553 cases safely deferred. This is not execution of the C# implementation, and obstacle clearance was asserted for outward segments only.
+- C# regression suite now contains 311 assertion call sites, including legacy JSON defaults, speed bounds, tick rollover, foreground footprint, outbound movement, rush, normal return, optional dwell, 900 randomized routes and alpha-to-final update version policy. Not executed here.
+- GitHub workflow accepts alpha/beta/rc suffixes for artifact builds; publication requires main, manual dispatch, publish=true and preview=false. Preview retains stable-only automatic update checks. Matching final version accepted for alpha-to-stable migration; no alpha-to-alpha automatic distribution.
+- ZIP integrity verified after packaging. Patch includes only new/changed files relative to supplied V3.0.4.
 
 ## Not executed
 
-Windows compilation, console tests, WPF rendering, nonclient hit testing, keyboard/focus behavior, GitHub Actions on V3.0.4 and end-to-end update installation were not run here. The available environment does not have the Windows WPF build/runtime. A prior version's successful GitHub build does not verify this new patch. Run the new push build, manually exercise the revised WINDOWS_CHECKLIST.md, then publish from the manual workflow. No executable or test pass marker is supplied.
+Actual Windows compilation, console regression execution, WPF motion and speech-bubble rendering, multi-monitor behavior, native last-input API behavior, CPU/GPU/RAM measurements, GitHub workflow execution, and alpha-to-final automatic install have not been verified in this environment. Run the GitHub alpha branch build and manual checklist. No binary or verification marker is supplied.
 
-Known limitations: OS file dialogs and emergency messages keep the Windows title bar; actual window corner shape is controlled by native chrome/OS, not a transparent rounded window. Captions match the selected theme on creation; settings changes rebuild the dashboard and subsequently opened dialogs use the new theme. No new runtime dependencies or background timers. Existing mixed-DPI and partial localization limitations remain.
+## Design choices and limitations
+
+- Wandering opt-in; current monitor only; logical pixel speeds. Requires animation enabled, non-Minimal personality, visible companion, reminders not suppressed, no active work timer, no update badge, no dashboard or context menu. The idle setting uses session-wide last input, not time since robot hover. The first eligible excursion starts after the idle threshold; frequency is a cooldown for subsequent excursions.
+- Foreground avoidance is conservative and evaluated when planning an outward path. A maximized foreground window may leave no usable route. This is not continuous multi-window obstacle avoidance; direct emergency return may cross an active window. An extremely small monitor may not fit the speech bubble. Mixed-DPI support retains the baseline limitation.
+- The saved home is the user's existing position (normally a corner). A manual drag establishes a new home. Other interruptions cancel the excursion without saving its transient position. User input during exploration causes a fast direct return and a separate non-reminder bubble. Higher-priority task/update notices can interrupt it.
+- Actual startled expression, running/flying pose and acceleration/braking visual effects are scheduled for Alpha 2, not implemented here. Alpha 1 reuses existing robot animation; target travel update rate ~30 Hz, not measured rendering FPS.
+- Alpha builds are manually installed and share the existing task-data directory and single-instance mutex; back up data before testing. Source patch is not a release asset. The GitHub stable release stays V3.0.4 until a later stable version is published.

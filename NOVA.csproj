@@ -1,4 +1,5 @@
-<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
-  <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net48</TargetFramework><UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><LangVersion>7.3</LangVersion><AssemblyName>NOVA</AssemblyName><Version>3.0.2</Version><ApplicationManifest>app.manifest</ApplicationManifest><RootNamespace>Nova</RootNamespace><StartupObject>Nova.Program</StartupObject></PropertyGroup>
+﻿<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+  <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net48</TargetFramework><UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><LangVersion>7.3</LangVersion><AssemblyName>NOVA</AssemblyName><Version>3.0.3</Version><ApplicationManifest>app.manifest</ApplicationManifest><RootNamespace>Nova</RootNamespace><StartupObject>Nova.Program</StartupObject></PropertyGroup>
   <ItemGroup><Compile Remove="Tests\**\*.cs;dist\**\*.cs"/><Reference Include="System.Runtime.Serialization"/><Reference Include="System.Drawing"/><Reference Include="System.Xml"/><Reference Include="System.Net.Http"/><EmbeddedResource Include="UpdateRepository.txt"><LogicalName>Nova.UpdateRepository.txt</LogicalName></EmbeddedResource><Compile Remove="QuickEntry.cs;VietnameseEntry.cs;LocalSpeech.cs"/><Resource Include="Assets\*.png"/><Page Update="ThemeTemplates.xaml"><Generator>MSBuild:Compile</Generator></Page></ItemGroup>
 </Project>
+

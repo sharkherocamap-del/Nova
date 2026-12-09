@@ -8,38 +8,40 @@ namespace Nova {
 // Real-time native WPF scene or V2.2 cached shell, with shared expressions.
 class Face:Grid {
  public string Renderer="Cached 3D";public double Yaw,Pitch,EyeX,EyeY,MotionTime;
- LivingScene scene;bool failed;string previousRenderer="";
+ LivingScene scene;readonly SeasonalEffects seasonal=new SeasonalEffects{IsHitTestVisible=false};bool failed;string previousRenderer="";
  public bool Live {get{return !failed&&LivingRules.Use3D(Renderer,RenderCapability.Tier>>16);}}
  public string RendererStatus {get{return failed?"Cached 3D (initialization/update fallback)":Live?"Native real-time 3D":"Cached 3D";}}
- public Face(){Background=Brushes.Transparent;Loaded+=(s,e)=>Refresh();}
+ public Face(){Background=Brushes.Transparent;Children.Add(seasonal);Loaded+=(s,e)=>Refresh();}
  public void Refresh(){bool hadScene=scene!=null;if(previousRenderer!=Renderer){previousRenderer=Renderer;failed=false;}
-  if(Live){try{if(scene==null){scene=new LivingScene();Children.Add(scene.View);}scene.Update(this);scene.View.Visibility=Visibility.Visible;}catch(Exception ex) when (ex is InvalidOperationException||ex is ArgumentException||ex is NotSupportedException||ex is System.Runtime.InteropServices.COMException||ex is TypeInitializationException){failed=true;}}
-  if(!Live&&scene!=null){Children.Remove(scene.View);scene=null;}if(scene==null||!hadScene)InvalidateVisual();
+  if(Live){try{if(scene==null){scene=new LivingScene();Children.Insert(0,scene.View);}scene.Update(this);scene.View.Visibility=Visibility.Visible;}catch(Exception ex) when (ex is InvalidOperationException||ex is ArgumentException||ex is NotSupportedException||ex is System.Runtime.InteropServices.COMException||ex is TypeInitializationException){failed=true;}}
+  if(!Live&&scene!=null){Children.Remove(scene.View);scene=null;}seasonal.Set(this,Live&&scene!=null);if(scene==null||!hadScene)InvalidateVisual();
  }
 
- public string Mood="Idle",Skin="Pearl",Accessory="None";public int Phase;public bool Blink,Talking,Motion,WorkFocus;
+ public string Mood="Idle",Skin="Pearl",Accessory="None",Season="Classic",SeasonIntensity="Festive";public bool SeasonParticles=true;public int Phase;public bool Blink,Talking,Motion,WorkFocus;
  static readonly Dictionary<string,BitmapSource> Shells=new Dictionary<string,BitmapSource>();
  static BitmapSource LoadShell(string skin){if(Array.IndexOf(Personality.Skins,skin)<0)skin="Pearl";BitmapSource cached;if(Shells.TryGetValue(skin,out cached))return cached;var b=new BitmapImage();b.BeginInit();b.UriSource=new Uri("pack://application:,,,/Assets/robot-"+(skin=="Pearl"?"shell":skin)+".png",UriKind.Absolute);b.CacheOption=BitmapCacheOption.OnLoad;b.EndInit();b.Freeze();Shells[skin]=b;return b;}
  static Brush BrushOf(byte r,byte g,byte b){var brush=new SolidColorBrush(Color.FromRgb(r,g,b));brush.Freeze();return brush;}
  static readonly Brush Cyan=BrushOf(111,240,251),Amber=BrushOf(255,211,122),Rose=BrushOf(255,139,155),Mint=BrushOf(140,251,192),Lavender=BrushOf(192,193,253);
  static readonly Brush GlowBlue=new SolidColorBrush(Color.FromArgb(42,110,237,251));
- protected override void OnRender(DrawingContext d){base.OnRender(d);if(Live&&scene!=null)return;if(ActualWidth<=0||ActualHeight<=0)return;d.DrawRectangle(Brushes.Transparent,null,new Rect(0,0,ActualWidth,ActualHeight));d.PushTransform(new ScaleTransform(ActualWidth/256,ActualHeight/256));double y=Motion?Math.Sin(MotionTime*2.24)*2.7:0;d.PushTransform(new TranslateTransform(0,y));d.DrawImage(LoadShell(Skin),new Rect(0,0,256,256));
+ protected override void OnRender(DrawingContext d){base.OnRender(d);if(Live&&scene!=null)return;if(ActualWidth<=0||ActualHeight<=0)return;d.DrawRectangle(Brushes.Transparent,null,new Rect(0,0,ActualWidth,ActualHeight));d.PushTransform(new ScaleTransform(ActualWidth/256,ActualHeight/256));double y=Motion?Math.Sin(MotionTime*2.24)*2.7:0;d.PushTransform(new TranslateTransform(0,y));if(Season!="Classic")d.PushClip(new RectangleGeometry(new Rect(0,49,256,207)));d.DrawImage(LoadShell(Skin),new Rect(0,0,256,256));if(Season!="Classic")d.Pop();
   if(Mood=="Wave"){var p=new Pen(BrushOf(131,161,190),9){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round};Curve(d,p,210,163,242,160,238,125+Math.Sin(MotionTime*9)*8);d.DrawEllipse(Cyan,null,new Point(238,125+Math.Sin(MotionTime*9)*8),6,7);}
   if(WorkFocus){var headPen=new Pen(BrushOf(50,68,89),8);Curve(d,headPen,36,111,128,-4,220,111);d.DrawRoundedRectangle(BrushOf(50,68,89),null,new Rect(31,98,16,45),7,7);d.DrawRoundedRectangle(BrushOf(50,68,89),null,new Rect(209,98,16,45),7,7);}
-  if(Accessory=="Halo")d.DrawEllipse(null,new Pen(Amber,5),new Point(128,28),37,9);else if(Accessory=="Bow"){d.DrawEllipse(Rose,null,new Point(72,49),14,9);d.DrawEllipse(Rose,null,new Point(96,49),14,9);d.DrawEllipse(Brushes.White,null,new Point(84,49),5,5);}else if(Accessory=="Crown")d.DrawGeometry(Amber,null,Geometry.Parse("M 156,55 L 152,27 L 168,39 L 181,20 L 194,39 L 210,27 L 206,55 Z"));else if(Accessory=="Star pin")d.DrawGeometry(Amber,null,Geometry.Parse("M 208,52 L 212,64 L 225,64 L 215,72 L 219,85 L 208,77 L 197,85 L 201,72 L 191,64 L 204,64 Z"));
+  if(Season=="Classic"){if(Accessory=="Halo")d.DrawEllipse(null,new Pen(Amber,5),new Point(128,28),37,9);else if(Accessory=="Bow"){d.DrawEllipse(Rose,null,new Point(72,49),14,9);d.DrawEllipse(Rose,null,new Point(96,49),14,9);d.DrawEllipse(Brushes.White,null,new Point(84,49),5,5);}else if(Accessory=="Crown")d.DrawGeometry(Amber,null,Geometry.Parse("M 156,55 L 152,27 L 168,39 L 181,20 L 194,39 L 210,27 L 206,55 Z"));else if(Accessory=="Star pin")d.DrawGeometry(Amber,null,Geometry.Parse("M 208,52 L 212,64 L 225,64 L 215,72 L 219,85 L 208,77 L 197,85 L 201,72 L 191,64 L 204,64 Z"));
+  }
   DrawFeatures(d);d.Pop();d.Pop();
  }
  internal void DrawFeatures(DrawingContext d){
-  Brush color=Mood=="Overdue"?Rose:Mood=="Reminder"?Amber:Mood=="Sleepy"||Mood=="Yawn"?Lavender:Mood=="Happy"||Mood=="Celebrate"?Mint:Cyan;
+  Brush color=Mood=="Overdue"||Mood=="Annoyed"?Rose:Mood=="Reminder"||Mood=="Startled"?Amber:Mood=="Sleepy"||Mood=="Yawn"?Lavender:Mood=="Happy"||Mood=="Celebrate"||Mood=="Relieved"?Mint:Cyan;
   var pen=new Pen(color,5){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round};double dx=Mood=="LookLeft"?-10:Mood=="LookRight"?10:Math.Round(EyeX);double lx=99+dx,rx=157+dx;d.PushTransform(new TranslateTransform(0,Math.Round(EyeY)));
   if(Blink||Mood=="Sleepy"||Mood=="Yawn"){d.DrawLine(pen,new Point(lx-10,127),new Point(lx+10,127));d.DrawLine(pen,new Point(rx-10,127),new Point(rx+10,127));}
   else if(Mood=="Hearts"){foreach(double x in new[]{lx,rx}){var g=Geometry.Parse("M 0,0 C -24,-14 -10,-28 0,-14 C 10,-28 24,-14 0,0 Z");d.PushTransform(new TranslateTransform(x,140));d.DrawGeometry(Rose,null,g);d.Pop();}}
-  else if(Mood=="Happy"||Mood=="Celebrate"||Mood=="Excited"||Mood=="Wave"||Mood=="Bounce"||Mood=="Blush"||Mood=="Hearts"){Curve(d,pen,lx-12,130,lx,108,lx+12,130);Curve(d,pen,rx-12,130,rx,108,rx+12,130);}
+  else if(Mood=="Happy"||Mood=="Relieved"||Mood=="Celebrate"||Mood=="Excited"||Mood=="Wave"||Mood=="Bounce"||Mood=="Blush"||Mood=="Hearts"){Curve(d,pen,lx-12,130,lx,108,lx+12,130);Curve(d,pen,rx-12,130,rx,108,rx+12,130);}
   else if(Mood=="Wink"){Curve(d,pen,lx-10,126,lx,137,lx+10,126);Eye(d,color,rx,126,25);}
-  else{Eye(d,color,lx,125,Mood=="Reminder"?34:28);Eye(d,color,rx,125,(Mood=="Curious"||Mood=="Confused")?17:Mood=="Reminder"?34:28);}
+  else{double height=Mood=="Startled"?38:Mood=="Rush"||Mood=="Annoyed"?19:Mood=="Reminder"?34:28;Eye(d,color,lx,125,height);Eye(d,color,rx,125,(Mood=="Curious"||Mood=="Confused")?17:height);}
+  if(Mood=="Annoyed"){d.DrawLine(pen,new Point(lx-11,103),new Point(lx+9,110));d.DrawLine(pen,new Point(rx-9,110),new Point(rx+11,103));}
   if(Mood=="Confused"){d.DrawLine(pen,new Point(rx-9,105),new Point(rx+9,101));}
   if(Mood=="Blush"||Mood=="Hearts"){d.DrawEllipse(Rose,null,new Point(76,143),6,3);d.DrawEllipse(Rose,null,new Point(180,143),6,3);}if(Mood=="Scan")d.DrawLine(new Pen(Mint,2),new Point(76+Phase%8*14,111),new Point(76+Phase%8*14,151));
-  if(Talking&&Phase%4<2)d.DrawEllipse(color,null,new Point(128,153),8,4+Phase%3);else if(Mood=="Sleepy"||Mood=="Yawn")d.DrawEllipse(null,pen,new Point(128,153),5,5);else Curve(d,pen,116,151,128,Mood=="Overdue"?145:165,140,151);
+  if(Mood=="Startled")d.DrawEllipse(null,pen,new Point(128,153),6,7);else if(Mood=="Rush")d.DrawLine(pen,new Point(120,153),new Point(136,153));else if(Mood=="Annoyed")Curve(d,pen,116,155,128,145,140,155);else if(Talking&&Phase%4<2)d.DrawEllipse(color,null,new Point(128,153),8,4+Phase%3);else if(Mood=="Sleepy"||Mood=="Yawn")d.DrawEllipse(null,pen,new Point(128,153),5,5);else Curve(d,pen,116,151,128,Mood=="Overdue"?145:165,140,151);
   d.Pop();
  }
  static void Eye(DrawingContext d,Brush b,double x,double y,double h){d.DrawRoundedRectangle(GlowBlue,null,new Rect(x-14,y-h/2-4,28,h+8),12,12);d.DrawRoundedRectangle(b,null,new Rect(x-10,y-h/2,20,h),10,10);d.DrawRoundedRectangle(Brushes.White,null,new Rect(x-5,y-h/2+3,5,7),2,2);}

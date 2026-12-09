@@ -44,14 +44,14 @@ public sealed class WanderMotion {
  public Phase Mode {get;private set;}
  public WanderRules.Point Position {get;private set;}
  public WanderRules.Point Home {get;private set;}
- WanderRules.Point[] route;int index;double dwell;bool returnNormally;
+ WanderRules.Point[] route;int index;double dwell;bool returnNormally; public double RushAge {get;private set;}
  public bool Active {get{return Mode!=Phase.Home;}}
  public void Start(WanderRules.Point[] path,bool returnHome){if(path==null||path.Length<2)return;route=path;Home=Position=path[0];index=1;dwell=3;returnNormally=returnHome;Mode=Phase.Outbound;}
  public void Reset(){Mode=Phase.Home;route=null;}
- public bool Rush(){if(!Active||Mode==Phase.Rushing)return false;Mode=Phase.Rushing;return true;}
+ public bool Rush(){if(!Active||Mode==Phase.Rushing)return false;Mode=Phase.Rushing;RushAge=0;return true;}
  public bool Tick(double elapsed,double speed){if(!Active)return false;double dt=Math.Max(0,Math.Min(.25,elapsed));if(Mode==Phase.Exploring){if(!returnNormally)return false;dwell-=dt;if(dwell<=0){Mode=Phase.Returning;index=route.Length-2;}return false;}
   // A real input interruption takes the direct, shortest path home.
-  bool rush=Mode==Phase.Rushing;var target=rush?Home:route[index];double dist=Position.Distance(target),step=(rush?WanderRules.RushSpeed(speed):speed)*dt;
+  bool rush=Mode==Phase.Rushing;var target=rush?Home:route[index];double dist=Position.Distance(target);if(rush)RushAge+=dt;double step=(rush?InteractionRules.RushVelocity(WanderRules.RushSpeed(speed),RushAge,dist):speed)*dt;
   if(dist<=step||dist<.001){Position=target;if(rush){Reset();return true;}if(Mode==Phase.Outbound){if(++index>=route.Length)Mode=Phase.Exploring;}else if(--index<0)Reset();return true;}
   if(step>0){Position=new WanderRules.Point(Position.X+(target.X-Position.X)*step/dist,Position.Y+(target.Y-Position.Y)*step/dist);return true;}return false;
  }

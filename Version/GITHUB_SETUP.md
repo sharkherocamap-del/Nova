@@ -1,6 +1,6 @@
 # Alpha builds
 
-Version `3.1.0-alpha.1` builds on `alpha/**` branches and main but is blocked from stable publication. Use branch `alpha/nova-3.1` and obtain the `nova-windows` artifact. Do not mark an alpha as stable manually. Future final `3.1.0` can be published normally after merge and Windows tests. Alpha builds do not receive other alpha versions automatically; stable updater policy is preserved.
+Version `3.1.0-alpha.3` builds on `alpha/**` branches and main but is blocked from stable publication. Use branch `alpha/nova-3.1` and obtain the `nova-windows` artifact. Do not mark an alpha as stable manually. Future final `3.1.0` can be published normally after merge and Windows tests. Alpha builds do not receive other alpha versions automatically; stable updater policy is preserved.
 
 ---
 

@@ -1,3 +1,38 @@
+# V3.1 acceptance checklist (before public release)
+
+- Build and console tests pass on GitHub; verify artifact reports 3.1.0. Back up local data, exit other versions and extract complete portable ZIP separately. Keep v3.0.4 release live until acceptance.
+- Verify old tasks, boards, templates, settings and one-shot alarms survive migration. Test add/edit/delete/undo, title bars, light/dark, calendar, focus, mini list, reminders, tray, startup and backup/restore.
+- Verify four or more wandering trips in Test frequency; keyboard and mouse separately trigger return, Back to work bubble, startled/lean/trails/braking/arrival, exact home; drag new home; verify cached/native renderer, touch reactions, no stutter. Restore normal frequency afterwards.
+- Seasonal preview: all four decorations, automatic, Classic, both renderer modes, intensity, particles, birthday date, original skin/accessory restored.
+- Right click in center, edges and all corners, on different monitors/scales. Check button labels, animation, every action and submenu; More opens classic menu; Escape, outside click, standby and click-through close menu. Disable radial and verify classic menu. No wandering/touch while menu open; reminders resume afterward. Today is the current board.
+- Daily startup greeting: set nickname, preview, restart on a date with no prior greeting; verify local time greeting, summary, only once per day, disabled setting, no duplicate after update/restart, defer quiet hours/focus/fullscreen/lock and due alarms. Existing daily briefing remains if no summary delivered. Test seasonal messages and English/Vietnamese.
+- Individual reminder: set start date/time and MWF or TT without due date. On eligible weekday verify display, acknowledgement, restart without duplicate, next selected date. Verify off-day/missed-day skip and late same-day after quiet hours, completion stops reminders, independent deadline change retains alarm, and Once still works. Test two tasks due together (only displayed alarm consumed). General smart alerts are independent and may appear on other days. Test recurrence on matching due date, late completion, Friday→Monday and Thursday→Tuesday, no duplicate successor, undo/redo, recurrence and alarm together.
+- Compare idle, wandering, native/cached seasonal rendering and menu CPU/RAM using Tools/Measure-Nova.ps1. Actual GPU/FPS not certified. Verify automatic update from 3.0.4 to 3.1.0 only after publishing, task retention and fallback backup.
+
+---
+
+# V3.1 Alpha 3 — Seasonal appearance acceptance
+
+- [ ] Build Alpha 3 on development branch; verify artifact version, backup data and run from separate folder. Do not publish stable.
+- [ ] Right-click robot or tray > Seasonal appearance; preview Classic, Christmas, Tết, Halloween, Birthday in Auto, Real-time 3D and Cached 3D. Test both intensities and 60/100/160% head sizes; check top hat clipping, visor readability, head tracking and focus headphones.
+- [ ] Save each manual choice; restart and verify persistence. Cancel a different selection and verify no changes. Preview other modes without saving; preview must not change active decoration.
+- [ ] Set birthday month/day to today's date, choose Automatic, verify Birthday. Disable birthday, verify today's actual seasonal mode. Test Feb 29 selection and invalid day clamping when changing month; no birth year needed. Do not change system clock on production test data.
+- [ ] Test optional particle effects during happy reaction with animation enabled, then disable particles and check static decoration remains. Try Minimal, lock/sleep, fullscreen, click-through and hidden robot. Verify no new competing notifications.
+- [ ] Select Classic; verify original skin and accessory return. Seasonal accessories must not modify earned cosmetics. Test English/Vietnamese UI, dark/light themes.
+- [ ] Repeat all Alpha 2 gesture/rush checks and Alpha 1 repeated-wandering tests below, since Alpha 2 runtime test was postponed. Verify tasks, reminders, focus, saved home and updater.
+
+# V3.1 Alpha 2 — Interactive personality acceptance
+
+- [ ] Build `alpha/nova-3.1`, download the Alpha 2 artifact, do not publish. Back up local data; run separate preview folder.
+- [ ] Set wandering Test (10 seconds), speed 60–100, Entire screen, auto-return ON. Minimize other windows; observe at least three uninterrupted outings. Normal return still has normal motion; repeated schedule unchanged.
+- [ ] Interrupt outbound, dwell and normal return with mouse or keyboard. Verify one Back to work! bubble, startled face, forward lean, trail, braking, bounce/relief, exact saved home, bubble expiry. Try left/right/up/down destinations, corners, multiple monitors and short returns (very short trips can skip intermediate visual stages).
+- [ ] Test in Cached 3D and Real-time 3D; compare appearance, rendering smoothness and CPU/GPU. Change size to 60% and 160%. Ensure trail/lean don't obscure task/update controls or clip unexpectedly.
+- [ ] Single click opens and closes dashboard once after Windows double-click interval. Double click only plays expression; triple/rapid taps do not open/close dashboard. Test separated clicks, click-drag, interrupted capture, right-click menu and hidden/click-through states. Set long/short system double-click interval if available.
+- [ ] Hover two seconds for pet reaction, stay still for 10 seconds: no endless repeat from same eligible hover. Leave/re-enter to rearm. Confirm hover over home does not block wandering. Double/touch does not earn pet points.
+- [ ] Disable Interactive touch or animation, choose Minimal: old immediate single-click behavior; re-enable to restore gesture handling. Verify setting persists through restart. Test Vietnamese phrases.
+- [ ] During rush/touch, trigger task reminder, update, work/focus, fullscreen, lock, hide and dashboard; no competing reaction bubble, no stale pending click on show, no home drift. Mini list restores when applicable.
+- [ ] Restore normal frequency after test; verify tasks, saved settings and updater still work.
+
 # Alpha 1 Hotfix 1 — Repeat wandering
 
 - [ ] Select Test (10 seconds), Entire screen, automatic return ON; close dashboard and minimize applications. Leave input untouched until at least three excursions complete, including 10-second home cooldowns. A trip itself can take additional time.

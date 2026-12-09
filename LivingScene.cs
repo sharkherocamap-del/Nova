@@ -12,15 +12,16 @@ sealed class LivingScene {
  readonly AxisAngleRotation3D yaw=new AxisAngleRotation3D(new Vector3D(0,1,0),0), pitch=new AxisAngleRotation3D(new Vector3D(1,0,0),0), roll=new AxisAngleRotation3D(new Vector3D(0,0,1),0);
  readonly TranslateTransform3D bob=new TranslateTransform3D();
  readonly GeometryModel3D shell,earL,earR,visor;
- readonly Model3DGroup accessories=new Model3DGroup(),phones=new Model3DGroup(),wave=new Model3DGroup();
+ readonly Model3DGroup accessories=new Model3DGroup(),phones=new Model3DGroup(),wave=new Model3DGroup(),antenna=new Model3DGroup(),seasonal=new Model3DGroup();
  readonly AxisAngleRotation3D waveRotation=new AxisAngleRotation3D(new Vector3D(0,0,1),0);
  readonly DirectionalLight rim=new DirectionalLight(Color.FromRgb(80,145,195),new Vector3D(.9,.25,1));
  readonly MaterialGroup visorMaterial=new MaterialGroup();
  readonly EmissiveMaterial display=new EmissiveMaterial();
  readonly DiffuseMaterial baseVisor=new DiffuseMaterial(Brushes.Black);
- static readonly MeshGeometry3D Ball=Surface(24,14,false), Screen=Surface(24,16,true), Ring=RingMesh();
+ static readonly MeshGeometry3D Ball=Surface(24,14,false), Screen=Surface(24,16,true), Ring=RingMesh(), Cone=ConeMesh();
  static readonly Material Dark=Mat(Color.FromRgb(39,54,73),40), Metal=Mat(Color.FromRgb(119,148,174),65), Blue=Lit(Color.FromRgb(83,223,249)), Gold=Mat(Color.FromRgb(245,185,65),50), Pink=Mat(Color.FromRgb(240,114,156),35);
- string skin="",accessory="",faceKey="";
+ static readonly Material FestRed=Mat(Color.FromRgb(210,43,62),35),FestDarkRed=Mat(Color.FromRgb(145,25,42),40),FestWhite=Mat(Color.FromRgb(242,248,255),20),FestPurple=Mat(Color.FromRgb(73,42,108),40),FestViolet=Mat(Color.FromRgb(155,91,221),45),FestOrange=Mat(Color.FromRgb(248,143,48),35),FestGreen=Mat(Color.FromRgb(81,161,99),30);
+ string skin="",accessory="",faceKey="",seasonKey="",seasonLevel="";
  bool focus;
  public LivingScene(){
   View=new Viewport3D{IsHitTestVisible=false,ClipToBounds=true};
@@ -33,10 +34,10 @@ sealed class LivingScene {
   shell=Ellipsoid(head,0,0,0,1.06,.90,.72,Metal);
   earL=Ellipsoid(head,-1.04,0,0,.19,.34,.34,Metal);earR=Ellipsoid(head,1.04,0,0,.19,.34,.34,Metal);
   foreach(double x in new[]{-1.14,1.14}){Ellipsoid(head,x,0,.035,.10,.26,.27,Dark);Ellipsoid(head,x,.015,.26,.065,.14,.06,Blue);}
-  Ellipsoid(head,0,.86,0,.065,.18,.065,Metal);Ellipsoid(head,0,1.02,0,.105,.105,.105,Blue);
+  Ellipsoid(antenna,0,.86,0,.065,.18,.065,Metal);Ellipsoid(antenna,0,1.02,0,.105,.105,.105,Blue);head.Children.Add(antenna);
   visorMaterial.Children.Add(baseVisor);visorMaterial.Children.Add(new SpecularMaterial(new SolidColorBrush(Color.FromRgb(100,125,150)),75));visorMaterial.Children.Add(display);
   visor=new GeometryModel3D(Screen,visorMaterial);head.Children.Add(visor);
-  head.Children.Add(accessories);head.Children.Add(phones);
+  head.Children.Add(accessories);head.Children.Add(phones);head.Children.Add(seasonal);
   Ellipsoid(wave,0,.16,0,.09,.25,.09,Metal);Ellipsoid(wave,0,.41,0,.14,.13,.09,Blue);
   var wt=new Transform3DGroup();wt.Children.Add(new RotateTransform3D(waveRotation));wt.Children.Add(new TranslateTransform3D(1.16,-.27,.18));wave.Transform=wt;
   var visual=new ModelVisual3D{Content=world};View.Children.Add(visual);
@@ -50,13 +51,30 @@ sealed class LivingScene {
  }double x=Math.Cos(b)*Math.Sin(a),y=Math.Sin(b),z=Math.Cos(b)*Math.Cos(a);m.Positions.Add(visor?new Point3D(x*1.078,y*.918,z*.738):new Point3D(x,y,z));var normal=visor?new Vector3D(x/1.078,y/.918,z/.738):new Vector3D(x,y,z);normal.Normalize();m.Normals.Add(normal);m.TextureCoordinates.Add(new Point(u,v));}}
  for(int j=0;j<rows;j++)for(int i=0;i<cols;i++){int a=j*(cols+1)+i,b=a+cols+1;if(visor||j>0){m.TriangleIndices.Add(a);m.TriangleIndices.Add(b);m.TriangleIndices.Add(a+1);}if(visor||j<rows-1){m.TriangleIndices.Add(a+1);m.TriangleIndices.Add(b);m.TriangleIndices.Add(b+1);}}m.Freeze();return m;}
  static MeshGeometry3D RingMesh(){var m=new MeshGeometry3D();const int n=32,k=8;for(int i=0;i<=n;i++){double a=2*Math.PI*i/n;for(int j=0;j<=k;j++){double b=2*Math.PI*j/k;double r=1+.075*Math.Cos(b);m.Positions.Add(new Point3D(r*Math.Cos(a),.075*Math.Sin(b),r*Math.Sin(a)));m.Normals.Add(new Vector3D(Math.Cos(a)*Math.Cos(b),Math.Sin(b),Math.Sin(a)*Math.Cos(b)));}}for(int i=0;i<n;i++)for(int j=0;j<k;j++){int a=i*(k+1)+j,b=a+k+1;foreach(int t in new[]{a,a+1,b,a+1,b+1,b})m.TriangleIndices.Add(t);}m.Freeze();return m;}
+ static MeshGeometry3D ConeMesh(){var mesh=new MeshGeometry3D();const int n=32;for(int i=0;i<n;i++){double a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n;var p=new Point3D(Math.Cos(a),0,Math.Sin(a));var q=new Point3D(Math.Cos(b),0,Math.Sin(b));int k=mesh.Positions.Count;mesh.Positions.Add(p);mesh.Positions.Add(new Point3D(0,1,0));mesh.Positions.Add(q);var na=new Vector3D(Math.Cos(a),1,Math.Sin(a));na.Normalize();var nb=new Vector3D(Math.Cos(b),1,Math.Sin(b));nb.Normalize();var nt=na+nb;nt.Normalize();mesh.Normals.Add(na);mesh.Normals.Add(nt);mesh.Normals.Add(nb);mesh.TriangleIndices.Add(k);mesh.TriangleIndices.Add(k+1);mesh.TriangleIndices.Add(k+2);k=mesh.Positions.Count;mesh.Positions.Add(new Point3D(0,0,0));mesh.Positions.Add(p);mesh.Positions.Add(q);for(int j=0;j<3;j++){mesh.Normals.Add(new Vector3D(0,-1,0));mesh.TriangleIndices.Add(k+j);}}mesh.Freeze();return mesh;}
+ void Seasonal(Face f){if(f.Season==seasonKey&&f.SeasonIntensity==seasonLevel)return;seasonKey=f.Season;seasonLevel=f.SeasonIntensity;seasonal.Children.Clear();bool festive=f.SeasonIntensity=="Festive";if(f.Season=="Classic"){if(!head.Children.Contains(antenna))head.Children.Add(antenna);return;}head.Children.Remove(antenna);
+  switch(f.Season){
+   case "Christmas":
+    Ellipsoid(seasonal,0,.86,.02,.65,.095,.50,FestWhite);Model(seasonal,Cone,FestRed,0,.88,0,.59,.46,.45);Ellipsoid(seasonal,.02,1.35,0,.105,.105,.105,FestWhite);
+    if(festive){Ellipsoid(seasonal,0,-.77,.08,.57,.105,.49,FestRed);Ellipsoid(seasonal,.30,-.90,.39,.095,.20,.065,FestRed);}break;
+   case "Tet":
+    Ellipsoid(seasonal,0,.91,0,.60,.17,.49,FestDarkRed);Ellipsoid(seasonal,0,1.04,0,.52,.20,.42,FestRed);Ellipsoid(seasonal,0,.96,0,.54,.036,.45,Gold);Ellipsoid(seasonal,0,.97,.46,.10,.10,.028,Gold);
+    if(festive){Ellipsoid(seasonal,.91,-.64,.39,.16,.27,.045,FestRed);Ellipsoid(seasonal,.91,-.60,.44,.07,.07,.016,Gold);}break;
+   case "Halloween":
+    Ellipsoid(seasonal,0,.86,0,.76,.075,.60,FestPurple);Model(seasonal,Cone,FestPurple,0,.88,0,.48,.48,.38);Ellipsoid(seasonal,0,.94,0,.44,.055,.35,FestViolet);Ellipsoid(seasonal,0,.94,.35,.11,.075,.035,Gold);Ellipsoid(seasonal,0,.94,.383,.055,.038,.019,FestPurple);
+    if(festive){Ellipsoid(seasonal,.91,-.73,.36,.22,.21,.16,FestOrange);Ellipsoid(seasonal,.91,-.73,.42,.14,.21,.13,FestOrange);Ellipsoid(seasonal,.91,-.52,.36,.045,.07,.045,FestGreen);Ellipsoid(seasonal,.85,-.69,.54,.032,.035,.02,Dark);Ellipsoid(seasonal,.97,-.69,.54,.032,.035,.02,Dark);Ellipsoid(seasonal,.91,-.78,.54,.075,.024,.02,Dark);}break;
+   case "Birthday":
+    Model(seasonal,Cone,FestViolet,0,.84,0,.44,.51,.36);Ellipsoid(seasonal,0,.90,0,.39,.04,.33,Gold);Ellipsoid(seasonal,0,1.08,0,.24,.032,.20,Gold);Ellipsoid(seasonal,0,1.35,0,.085,.085,.085,Pink);
+    if(festive){Ellipsoid(seasonal,-1.05,.45,.22,.13,.22,.13,Blue);Ellipsoid(seasonal,1.05,.51,.22,.14,.23,.14,Pink);Ellipsoid(seasonal,-1.05,.15,.22,.012,.15,.012,FestWhite);Ellipsoid(seasonal,1.05,.20,.22,.012,.15,.012,FestWhite);}break;
+  }
+ }
  static Color Skin(string s){switch(s){case "Midnight":return Color.FromRgb(52,65,86);case "Mint":return Color.FromRgb(130,205,180);case "Sunset":return Color.FromRgb(227,151,105);case "Violet":return Color.FromRgb(169,145,217);case "Retro":return Color.FromRgb(211,192,153);case "Aurora":return Color.FromRgb(130,166,216);case "Solar":return Color.FromRgb(227,185,79);default:return Color.FromRgb(217,230,242);}}
  void Cosmetics(string next,bool work){if(next==accessory&&focus==work)return;accessory=next;focus=work;accessories.Children.Clear();phones.Children.Clear();switch(next){case "Halo":Model(accessories,Ring,Gold,0,1.14,0,.59,.6,.59);break;case "Bow":Ellipsoid(accessories,-.59,.74,.45,.18,.095,.08,Pink);Ellipsoid(accessories,-.29,.74,.45,.18,.095,.08,Pink);Ellipsoid(accessories,-.44,.74,.49,.085,.085,.08,Gold);break;case "Crown":Model(accessories,Ring,Gold,.38,.78,.14,.28,1,.28);for(int i=0;i<5;i++){double a=2*Math.PI*i/5;Ellipsoid(accessories,.38+.23*Math.Cos(a),.93,.14+.23*Math.Sin(a),.065,.20,.065,Gold);}break;case "Star pin":for(int i=0;i<5;i++){double a=2*Math.PI*i/5;Ellipsoid(accessories,.7+.12*Math.Sin(a),.52+.12*Math.Cos(a),.48,.075,.075,.055,Gold);}Ellipsoid(accessories,.7,.52,.51,.105,.105,.055,Gold);break;}
  if(work){foreach(double x in new[]{-1.15,1.15})Ellipsoid(phones,x,0,0,.16,.39,.37,Dark); // band is a vertical ring, mostly occluded by shell
  var band=Model(phones,Ring,Dark,0,.02,0,1.09,.85,1.03);var g=new Transform3DGroup();g.Children.Add(new ScaleTransform3D(1.09,1,1.04));g.Children.Add(new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(1,0,0),90)));g.Children.Add(new TranslateTransform3D(0,.02,0));band.Transform=g;}
  }
  public void Update(Face f){if(f.Skin!=skin){skin=f.Skin;var material=Mat(Skin(skin),65);shell.Material=earL.Material=earR.Material=material;}
- Cosmetics(f.Accessory,f.WorkFocus);yaw.Angle=f.Yaw;pitch.Angle=f.Pitch;roll.Angle=f.Mood=="Confused"?8:f.Motion?Math.Sin(f.MotionTime*.96)*1.8:0;bob.OffsetY=f.Motion?Math.Sin(f.MotionTime*1.12)*.035+(f.Mood=="Bounce"?Math.Abs(Math.Sin(f.MotionTime*3.6))*.065:0):0;
+ Cosmetics(f.Season=="Classic"?f.Accessory:"None",f.WorkFocus);Seasonal(f);yaw.Angle=f.Yaw;pitch.Angle=f.Pitch;roll.Angle=f.Mood=="Confused"?8:f.Motion?Math.Sin(f.MotionTime*.96)*1.8:0;bob.OffsetY=f.Motion?Math.Sin(f.MotionTime*1.12)*.035+(f.Mood=="Bounce"?Math.Abs(Math.Sin(f.MotionTime*3.6))*.065:0):0;
  var light=f.Mood=="Overdue"?Color.FromRgb(180,55,65):f.Mood=="Reminder"?Color.FromRgb(185,125,55):f.Mood=="Celebrate"?Color.FromRgb(65,175,110):Color.FromRgb(80,145,195);if(rim.Color!=light)rim.Color=light;
  bool waving=f.Mood=="Wave";if(waving&&!head.Children.Contains(wave))head.Children.Add(wave);else if(!waving&&head.Children.Contains(wave))head.Children.Remove(wave);if(waving)waveRotation.Angle=-20+Math.Sin(f.MotionTime*9)*22;
  var key=f.Mood+"|"+f.Blink+"|"+f.Talking+"|"+(f.Talking||f.Mood=="Scan"?f.Phase%8:0)+"|"+Math.Round(f.EyeX)+"|"+Math.Round(f.EyeY);

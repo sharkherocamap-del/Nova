@@ -1,3 +1,32 @@
+# V3.1 — Living Companion verification
+
+Source-level integration based on distributed Alpha 3 source, with final stable version metadata. User previously confirmed Alpha 1 Hotfix 1 repeat wandering works; Alpha 2 and Alpha 3 were not yet Windows-tested. The public version remains v3.0.4 until user publishes.
+
+- 45 C# files passed lexical delimiter checks (Pygments, not a compiler); 4 project/manifest/XAML XML files parsed, all linked test sources exist, workflow YAML parsed.
+- Independent Python reproduction: 10,000 randomized weekday reminder cases compared to a brute-force date oracle; 3,000 randomized menu work-area layouts checked for bounds, button/hub and pairwise non-overlap. Not execution of C# or WPF.
+- Added console assertions for weekday task next dates, late completion, independent alarms, same-day acknowledgement, missed days, reschedule, successor, greeting priority/day dedupe/locale, JSON legacy and round-trip, menu geometry. Actual console execution pending Windows CI.
+- Wandering, touch, rush, seasonal engines, robot renderer, updater, workflow, work engine, and state store unchanged from Alpha 3. No new background timer, runtime dependency or network service.
+- The quick menu is an owned WPF popup-like window, bounded in logical monitor coordinates; at corners it uses a staggered fan layout with eight non-overlapping buttons. Mouse/keyboard activation and close behavior, mixed DPI, font clipping, focus ownership and real rendering require Windows verification. Classic menu fallback retained. Daily greeting uses existing timer and persisted date; missed weekday alarms skip days, general smart reminders remain independent.
+- Source-only delivery. No Windows .NET Framework compiler or runtime available here; no compiled executable, manual UI certification, performance measurements or actual auto-update test. Before publishing, use Windows checklist and test on alpha branch. Prior verification entries below are historical.
+
+# V3.1 Alpha 3 — verification
+
+Checks performed: 42 C# files passed lexical delimiter balance; 4 project/manifest/XAML XML files parsed and all linked test source paths exist. Independent Python reproduction swept 7,670 calendar days (2025–2045), yielding 315 Tet, 252 Christmas and 147 Halloween decoration days, with boundary/priority checks. This is not execution of C#. Wandering rules, touch rules, rush effects, updater, workflow, state store, work and workspace rules and all eight PNGs were byte-identical.
+
+Based on the distributed Alpha 2 source; the user chose to postpone Alpha 2 runtime testing. Seasonal rules are pure C# and linked into the console suite. Added tests for all 21 Tet windows, holiday boundaries, birthday priority and leap-year fallback, manual mode, invalid preferences, JSON migration/round-trip and particles gating. These assertions have not been executed in a Windows .NET Framework runtime. Date table source: https://amlichvn.net/en/festivals/tet-nguyen-dan/ (Vietnam UTC+7 dates). Outside 2025–2045 automatic Tet is disabled. Manual decoration remains available.
+
+Native accessories are retained geometry attached to the existing head transform; cached artwork is a bounded vector layer. The particle layer is noninteractive, limited to at most six marks, and only active in selected happy animated moods. No extra timer, dependency, PNG asset or screen footprint change. Classic restores the original accessory; seasonal hats temporarily suppress it, while work headphones remain. The static preview intentionally does not animate particles. Native and cached props are visually similar, not pixel-identical. Visual fit, material appearance, overlapping headphones/props, DPI and actual CPU/GPU use need Windows testing. No binary, compiled test result or UI certification is provided. Previous verification below is historical.
+
+# V3.1 Alpha 2 — verification
+
+Based on distributed Alpha 1 Hotfix 1 source. User reported repeat movement works; keyboard/mouse interruption was not separately confirmed. Alpha 2 preserves the Hotfix 1 schedule and route planner; modifies only the rush speed profile and presentation, touch input and preference.
+
+- Lexical delimiter balance across 39 C# source files; project/XAML/manifest XML parsing; version 3.1.0-alpha.2 and linked test source verified. These are structural checks, not C# compilation.
+- Python reproduction of the rush equations: 5,000 randomized trajectories, with mixed step sizes, arrived exactly at home without distance increasing; maximum simulated duration 4.07 seconds for generated paths up to about 850 logical pixels. The Python model is not WPF or the actual C# runtime. Four click-sequence scenarios reproduced; 360 trail directions checked for in-footprint coordinates. Scheduler methods, GitHub workflow, updater source and all 8 PNG assets remain byte-identical.
+- Added C# assertions for gesture timing and cancellation, hover eligibility, data migration, pose stages, speed, 250 simulated rush paths. The console suite has not been executed here; GitHub Actions must compile and run it. No Windows/.NET Framework WPF toolchain is installed here.
+- Existing animation DispatcherTimer drives temporary 33 ms updates while rushing, reacting or resolving a pending click. No new background timers, input hooks or external dependencies. Actual FPS, CPU/RAM/GPU, gesture timing and visual clipping remain unmeasured on Windows. Short rushes can skip intermediate animation stages. Visual overlay is a shared WPF composition effect, not a newly modeled 3D body.
+- Manual Windows test required for input interruption, all renderer modes and priorities, multi-monitor/DPI and interaction regression; see WINDOWS_CHECKLIST.md. No stable publication; alpha users must install manually. No live repository checkout was used.
+
 # Alpha 1 Hotfix 1 — verification
 
 Based on the exact distributed Alpha 1 source ZIP. Source inspection identified stationary hover as an indefinite eligibility gate, potential animation callback reentry, and silent route/priority deferrals. User's actual blocker is unconfirmed. The repeat schedule is now explicitly monotonic and rearmed on completion. New C# tests cover five complete cycles, route retry, reset and test-mode idle/cooldown behavior; Windows compilation and execution remain pending. No new timer, dependencies or state fields. Original verification below is historical and does not certify this hotfix.

@@ -18,16 +18,35 @@ namespace Nova {
    if(summary){var pending=s.Tasks.Where(t=>!t.Done).ToList();int due=pending.Count(t=>t.Due.HasValue&&t.Due.Value.Date==now.Date),late=pending.Count(t=>t.Due.HasValue&&t.Due.Value<now);var next=pending.Where(t=>t.Due.HasValue&&t.Due.Value>=now).OrderBy(t=>t.Due).FirstOrDefault();text+="\n"+due+(vi?" đến hạn hôm nay · ":" due today · ")+late+(vi?" quá hạn":" overdue");text+="\n"+(pending.Count==0?(vi?"Đã xong mọi việc!":"All caught up!"):next==null?pending.Count+(vi?" việc đang chờ":" pending tasks"):(vi?"Tiếp theo: ":"Next: ")+AssistantRules.ShortTitle(next.Title)+" · "+next.Due.Value.ToString("dd MMM HH:mm"));}return text;
   }
  }
- // Coordinates are logical pixels. Menu is entirely inside current monitor's work area.
+ // All coordinates are logical pixels. Anchor is the real robot center, never a substitute button.
  public static class QuickMenuLayout {
-  public const double Size=360, ButtonWidth=78, ButtonHeight=54;
+  public const double ButtonWidth=70, ButtonHeight=46, Gap=8;
   public struct Point {public double X,Y;public Point(double x,double y){X=x;Y=y;}}
-  public sealed class Plan {public double Left,Top;public Point Hub;public Point[] Buttons;public bool Fan;}
-  public static Plan Create(double left,double top,double width,double height,double x,double y){if(width<Size||height<Size)return null;bool edgeX=x-left<155||left+width-x<155,edgeY=y-top<155||top+height-y<155;bool right=x>left+width/2,bottom=y>top+height/2;var p=new Plan{Left=Math.Max(left,Math.Min(left+width-Size,x-Size/2)),Top=Math.Max(top,Math.Min(top+height-Size,y-Size/2)),Hub=new Point(180,180),Buttons=new Point[8],Fan=edgeX&&edgeY};
-   if(p.Fan){p.Left=right?left+width-Size:left;p.Top=bottom?top+height-Size:top;p.Hub=new Point(right?310:50,bottom?310:50); // two arcs; 3 inner and 5 outer would be cramped, use 2x4 staggered fan rows
-    Point[] a={new Point(140,48),new Point(234,48),new Point(314,82),new Point(48,130),new Point(145,125),new Point(236,130),new Point(52,220),new Point(132,218)};
-    for(int i=0;i<8;i++)p.Buttons[i]=new Point(right?Size-a[i].X:a[i].X,bottom?Size-a[i].Y:a[i].Y);
-   }else for(int i=0;i<8;i++){double angle=-Math.PI/2+i*Math.PI/4;p.Buttons[i]=new Point(180+130*Math.Cos(angle),180+130*Math.Sin(angle));}return p;
+  public sealed class Plan {public double Left,Top,Width,Height;public Point Hub;public Point[] Buttons;public bool Fan;}
+  static Point At(double x,double y,double angle,double radius){double a=angle*Math.PI/180;return new Point(x+radius*Math.Cos(a),y+radius*Math.Sin(a));}
+  static bool Fits(Point[] points,double left,double top,double width,double height,double x,double y,double rw,double rh){
+   for(int i=0;i<points.Length;i++){var b=points[i];if(b.X-ButtonWidth/2<left+4||b.X+ButtonWidth/2>left+width-4||b.Y-ButtonHeight/2<top+4||b.Y+ButtonHeight/2>top+height-4)return false;
+    if(Math.Abs(b.X-x)<(rw+ButtonWidth)/2+Gap&&Math.Abs(b.Y-y)<(rh+ButtonHeight)/2+Gap)return false;
+    for(int j=0;j<i;j++)if(Math.Abs(b.X-points[j].X)<ButtonWidth+Gap&&Math.Abs(b.Y-points[j].Y)<ButtonHeight+Gap)return false;
+   }return true;
+  }
+  static Plan Make(Point[] points,double x,double y,double rw,double rh,bool fan){double l=points.Min(b=>b.X)-ButtonWidth/2-3,t=points.Min(b=>b.Y)-ButtonHeight/2-3,r=points.Max(b=>b.X)+ButtonWidth/2+3,bottom=points.Max(b=>b.Y)+ButtonHeight/2+3;
+   // Window only spans the action buttons, not an opaque background. Hub may be outside this rectangle.
+   return new Plan{Left=l,Top=t,Width=r-l,Height=bottom-t,Hub=new Point(x-l,y-t),Buttons=points.Select(b=>new Point(b.X-l,b.Y-t)).ToArray(),Fan=fan};}
+  public static Plan Create(double left,double top,double width,double height,double x,double y,double rw=128,double rh=128){
+   if(width<160||height<160||rw<=0||rh<=0||x<left||x>left+width||y<top||y>top+height)return null;
+   double start=Math.Max(104,Math.Sqrt(Math.Pow((rw+ButtonWidth)/2+Gap,2)+Math.Pow((rh+ButtonHeight)/2+Gap,2)));
+   // A complete circle is used only if it truly fits around the current position.
+   for(double radius=start;radius<=start+40;radius+=10){var ring=Enumerable.Range(0,8).Select(i=>At(x,y,-90+i*45,radius)).ToArray();if(Fits(ring,left,top,width,height,x,y,rw,rh))return Make(ring,x,y,rw,rh,false);}
+   bool edgeX=Math.Min(x-left,left+width-x)<start+ButtonWidth/2+4,edgeY=Math.Min(y-top,top+height-y)<start+ButtonHeight/2+4;
+   double inwardX=x<left+width/2?1:-1,inwardY=y<top+height/2?1:-1;
+   double preferred=Math.Atan2(edgeY?inwardY:edgeX?0:top+height/2-y,edgeX?inwardX:edgeY?0:left+width/2-x)*180/Math.PI;
+   var angles=Enumerable.Range(0,24).Select(i=>i*15.0).OrderBy(a=>Math.Abs(((a-preferred+540)%360)-180)).ToArray();
+   // Near edges: a single semicircle. Near corners: two evenly spaced concentric arcs (3 + 5).
+   // Try the inward direction first, then nearby rotations; reject all clipped/overlapping candidates.
+   foreach(double angle in angles){for(double radius=Math.Max(start,215);radius<=Math.Max(start,215)+60;radius+=15){var ring=Enumerable.Range(0,8).Select(i=>At(x,y,angle-82+i*164.0/7,radius)).ToArray();if(Fits(ring,left,top,width,height,x,y,rw,rh))return Make(ring,x,y,rw,rh,true);}}
+   foreach(double angle in angles){for(double inner=start;inner<=start+30;inner+=10){for(double outer=Math.Max(inner+96,240);outer<=Math.Max(inner+96,240)+45;outer+=15){var points=new Point[8];for(int i=0;i<3;i++)points[i]=At(x,y,angle-38+i*38,inner);for(int i=0;i<5;i++)points[3+i]=At(x,y,angle-40+i*20,outer);if(Fits(points,left,top,width,height,x,y,rw,rh))return Make(points,x,y,rw,rh,true);}}}
+   return null; // compact native menu fallback for unusually small work areas
   }
  }
 }

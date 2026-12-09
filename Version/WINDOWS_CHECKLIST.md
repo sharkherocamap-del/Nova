@@ -1,3 +1,11 @@
+# V3.1.1 — acceptance checks
+
+- GitHub build and console tests pass; artifact reports 3.1.1. Exit other instances, back up local data, extract portable ZIP separately.
+- Right-click at all four corners, side edges and center; original robot stays visible in native/cached renderer, no fake hub or opaque background. All eight buttons fit and remain accessible; resize robot to minimum/maximum; test mixed DPI and secondary monitors. Escape, external click and robot click dismiss; Shift+right-click opens classic menu; Appearance > Full menu remains available. Check normal click/double-click/drag and wandering resume after dismiss.
+- Focus in both light/dark themes and several accent colors. Confirm countdown/labels readable, no blank list, dropdown shows task names and no-linked-task option, height bounded even for many tasks; no linked task required for focus, required for manual task timer. Test presets, custom settings, pause/resume/stop, short/long break and skip break, task selection persistence, close/reopen during timer, daily and lifetime totals. Test restart preserves stats, daily counter resets on next day; check existing totals unchanged. Daily stats begin at upgrade.
+- Automatic Christmas shows Dec 1–26, Classic on Nov 30 and Dec 27 (test via rules or controlled test clock, not by disrupting production PC). Verify manual Classic override and birthday priority, other seasons unchanged.
+- Repeat V3.1 checks for weekday reminders, greetings, wandering and automatic updates. Compare performance; do not publish before manual acceptance.
+
 # V3.1 acceptance checklist (before public release)
 
 - Build and console tests pass on GitHub; verify artifact reports 3.1.0. Back up local data, exit other versions and extract complete portable ZIP separately. Keep v3.0.4 release live until acceptance.

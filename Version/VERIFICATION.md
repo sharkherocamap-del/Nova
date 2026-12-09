@@ -1,3 +1,13 @@
+# V3.1.1 — verification
+
+Source basis: distributed V3.1 full source + corrected V3.1 LogicTests.cs. 45 C# files passed Pygments lexical delimiter checks; 4 XML project/manifest/XAML files parsed; linked tests and version checked. No C# compiler or WPF runtime available.
+
+Independent Python reproduction of the new menu planner: 1,500 randomized configurations (multiple screen sizes, negative monitor origins, robot sizes 60–160%, corners and edges). 1,476 valid layouts: 1,051 quarter fans, 371 semicircles, 54 full circles. 24 small/short work-area configurations returned classic menu fallback. All accepted layouts met monitor bounds, robot clearance, and pairwise button-gap assertions. All 54 fixed desktop grid configurations returned a layout. These are Python model checks, not WPF or compiled C# results.
+
+December boundary model checked 21 years (2025–2045). Added/updated C# tests for actual anchor and monitor bounds, overlap, fallback, December 1 and 26 boundaries, birthday and manual overrides, timer formatting, daily/lifetime accounting, break exclusion, date rollover, selected task and JSON persistence. C# tests await CI. Existing assets and selected core modules (wandering, interaction, rush effects, seasonal effects, reminders, updater, state store, workflow) byte-identical. Daily stats only available from this upgrade; no reconstruction of historical daily totals.
+
+Actual mouse/focus ownership, transparent hit-testing, mixed-DPI multi-monitor coordinates, corner layout aesthetics, both themes, focus controls and performance need Windows verification. Source-level patch only; no executable or live UI test here.
+
 # V3.1 — Living Companion verification
 
 Source-level integration based on distributed Alpha 3 source, with final stable version metadata. User previously confirmed Alpha 1 Hotfix 1 repeat wandering works; Alpha 2 and Alpha 3 were not yet Windows-tested. The public version remains v3.0.4 until user publishes.

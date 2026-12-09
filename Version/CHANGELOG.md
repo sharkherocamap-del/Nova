@@ -1,3 +1,11 @@
+## V3.1.1 — Companion Menu + Focus UI Fix (3.1.1)
+
+- Replace opaque quick-menu panel and fake NOVA More hub with floating buttons anchored to the visible original robot. Smaller buttons, actual head-size clearance, inward corner arcs, adaptive side and full-circle layouts, classic fallback and Shift+right-click access.
+- Replace the oversized single-tab Focus screen with a compact theme-aware panel, visible countdown and status, bounded task dropdown, clear timer actions, duration presets and settings. Remember task selection and focus/break durations; add daily focus counters without replacing lifetime totals.
+- Automatic Christmas begins Dec 1 instead of Dec 15; ends Dec 26 as before. Updated both languages, seasonal greeting and boundary assertions.
+- Preserve V3.1 weekday reminders, wandering hotfix, touch, seasonal effects and existing release workflow. Prior CS0136 test correction incorporated; updated geometry and focus tests.
+- Windows compile and manual verification remain required before release.
+
 ## V3.1 — Living Companion (3.1.0)
 - Integrate Alpha 1 Hotfix 1, Alpha 2 and Alpha 3, with daily startup greeting and the radial quick-action menu. Persist opt-out, optional nickname, summary and last greeting date. English/Vietnamese and actual calendar holiday messages. Defer to active task/reminder/update/standby conditions; avoid duplicate briefing summary.
 - Right-click animated radial shortcuts: Add task, Today (current board), Focus, Reminders, Settings, Appearance, Wandering and Hide. Corner fan, clamped full circle, small-screen/classic fallback, center More, keyboard/escape/outside dismissal, menu-aware wandering and touch. Existing tray remains accessible.

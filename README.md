@@ -1,3 +1,14 @@
+# NOVA V3.1.1 — Companion Menu + Focus UI Fix
+
+**Current version: 3.1.1.** Based on V3.1 plus the CS0136 test correction. The following changes supersede older historical descriptions below.
+
+- Right-click the real NOVA robot to show eight smaller action buttons, with no background panel or center replacement. Full circle when it fits, inward semicircle near edges and two concentric arcs at corners; native menu fallback for small work areas. Shift+right-click or Appearance > Full menu gives the original menu. Escape, deactivation or clicking the robot closes the radial menu. The live robot is not hidden or copied.
+- Focus: compact theme-explicit timer, 25:00 when ready by default, focus / manual task timer / short and long breaks, pause, resume, stop or skip break, optional linked task, 15/5, 25/5, 50/10, 90/15 and custom settings. Preset durations and task selection persist. Daily focus time and completed-session counters start collecting from this upgrade; lifetime totals are retained. Prior versions did not record daily history, so it cannot be reconstructed. Breaks remain manually started.
+- Christmas automatic decorations and seasonal greeting: **December 1–26 inclusive**. Manual mode and birthday priority unchanged. Tết and Halloween unchanged.
+- Existing weekday reminders, wandering, touch, seasonal rendering and updater retained. No new timer, dependency or asset.
+
+Apply the V3.1.1 changed-files patch to the repository root containing V3.1 (including the test build fix), review, commit and push on your test branch. Download `NOVA-3.1.1-Windows.zip` from the successful `nova-windows` artifact. Back up `%LOCALAPPDATA%\NOVA`, exit the previous instance, test separately, and only then merge into main and manually publish. Source checks and independent geometry model were run, not Windows WPF or C# tests.
+
 # NOVA V3.1 — Living Companion (3.1.0)
 
 Source release candidate with final stable version metadata. Includes Alpha 1 Hotfix 1, Alpha 2, Alpha 3, daily startup greetings, adaptive quick-action menu, and weekday reminders. Windows build and manual acceptance are required before publishing. No executable is included here.

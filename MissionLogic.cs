@@ -90,6 +90,10 @@ namespace Nova {
  [DataMember] public DateTime? PetLastGreet;
  [DataMember] public int WorkMinutes=25,ShortBreakMinutes=5,LongBreakMinutes=15,LongBreakEvery=4,WorkSessions;
  [DataMember] public double WorkSeconds;
+ [DataMember] public string WorkTargetId;
+ [DataMember] public DateTime? WorkDay;
+ [DataMember] public double DailyWorkSeconds;
+ [DataMember] public int DailyWorkSessions;
  [DataMember] public bool WorkQuiet=true,WorkCountdown=true;
  [DataMember] public bool BriefingEnabled,SpeechEnabled,SpeechReadDetails;
  [DataMember] public int BriefingMinute=AssistantRules.DefaultBriefingMinute;

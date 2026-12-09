@@ -14,7 +14,7 @@ public static class SeasonalRules {
  public static string Resolve(string mode,int month,int day,DateTime localDate){mode=Mode(mode);if(mode!="Auto")return mode;var date=localDate.Date;
   if(ValidBirthday(month,day)&&date.Month==month&&date.Day==Math.Min(day,DateTime.DaysInMonth(date.Year,month)))return "Birthday";
   var tet=TetDate(date.Year);if(tet.HasValue&&Math.Abs((date-tet.Value).TotalDays)<=7)return "Tet";
-  if(date.Month==12&&date.Day>=15&&date.Day<=26)return "Christmas";
+  if(date.Month==12&&date.Day<=26)return "Christmas";
   if(date.Month==10&&date.Day>=25)return "Halloween";
   return "Classic";
  }

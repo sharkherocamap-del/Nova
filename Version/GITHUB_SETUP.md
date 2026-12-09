@@ -1,3 +1,7 @@
+# V3.1.1 release procedure
+
+Current version `3.1.1`. Test on the existing `alpha/nova-3.1` branch (or another supported `alpha/**` branch). Once accepted, merge into `main`, build and manually dispatch with `publish` checked. Existing workflow unchanged; alpha branch cannot publish stable releases. The previous sections below describe historical versions.
+
 # Alpha builds
 
 Version `3.1.0-alpha.3` builds on `alpha/**` branches and main but is blocked from stable publication. Use branch `alpha/nova-3.1` and obtain the `nova-windows` artifact. Do not mark an alpha as stable manually. Future final `3.1.0` can be published normally after merge and Windows tests. Alpha builds do not receive other alpha versions automatically; stable updater policy is preserved.

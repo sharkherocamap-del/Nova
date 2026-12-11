@@ -17,14 +17,17 @@ public static class DocumentLookup {
  static bool AsciiAlnum(char c){return (c>='0'&&c<='9')||(c>='a'&&c<='z')||(c>='A'&&c<='Z');}
  public static bool TryTemplate(string line,out string template){
   template=null;if(string.IsNullOrWhiteSpace(line))return false;line=line.Trim();
-  if(line.Length>2048||!line.EndsWith("/"+Placeholder,StringComparison.Ordinal)||line.IndexOf(Placeholder,StringComparison.Ordinal)!=line.LastIndexOf(Placeholder,StringComparison.Ordinal))return false;
+  if(line.Length>2048||System.Linq.Enumerable.Any(line,ch=>char.IsWhiteSpace(ch)||char.IsControl(ch))||!line.EndsWith("/"+Placeholder,StringComparison.Ordinal)||line.IndexOf(Placeholder,StringComparison.Ordinal)!=line.LastIndexOf(Placeholder,StringComparison.Ordinal))return false;
   string sample=line.Substring(0,line.Length-Placeholder.Length)+"NOVA123";Uri uri;
   if(!Uri.TryCreate(sample,UriKind.Absolute,out uri)||(uri.Scheme!=Uri.UriSchemeHttp&&uri.Scheme!=Uri.UriSchemeHttps)||string.IsNullOrEmpty(uri.Host)||uri.UserInfo!=""||uri.Query!=""||uri.Fragment!=""||!uri.AbsolutePath.EndsWith("/NOVA123",StringComparison.Ordinal)||line.IndexOf('\\')>=0||line.IndexOf('{')!=line.Length-Placeholder.Length)return false;
   template=line;return true;
  }
  public static string[] LoadTemplates(string path){
   if(!File.Exists(path))return new string[0];if(new FileInfo(path).Length>16384)throw new InvalidDataException("Document server configuration is too large.");
-  var result=new List<string>();foreach(string line in File.ReadAllLines(path)){
+  return ParseTemplates(File.ReadAllLines(path));
+ }
+ public static string[] ParseTemplates(IEnumerable<string> lines){
+  var result=new List<string>();foreach(string line in lines){
    if(string.IsNullOrWhiteSpace(line)||line.TrimStart().StartsWith("#",StringComparison.Ordinal))continue;
    string template;if(!TryTemplate(line,out template))throw new InvalidDataException("Invalid document server template. Use an HTTP(S) URL ending in /{DocumentNumber}.");
    if(!result.Contains(template))result.Add(template);

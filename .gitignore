@@ -12,3 +12,6 @@ DailyBackups/
 
 # Local document lookup endpoints; do not publish corporate configuration.
 document-servers.txt
+
+# Local encrypted document settings (per Windows user).
+document-settings.dat*

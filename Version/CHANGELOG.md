@@ -1,3 +1,11 @@
+## V3.1.5 — Private Document Drop Settings (3.1.5)
+
+- Add theme-matched settings window, enabled switch, three ordered template inputs, masked-by-default display and explicit TXT import. Available from Settings, tray and classic robot menu. Fresh installations have no embedded server URLs.
+- Save configuration atomically with Windows DPAPI CurrentUser in a separate local settings store excluded from task backups and Git. Automatically migrate valid legacy TXT once, retain original for rollback; encrypted config takes precedence even if disabled/empty. Invalid/corrupt settings fail closed; explicit save repairs. Existing settings apply immediately, no restart; pending fallback cleared on save.
+- Preserve direct browser navigation, manual AP/EU/AM fallback, document identifier validation and 1.2-second animation. Add settings regression cases; bump version and manifest. Windows build and DPAPI/UI tests pending.
+
+---
+
 ## V3.1.4 — Document eating animation (3.1.4)
 
 - Delay first browser launch until a 1.2-second eat, chew, swallow and smile sequence completes. Use the existing robot animation timer; no blocking sleep, additional timer or HTTP probe. Block duplicate drops and manual fallback during pending animation; cancel pending launch on hide/standby/click-through/exit.

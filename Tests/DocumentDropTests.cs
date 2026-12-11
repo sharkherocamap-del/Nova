@@ -43,6 +43,33 @@ static class DocumentDropTests {
   eat.Start();Check(!eat.Advance(60)&&eat.Elapsed<=.08,"stalled UI cannot skip animation");eat.Cancel();Check(!eat.Active&&!eat.Advance(60)&&eat.Mouth==0,"cancelled animation cannot launch");
   eat.Start();Check(eat.Elapsed==0&&eat.Mouth==1,"new drop resets animation");eat.Cancel();
   Check(new DocumentNavigation(new[]{"https://docs.example.test/document/{DocumentNumber}"},"123").NextLabel=="Server 1","generic host label");
+  Check(!DocumentLookup.TryTemplate("https://example.test/a\nb/{DocumentNumber}",out template),"reject multiline template");
+  bool badSettings=false;try{new DocumentSettings(true,new string[0]);}catch(ArgumentException){badSettings=true;}
+  Check(badSettings,"cannot enable without URLs");
+  badSettings=false;try{new DocumentSettings(false,new[]{Templates[0],Templates[0]});}catch(ArgumentException){badSettings=true;}
+  Check(badSettings,"duplicate URL rejected");
+  var configured=new DocumentSettings(true,new[]{Templates[0],"",Templates[2]});
+  Check(configured.Enabled&&configured.Templates.Length==2&&configured.Templates[1]==Templates[2],"blank slots skipped in order");
+  var copy=configured.Templates;copy[0]="bad";Check(configured.Templates[0]==Templates[0],"settings immutable outside constructor");
+  string settingsDir=Path.Combine(Path.GetTempPath(),"nova-document-settings-"+Guid.NewGuid().ToString("N"));
+  Directory.CreateDirectory(settingsDir);
+  try{
+   var store=new DocumentSettingsStore(settingsDir);
+   string legacyPath=Path.Combine(settingsDir,"document-servers.txt"), encryptedPath=Path.Combine(settingsDir,"document-settings.dat");
+   var fresh=store.Load();Check(!fresh.Enabled&&fresh.Templates.Length==0&&!File.Exists(encryptedPath),"fresh install has no defaults");
+   File.WriteAllLines(legacyPath,Templates);
+   var migrated=store.Load();Check(migrated.Enabled&&migrated.Templates.Length==3&&migrated.Templates[1]==Templates[1]&&File.Exists(encryptedPath)&&File.Exists(legacyPath),"one-time migration keeps original");
+   Check(!System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(encryptedPath)).Contains(Templates[0]),"no plaintext URL in encrypted file");
+   File.WriteAllText(legacyPath,Templates[2]);
+   var reread=store.Load();Check(reread.Templates.Length==3&&reread.Templates[0]==Templates[0],"encrypted settings take precedence over legacy");
+   store.Save(new DocumentSettings(false,Templates));var disabled=store.Load();Check(!disabled.Enabled&&disabled.Templates.Length==3,"disable retains configured URLs");
+   store.Save(new DocumentSettings(false,new string[0]));var cleared=store.Load();Check(!cleared.Enabled&&cleared.Templates.Length==0,"cleared settings do not re-import legacy");
+   File.WriteAllBytes(encryptedPath,new byte[]{1,2,3});bool corrupt=false;
+   try{store.Load();}catch(System.Security.Cryptography.CryptographicException){corrupt=true;}catch(InvalidDataException){corrupt=true;}
+   Check(corrupt,"corrupt encrypted settings fail closed even if legacy exists");
+   store.Save(configured);var repaired=store.Load();Check(repaired.Enabled&&repaired.Templates.Length==2&&repaired.Templates[1]==Templates[2],"explicit save repairs unreadable configuration");
+   File.Delete(legacyPath);Check(store.Load().Enabled,"encrypted settings survive legacy removal");
+  }finally{Directory.Delete(settingsDir,true);}
   return count;
  }
 }

@@ -7,7 +7,7 @@ using System.Windows.Media.Imaging;
 namespace Nova {
 // Real-time native WPF scene or V2.2 cached shell, with shared expressions.
 class Face:Grid {
- public string Renderer="Cached 3D";public double Yaw,Pitch,EyeX,EyeY,MotionTime;
+ public string Renderer="Cached 3D";public double Yaw,Pitch,EyeX,EyeY,MotionTime;public double DocumentMouth;
  LivingScene scene;readonly SeasonalEffects seasonal=new SeasonalEffects{IsHitTestVisible=false};bool failed;string previousRenderer="";
  public bool Live {get{return !failed&&LivingRules.Use3D(Renderer,RenderCapability.Tier>>16);}}
  public string RendererStatus {get{return failed?"Cached 3D (initialization/update fallback)":Live?"Native real-time 3D":"Cached 3D";}}
@@ -41,7 +41,7 @@ class Face:Grid {
   if(Mood=="Annoyed"){d.DrawLine(pen,new Point(lx-11,103),new Point(lx+9,110));d.DrawLine(pen,new Point(rx-9,110),new Point(rx+11,103));}
   if(Mood=="Confused"){d.DrawLine(pen,new Point(rx-9,105),new Point(rx+9,101));}
   if(Mood=="Blush"||Mood=="Hearts"){d.DrawEllipse(Rose,null,new Point(76,143),6,3);d.DrawEllipse(Rose,null,new Point(180,143),6,3);}if(Mood=="Scan")d.DrawLine(new Pen(Mint,2),new Point(76+Phase%8*14,111),new Point(76+Phase%8*14,151));
-  if(Mood=="Startled")d.DrawEllipse(null,pen,new Point(128,153),6,7);else if(Mood=="Rush")d.DrawLine(pen,new Point(120,153),new Point(136,153));else if(Mood=="Annoyed")Curve(d,pen,116,155,128,145,140,155);else if(Talking&&Phase%4<2)d.DrawEllipse(color,null,new Point(128,153),8,4+Phase%3);else if(Mood=="Sleepy"||Mood=="Yawn")d.DrawEllipse(null,pen,new Point(128,153),5,5);else Curve(d,pen,116,151,128,Mood=="Overdue"?145:165,140,151);
+  if(DocumentMouth>.01){double open=LivingRules.Clamp(DocumentMouth,0,1);var mouthPen=new Pen(color,3);double rxM=11+5*open,ryM=1+11*open;d.DrawEllipse(Brushes.Black,mouthPen,new Point(128,153),rxM,ryM);if(open>.5)d.DrawEllipse(Rose,null,new Point(128,153+ryM*.48),rxM*.52,ryM*.24);}else if(Mood=="Startled")d.DrawEllipse(null,pen,new Point(128,153),6,7);else if(Mood=="Rush")d.DrawLine(pen,new Point(120,153),new Point(136,153));else if(Mood=="Annoyed")Curve(d,pen,116,155,128,145,140,155);else if(Talking&&Phase%4<2)d.DrawEllipse(color,null,new Point(128,153),8,4+Phase%3);else if(Mood=="Sleepy"||Mood=="Yawn")d.DrawEllipse(null,pen,new Point(128,153),5,5);else Curve(d,pen,116,151,128,Mood=="Overdue"?145:165,140,151);
   d.Pop();
  }
  static void Eye(DrawingContext d,Brush b,double x,double y,double h){d.DrawRoundedRectangle(GlowBlue,null,new Rect(x-14,y-h/2-4,28,h+8),12,12);d.DrawRoundedRectangle(b,null,new Rect(x-10,y-h/2,20,h),10,10);d.DrawRoundedRectangle(Brushes.White,null,new Rect(x-5,y-h/2+3,5,7),2,2);}

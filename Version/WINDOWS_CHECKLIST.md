@@ -1,3 +1,15 @@
+# V3.1.2 — Document Drop acceptance
+
+- [ ] Build and console tests pass on GitHub Actions; download the verified portable artifact.
+- [ ] Without configuration, dragging text does not send any network requests or open a browser.
+- [ ] Copy private `document-servers.txt` to `%LOCALAPPDATA%\NOVA`, use tray > Document drop setup / reload; status says three configured servers.
+- [ ] Drag selected text from a browser/editor over the robot. Mouth opens smoothly, remains open while held; Escape/drag away closes it. Both native and cached 3D; animation disabled opens instantly.
+- [ ] Drop a known valid document number (including leading zeros). Swallow/checking animation; only one browser link opens, and the correct document appears. Confirm AP/EU/AM fallback on actual network where practical.
+- [ ] Use a known invalid number, network disconnected, timeout, redirects or HTML/login response: no browser launches, feedback appears, UI stays responsive. Test a second drop while busy; no duplicate browser.
+- [ ] Drop a URL, file, multiline text or whitespace: no request/launch. Drag the robot itself: still repositions normally. Hide/lock/click-through/exit while searching: pending result does not launch.
+- [ ] Reminder bubble, focus, wandering, seasonal and radial menu regression. Verify CPU/graphics responsiveness during lookup, then delete config and reload to disable.
+- [ ] Before publishing, confirm private `document-servers.txt` is absent from `git status`/release archives; confirm company permission for this use. No corporate endpoints should be embedded in source or executable.
+
 # V3.1.1 — acceptance checks
 
 - GitHub build and console tests pass; artifact reports 3.1.1. Exit other instances, back up local data, extract portable ZIP separately.

@@ -77,7 +77,7 @@ sealed class LivingScene {
  Cosmetics(f.Season=="Classic"?f.Accessory:"None",f.WorkFocus);Seasonal(f);yaw.Angle=f.Yaw;pitch.Angle=f.Pitch;roll.Angle=f.Mood=="Confused"?8:f.Motion?Math.Sin(f.MotionTime*.96)*1.8:0;bob.OffsetY=f.Motion?Math.Sin(f.MotionTime*1.12)*.035+(f.Mood=="Bounce"?Math.Abs(Math.Sin(f.MotionTime*3.6))*.065:0):0;
  var light=f.Mood=="Overdue"?Color.FromRgb(180,55,65):f.Mood=="Reminder"?Color.FromRgb(185,125,55):f.Mood=="Celebrate"?Color.FromRgb(65,175,110):Color.FromRgb(80,145,195);if(rim.Color!=light)rim.Color=light;
  bool waving=f.Mood=="Wave";if(waving&&!head.Children.Contains(wave))head.Children.Add(wave);else if(!waving&&head.Children.Contains(wave))head.Children.Remove(wave);if(waving)waveRotation.Angle=-20+Math.Sin(f.MotionTime*9)*22;
- var key=f.Mood+"|"+f.Blink+"|"+f.Talking+"|"+(f.Talking||f.Mood=="Scan"?f.Phase%8:0)+"|"+Math.Round(f.EyeX)+"|"+Math.Round(f.EyeY);
+ var key=Math.Ceiling(f.DocumentMouth*16)+"|"+f.Mood+"|"+f.Blink+"|"+f.Talking+"|"+(f.Talking||f.Mood=="Scan"?f.Phase%8:0)+"|"+Math.Round(f.EyeX)+"|"+Math.Round(f.EyeY);
  if(key==faceKey)return;faceKey=key;var drawing=new DrawingGroup();using(var d=drawing.Open()){d.DrawRectangle(Brushes.Transparent,null,new Rect(62,96,132,76));f.DrawFeatures(d);}drawing.Freeze();var brush=new DrawingBrush(drawing){ViewboxUnits=BrushMappingMode.Absolute,Viewbox=new Rect(62,96,132,76),Stretch=Stretch.Fill};brush.Freeze();display.Brush=brush;
  }
 }

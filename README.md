@@ -1,3 +1,15 @@
+# NOVA V3.1.2 — Document Drop
+
+**Current version: 3.1.2.** Based on V3.1.1, with all existing features retained.
+
+- Drag a single document identifier (letters, digits, hyphen, underscore, dot; surrounding whitespace trimmed) over NOVA: its mouth opens smoothly. Leaving or cancelling closes the mouth. Dropping triggers a short swallowing motion, a checking bubble and one document lookup. Both cached and native 3D share the face drawing.
+- The optional feature is disabled until local server templates are configured. Put `document-servers.txt` in `%LOCALAPPDATA%\NOVA`, one HTTP(S) URL ending in `/{DocumentNumber}` per line (up to three; comments beginning with `#` allowed). Use **Document drop setup / reload** in the system tray or Shift+right-click classic menu to reload. Restart is also supported. The server file must not be included in a public repository or release. Delete it and reload to disable.
+- On an explicit valid drop, NOVA checks servers in file order with asynchronous HTTP GET, five-second deadline per candidate, no automatic redirects or Windows credentials, and a short binary prefix check. HTTP 200 alone is not accepted. Recognizable PDF, RTF, JPEG/PNG/TIFF, and Office files with matching signature and media/filename hints qualify. This is identification, not full document integrity verification. The first qualifying URL opens once in the Windows default browser; if none qualify, no browser is opened. Browser authentication or downloads may still behave differently from the probe. No document number is saved to NOVA task data or logs; the servers and browser may log requests. HTTP is unencrypted; use only an authorized network and non-sensitive identifiers.
+- Extra drops are rejected while a lookup is active. Wandering and touch reactions pause during an accepted drag/lookup. Hiding, click-through, locking or closing cancels the pending lookup. Task reminders retain their bubble priority. No new periodic timers or dependencies.
+- Apply patch to a clean V3.1.1 repository, build/test via GitHub Actions. Configure private server list separately on the target PC before testing. Do not publish until Windows tests pass.
+
+---
+
 # NOVA V3.1.1 — Companion Menu + Focus UI Fix
 
 **Current version: 3.1.1.** Based on V3.1 plus the CS0136 test correction. The following changes supersede older historical descriptions below.

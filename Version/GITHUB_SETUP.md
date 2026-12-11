@@ -1,3 +1,7 @@
+# V3.1.2 release procedure
+
+Version `3.1.2`. Apply changed-files patch on clean V3.1.1. Build and test on a supported alpha branch, or build `main` without publish. Keep local document server configuration out of Git, CI and release assets. Configure separately in `%LOCALAPPDATA%\NOVA` for authorized users. Once Windows acceptance tests pass, merge to main if needed, manually dispatch with publish checked. Existing updater is unchanged; local configuration survives executable replacement.
+
 # V3.1.1 release procedure
 
 Current version `3.1.1`. Test on the existing `alpha/nova-3.1` branch (or another supported `alpha/**` branch). Once accepted, merge into `main`, build and manually dispatch with `publish` checked. Existing workflow unchanged; alpha branch cannot publish stable releases. The previous sections below describe historical versions.

@@ -9,3 +9,6 @@ release-files/
 *.snk
 tasks.json*
 DailyBackups/
+
+# Local document lookup endpoints; do not publish corporate configuration.
+document-servers.txt

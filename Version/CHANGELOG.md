@@ -1,3 +1,8 @@
+## V3.1.2 — Document Drop (3.1.2)
+
+- Add opt-in local document server configuration, Unicode/ANSI text drop validation, animated open mouth and swallow, checking/success/failure feedback in both renderers, and asynchronous ordered lookup with 5-second per-candidate deadline. Open only first recognized HTTP 200 document response, otherwise no launch. Reject URLs/paths, HTML/JSON/XML errors, redirects and invalid IDs. No credentials, arbitrary URL launch or recording of dropped text in NOVA data. The private configuration is distributed separately and excluded from public source/patch.
+- Preserve previous task/reminder, focus, seasonal, wandering, menu and updater behavior; pause wandering/touch during lookup, cancel on hide/lock/click-through/exit. Add standalone console regression group with fake HTTP responses, no live network needed. Version and manifest bumped. Windows build and actual corporate network/browser test required.
+
 ## V3.1.1 — Companion Menu + Focus UI Fix (3.1.1)
 
 - Replace opaque quick-menu panel and fake NOVA More hub with floating buttons anchored to the visible original robot. Smaller buttons, actual head-size clearance, inward corner arcs, adaptive side and full-circle layouts, classic fallback and Shift+right-click access.

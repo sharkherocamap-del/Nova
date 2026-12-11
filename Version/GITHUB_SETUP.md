@@ -1,3 +1,9 @@
+# V3.1.3 release procedure
+
+Apply patch to clean V3.1.2. Build and test via GitHub Actions before publishing from main. Existing private local configuration is unchanged; do not add it to Git or release packages.
+
+---
+
 # V3.1.2 release procedure
 
 Version `3.1.2`. Apply changed-files patch on clean V3.1.1. Build and test on a supported alpha branch, or build `main` without publish. Keep local document server configuration out of Git, CI and release assets. Configure separately in `%LOCALAPPDATA%\NOVA` for authorized users. Once Windows acceptance tests pass, merge to main if needed, manually dispatch with publish checked. Existing updater is unchanged; local configuration survives executable replacement.

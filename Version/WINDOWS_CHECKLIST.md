@@ -1,3 +1,13 @@
+# V3.1.3 acceptance
+
+- [ ] Keep local templates in AP/EU/AM order. Drop known identifier; AP opens once and mouth animation remains.
+- [ ] If AP fails, tray > Open next document server opens EU only; repeat for AM if needed. No browser launches on further retry.
+- [ ] New drop resets to AP; reload clears the last session.
+- [ ] Verify invalid text rejected, no HTTP preflight or misleading not-found message, existing features preserved.
+- [ ] Confirm browser shows actual document; publish only after Windows build and acceptance tests pass.
+
+---
+
 # V3.1.2 — Document Drop acceptance
 
 - [ ] Build and console tests pass on GitHub Actions; download the verified portable artifact.

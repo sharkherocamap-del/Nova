@@ -1,3 +1,9 @@
+## V3.1.3 — Direct document navigation (3.1.3)
+
+- Replace preflight HTTP lookup with direct browser navigation, one URL per explicit action. Preserve drag, swallow, identifier validation and local server templates. Add manual next-server action in tray and classic menu. No automatic validation; browser handles its own authentication and networking. Version metadata bumped; obsolete HTTP probe tests replaced with launch-order and failure tests.
+
+---
+
 ## V3.1.2 — Document Drop (3.1.2)
 
 - Add opt-in local document server configuration, Unicode/ANSI text drop validation, animated open mouth and swallow, checking/success/failure feedback in both renderers, and asynchronous ordered lookup with 5-second per-candidate deadline. Open only first recognized HTTP 200 document response, otherwise no launch. Reject URLs/paths, HTML/JSON/XML errors, redirects and invalid IDs. No credentials, arbitrary URL launch or recording of dropped text in NOVA data. The private configuration is distributed separately and excluded from public source/patch.

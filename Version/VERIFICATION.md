@@ -1,3 +1,9 @@
+# V3.1.3 verification
+
+Base: previously delivered V3.1.2 source ZIP. Source/package checks only; Windows compilation, C# test execution, external browser launch and company server access are not verified in this environment. New C# tests cover order, explicit fallback, no wrap, single/no server, preserved identifier and launch failure. No actual company endpoints were contacted.
+
+---
+
 # V3.1.2 — Document Drop verification
 
 Basis: V3.1.1 supplied full source archive, not a live repository checkout. 48 C# files passed lexical delimiter checks (not compilation); XML projects/manifest/XAML parsed, linked source files and version metadata verified. Public source contains none of the supplied corporate domain names. Changed-files patch reconstruction and ZIP integrity checked. New C# console tests cover identifier and template validation, leading zeros, known binary signatures, HTML and error responses, ordered selection, first-success stop, all-fail, cancellation and local configuration. HTTP tests use an in-memory fake handler and `.example.test` hostnames; they do not access corporate servers. No Windows compiler/WPF runtime is available here; these tests await CI. The supplied three corporate endpoints were not probed. Actual response formats, authentication, redirects and network availability must be verified on an authorized PC with a known valid document number. Prefix verification is not a full document download/integrity check. Source uses no automatic redirects, cookies or default Windows credentials. Other supported MIME types require the expected binary signature. If a browser-only authentication/redirect is necessary, lookup may report no match.

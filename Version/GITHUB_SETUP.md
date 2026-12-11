@@ -1,6 +1,6 @@
-# V3.1.3 release procedure
+# V3.1.4 release procedure
 
-Apply patch to clean V3.1.2. Build and test via GitHub Actions before publishing from main. Existing private local configuration is unchanged; do not add it to Git or release packages.
+Apply patch to clean V3.1.3. Build and test via GitHub Actions before publishing from main. Existing private local configuration is unchanged; do not add it to Git or release packages.
 
 ---
 

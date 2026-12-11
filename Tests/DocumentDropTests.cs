@@ -28,6 +28,21 @@ static class DocumentDropTests {
   var single=new DocumentNavigation(new[]{Templates[1]},"123");Check(single.OpenNext(opened.Add)&&!single.HasNext&&opened[4].Host=="eu.example.test","one configured server works");
   var empty=new DocumentNavigation(new string[0],"123");Check(!empty.HasNext&&!empty.OpenNext(opened.Add),"empty configuration cannot launch");
   string path=Path.Combine(Path.GetTempPath(),"nova-doc-test-"+Guid.NewGuid().ToString("N")+".txt");try{Check(DocumentLookup.LoadTemplates(path).Length==0,"missing configuration disables feature");File.WriteAllLines(path,new[]{"# comment",Templates[0],"",Templates[1],Templates[2]});Check(DocumentLookup.LoadTemplates(path).Length==3,"load three local templates");File.WriteAllText(path,"http://invalid.example.test/no-placeholder");bool rejected=false;try{DocumentLookup.LoadTemplates(path);}catch(InvalidDataException){rejected=true;}Check(rejected,"invalid configuration fails closed");}finally{File.Delete(path);}
+  var eat=new DocumentEatSequence();var delayed=new DocumentNavigation(Templates,"123");int launches=0;
+  eat.Start();Check(eat.Active&&eat.Mouth==1&&delayed.NextLabel=="AP","drop starts with open mouth and AP pending");
+  for(int i=0;i<9;i++)Check(!eat.Advance(.033),"no browser launch during eating");
+  Check(eat.Elapsed<.30&&!eat.Smiling,"eat phase");
+  while(eat.Elapsed<.50)eat.Advance(.033);
+  Check(eat.Active&&!eat.Smiling&&eat.Mouth>=0&&eat.Mouth<=1,"chew phase");
+  while(eat.Elapsed<.93)eat.Advance(.033);
+  Check(eat.Active&&eat.Smiling&&eat.Mouth==0&&launches==0,"visible smile precedes launch");
+  while(eat.Active)if(eat.Advance(.033))delayed.OpenNext(uri=>launches++);
+  Check(launches==1&&delayed.NextLabel=="EU"&&!eat.Advance(1),"exactly one launch at end of animation");
+  delayed.OpenNext(uri=>launches++);Check(delayed.NextLabel=="AM"&&launches==2,"next server label EU then AM");
+  delayed.OpenNext(uri=>launches++);Check(delayed.NextLabel==""&&launches==3,"no next label after AM");
+  eat.Start();Check(!eat.Advance(60)&&eat.Elapsed<=.08,"stalled UI cannot skip animation");eat.Cancel();Check(!eat.Active&&!eat.Advance(60)&&eat.Mouth==0,"cancelled animation cannot launch");
+  eat.Start();Check(eat.Elapsed==0&&eat.Mouth==1,"new drop resets animation");eat.Cancel();
+  Check(new DocumentNavigation(new[]{"https://docs.example.test/document/{DocumentNumber}"},"123").NextLabel=="Server 1","generic host label");
   return count;
  }
 }

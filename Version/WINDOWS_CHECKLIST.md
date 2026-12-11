@@ -1,3 +1,14 @@
+# V3.1.4 acceptance
+
+- [ ] Drag valid text over the robot: mouth opens; drag away or cancel: closes, no launch.
+- [ ] Drop text: observe eat, chew, closed-mouth smile, then one browser launch after approximately 1.2 seconds. Test cached and native 3D and with idle animations off.
+- [ ] Confirmation bubble reads Opening document · AP; tray fallback opens EU then AM with matching labels and no automatic retry or wrap.
+- [ ] Attempt a second drop or next-server action during the animation: no extra launch. Hide/enable click-through during animation: no delayed browser launch on return. A new valid drop starts again.
+- [ ] Verify existing task reminders, focus, update and seasonal/wandering behavior. Confirm actual browser launch and document availability on authorized PC; no server pre-check is performed.
+- [ ] Run GitHub build/console tests and manual UI tests before publishing.
+
+---
+
 # V3.1.3 acceptance
 
 - [ ] Keep local templates in AP/EU/AM order. Drop known identifier; AP opens once and mouth animation remains.

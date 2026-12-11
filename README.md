@@ -1,3 +1,9 @@
+# NOVA V3.1.4 — Document eating animation
+
+Drop a valid document number onto NOVA: mouth opens while hovering, then eat (0.30 s), chew (0.50 s), swallow and smile (0.40 s). Browser launch is deferred until the sequence finishes (about 1.2 s, longer if the UI stalls). The confirmation bubble says Opening document · AP/EU/AM, according to the configured host; other hostnames use a numbered server label. Explicit next-server actions launch immediately, in local file order. New drops are blocked during the sequence; hiding, session suspension, click-through or exit cancels a pending launch. No server checks or new runtime dependencies; existing private configuration is unchanged. Both renderer modes share the mouth and expression state. Animation settings still control idle animation, not the explicit eat sequence. Existing reminders/update/work moods retain priority.
+
+---
+
 # NOVA V3.1.3 — Direct document navigation
 
 Replaces the V3.1.2 HTTP probe with direct browser navigation. Drop one document identifier on NOVA: mouth/swallow animation stays; first configured server opens immediately via Windows default browser. If that page fails, select **Open next document server** in the system tray or Shift+right-click classic menu. The next configured server opens only on explicit selection; no wrap or automatic status detection. A new drop resets the sequence. Existing local `document-servers.txt` order is retained (AP, EU, AM for the supplied configuration). No credentials, cookies, or document response data are accessed by NOVA. The identifier and candidate URLs are kept in memory until a new drop, configuration reload or exit; not written to NOVA data. Existing browser history/network logging still applies. Browser launch is not document validation. Keep the configuration private. Historical notes below are superseded for document lookup.

@@ -1,3 +1,10 @@
+## V3.1.4 — Document eating animation (3.1.4)
+
+- Delay first browser launch until a 1.2-second eat, chew, swallow and smile sequence completes. Use the existing robot animation timer; no blocking sleep, additional timer or HTTP probe. Block duplicate drops and manual fallback during pending animation; cancel pending launch on hide/standby/click-through/exit.
+- Shorten confirmation bubble to Opening document · AP/EU/AM (host suffix; generic hosts use numbered labels). Keep direct navigation, local template order and manual fallback. Add timeline and label tests; bump version/manifest.
+
+---
+
 ## V3.1.3 — Direct document navigation (3.1.3)
 
 - Replace preflight HTTP lookup with direct browser navigation, one URL per explicit action. Preserve drag, swallow, identifier validation and local server templates. Add manual next-server action in tray and classic menu. No automatic validation; browser handles its own authentication and networking. Version metadata bumped; obsolete HTTP probe tests replaced with launch-order and failure tests.

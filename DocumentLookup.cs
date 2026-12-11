@@ -33,6 +33,31 @@ public static class DocumentLookup {
  }
  public static Uri BuildUri(string template,string number){string validTemplate,validNumber;if(!TryTemplate(template,out validTemplate)||!TryNumber(number,out validNumber))throw new ArgumentException("Invalid document identifier or server template.");return new Uri(validTemplate.Replace(Placeholder,Uri.EscapeDataString(validNumber)),UriKind.Absolute);}
  }
+ // Explicit, one-shot eating animation. A stalled UI cannot skip the smile stage.
+ public sealed class DocumentEatSequence {
+  public const double EatSeconds=.30, ChewEnd=.80, Duration=1.20;
+  public bool Active {get;private set;}
+  public double Elapsed {get;private set;}
+  public bool Smiling {get{return Active&&Elapsed>=ChewEnd+.10;}}
+  public double Mouth {
+   get {
+    if(!Active)return 0;
+    double t=Elapsed;
+    if(t<EatSeconds){double p=t/EatSeconds;return 1-.72*p*p*(3-2*p);}
+    if(t<ChewEnd){double p=(t-EatSeconds)/(ChewEnd-EatSeconds);return .28+.48*Math.Pow(Math.Sin(3*Math.PI*p),2);}
+    return .28*Math.Max(0,1-(t-ChewEnd)/.10);
+   }
+  }
+  public void Start(){Elapsed=0;Active=true;}
+  public void Cancel(){Elapsed=0;Active=false;}
+  // Returns true exactly once; bounded increments preserve visible phases after stalls.
+  public bool Advance(double seconds){
+   if(!Active||double.IsNaN(seconds)||seconds<=0)return false;
+   Elapsed=Math.Min(Duration,Elapsed+Math.Min(.08,seconds));
+   if(Elapsed<Duration-1e-9)return false;
+   Elapsed=Duration;Active=false;return true;
+  }
+ }
  // Per-drop session in memory. A browser launch is not proof of document availability.
  public sealed class DocumentNavigation {
   readonly Uri[] candidates;
@@ -45,6 +70,12 @@ public static class DocumentLookup {
   public int Opened {get{return opened;}}
   public int Count {get{return candidates.Length;}}
   public bool HasNext {get{return opened<candidates.Length;}}
+  public string NextLabel {get{
+   if(!HasNext)return "";
+   string host=candidates[opened].Host.Split('.')[0];
+   foreach(string region in new[]{"AP","EU","AM"})if(host.EndsWith(region,StringComparison.OrdinalIgnoreCase))return region;
+   return "Server "+(opened+1);
+  }}
   // Advance only after the explicit launch succeeds. Never automatically open another URL.
   public bool OpenNext(Action<Uri> launch){
    if(launch==null)throw new ArgumentNullException("launch");if(!HasNext)return false;

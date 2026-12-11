@@ -1,3 +1,9 @@
+# V3.1.4 verification
+
+Basis: exact previously delivered V3.1.3 source archive (not a live repository checkout). 48 C# files passed lexical delimiter checks, four project/manifest/XAML files parsed, linked test sources and 3.1.4 metadata checked. Independent Python reproduction of the eating timeline passed 2,000 randomized tick/cancellation cases, including UI stalls; each uncancelled sequence reached a closed-mouth smile before one launch, and cancelled sequences did not launch. Source inspection checked that the drop handler starts the sequence rather than launching and that the completion gate performs the launch. New C# console assertions cover the stages, one-shot completion, cancellation, reset and server labels. These are not compiled/executed C# results. Both renderers use the existing shared face renderer; no new timer, dependencies, or network requests. Actual WPF visual timing, focus handoff, shell launch and corporate server behavior require Windows testing. No compiler/WPF runtime is available here. No server was contacted. Patch reconstruction and ZIP integrity verified during packaging.
+
+---
+
 # V3.1.3 verification
 
 Base: previously delivered V3.1.2 source ZIP. Source/package checks only; Windows compilation, C# test execution, external browser launch and company server access are not verified in this environment. New C# tests cover order, explicit fallback, no wrap, single/no server, preserved identifier and launch failure. No actual company endpoints were contacted.

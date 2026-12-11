@@ -12,3 +12,6 @@ DailyBackups/
 
 # Local document lookup endpoints; do not publish corporate configuration.
 document-servers.txt
+
+# Local working-copy archive; release packages are built separately.
+/Nova.zip

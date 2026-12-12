@@ -15,3 +15,6 @@ document-servers.txt
 
 # Local encrypted document settings (per Windows user).
 document-settings.dat*
+
+# Local working-copy archive; release packages are built separately.
+/Nova.zip

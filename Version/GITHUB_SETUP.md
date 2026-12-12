@@ -1,3 +1,9 @@
+# V3.1.5 release procedure
+
+Apply patch to clean V3.1.4. Build and test via GitHub Actions, then manually publish from main after acceptance. No company defaults in source, workflow or executable. Existing local TXT imports automatically into a DPAPI-protected local settings file. Never commit or include either local configuration file in release assets. Share templates privately only if authorized.
+
+---
+
 # V3.1.4 release procedure
 
 Apply patch to clean V3.1.3. Build and test via GitHub Actions before publishing from main. Existing private local configuration is unchanged; do not add it to Git or release packages.

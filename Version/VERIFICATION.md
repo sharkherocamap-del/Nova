@@ -1,3 +1,9 @@
+# V3.1.5 verification
+
+Basis: exact V3.1.4 source ZIP previously delivered; not a live checkout. Source-level checks: project/manifest XML, version, settings routes, encrypted storage wiring and no private endpoint literals in packaged files; exact patch reconstruction and ZIP integrity checked. Added Windows console tests for defaults, validation, migration, encryption, disabled/cleared precedence, corruption and repair. These C# tests have not been compiled or executed in this environment. WPF rendering, DPAPI operation, automatic updater and live browser behavior require Windows verification. Legacy file deliberately retained for rollback; user may delete after testing. No new runtime package or timer.
+
+---
+
 # V3.1.4 verification
 
 Basis: exact previously delivered V3.1.3 source archive (not a live repository checkout). 48 C# files passed lexical delimiter checks, four project/manifest/XAML files parsed, linked test sources and 3.1.4 metadata checked. Independent Python reproduction of the eating timeline passed 2,000 randomized tick/cancellation cases, including UI stalls; each uncancelled sequence reached a closed-mouth smile before one launch, and cancelled sequences did not launch. Source inspection checked that the drop handler starts the sequence rather than launching and that the completion gate performs the launch. New C# console assertions cover the stages, one-shot completion, cancellation, reset and server labels. These are not compiled/executed C# results. Both renderers use the existing shared face renderer; no new timer, dependencies, or network requests. Actual WPF visual timing, focus handoff, shell launch and corporate server behavior require Windows testing. No compiler/WPF runtime is available here. No server was contacted. Patch reconstruction and ZIP integrity verified during packaging.

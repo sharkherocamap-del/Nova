@@ -12,7 +12,10 @@ partial class Robot {
  bool documentHover,documentClosed;double documentFeedbackUntil,documentLastFrame;readonly DocumentEatSequence documentEat=new DocumentEatSequence();
  string documentResultMood="";DocumentNavigation documentNavigation;bool documentLaunching;
  Border documentNotice;
- string DocumentConfigPath {get{return Path.Combine(Path.GetDirectoryName(c.PathName),"document-servers.txt");}}
+ DocumentSettingsStore DocumentStore {get{return new DocumentSettingsStore(Path.GetDirectoryName(c.PathName));}}
+ DocumentSettings documentSettings=new DocumentSettings(false,new string[0]);
+ public DocumentSettings CurrentDocumentSettings {get{return documentSettings;}}
+ public string DocumentSettingsError {get{return documentConfigError;}}
  bool DocumentBusy {get{return documentLaunching||documentEat.Active;}}
  bool DocumentSmiling {get{return documentEat.Smiling;}}
  bool DocumentInteraction {get{return documentHover||DocumentBusy;}}
@@ -24,15 +27,19 @@ partial class Robot {
   ReadDocumentConfiguration();Head.PreviewDragEnter+=DocumentDragOver;Head.PreviewDragOver+=DocumentDragOver;Head.PreviewDragLeave+=DocumentDragLeave;Head.PreviewDrop+=DocumentDrop;
  }
  void ReadDocumentConfiguration(){
-  try{documentServers=DocumentLookup.LoadTemplates(DocumentConfigPath);documentConfigError=null;}
-  catch(Exception ex) when(ex is IOException||ex is InvalidDataException||ex is UnauthorizedAccessException||ex is ArgumentException||ex is System.Security.SecurityException){documentServers=new string[0];documentConfigError=L("Invalid or unreadable document server configuration.","Không đọc được cấu hình máy chủ tài liệu.");}
+  try{ApplyDocumentSettings(DocumentStore.Load());documentConfigError=null;}
+  catch(Exception ex) when(IsDocumentSettingsError(ex)){ApplyDocumentSettings(new DocumentSettings(false,new string[0]));documentConfigError=L("Document settings could not be read or decrypted. Re-enter or import your URLs and save.","Không đọc hoặc giải mã được cấu hình tài liệu. Nhập hoặc nhập khẩu URL rồi lưu.");}
+ }
+ static bool IsDocumentSettingsError(Exception ex){return ex is IOException||ex is InvalidDataException||ex is UnauthorizedAccessException||ex is ArgumentException||ex is System.Security.SecurityException||ex is System.Security.Cryptography.CryptographicException;}
+ void ApplyDocumentSettings(DocumentSettings settings){
+  documentSettings=settings;documentServers=settings.Enabled?settings.Templates:new string[0];
   Head.AllowDrop=documentServers.Length>0;
   Head.ToolTip=L("Click: tasks · Double-click: reaction · Drag: move · Right-click: menu","Nhấp: bảng việc · Nhấp đúp: biểu cảm · Kéo: di chuyển · Nhấp phải: menu")+(Head.AllowDrop?"\n"+L("Drop a document number to open the first server.","Thả mã tài liệu để mở máy chủ đầu tiên."):"");
  }
- public void ReloadDocumentConfiguration(){
-  if(DocumentBusy){NovaMessage.Show(c.S,L("A document interaction is running. Try again shortly.","Đang xử lý tài liệu. Vui lòng thử lại sau."));return;}
-  ResetDocumentDrop(false);documentNavigation=null;ReadDocumentConfiguration();string status=documentConfigError??(documentServers.Length==0?L("Not configured. Create the local file below (one URL template per line), then reload.","Chưa cấu hình. Tạo tệp bên dưới (mỗi dòng một URL mẫu), rồi tải lại."):L("Ready. Drop a document number on NOVA. Configured servers: ","Sẵn sàng. Thả mã tài liệu vào NOVA. Số máy chủ: ")+documentServers.Length);
-  NovaMessage.Show(c.S,status+"\n"+L("Servers open in file order. If a page fails, choose Open next document server in the tray or classic menu.","Máy chủ mở theo thứ tự trong tệp. Nếu trang lỗi, chọn Mở máy chủ tài liệu tiếp theo trong menu.")+"\n\n"+DocumentConfigPath,L("NOVA | Document drop","NOVA | Tra cứu tài liệu"));
+ public bool SaveDocumentSettings(DocumentSettings settings,out string error){
+  error=null;if(DocumentBusy){error=L("A document interaction is running. Try again shortly.","Đang xử lý tài liệu. Vui lòng thử lại sau.");return false;}
+  try{DocumentStore.Save(settings);}catch(Exception ex) when(IsDocumentSettingsError(ex)){error=L("Could not save encrypted settings. Previous settings are unchanged.","Không thể lưu cấu hình mã hóa. Giữ nguyên cấu hình trước.");return false;}
+  ResetDocumentDrop(false);documentNavigation=null;ApplyDocumentSettings(settings);documentConfigError=null;return true;
  }
  bool TryDroppedNumber(DragEventArgs e,out string number){
   number=null;if(!DocumentAvailable||!Head.AllowDrop||DocumentBusy||dragging||wander.Active||MenuOpen||(e.AllowedEffects&DragDropEffects.Copy)==0)return false;

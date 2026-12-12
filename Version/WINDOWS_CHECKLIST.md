@@ -1,3 +1,14 @@
+# V3.1.5 acceptance
+
+- [ ] Existing V3.1.4 with legacy TXT: start V3.1.5, open Settings > Document Drop Settings, confirm imported URLs/order and enabled switch. Verify encrypted file exists; old TXT retained.
+- [ ] Fresh installation with no local settings: URL fields empty, disabled, drag cannot launch browser. Use a separate test Windows account to avoid changing real task data.
+- [ ] Test Show server URLs, paste/edit, save/cancel, invalid/duplicate URL, disabled with retained URLs, empty disabled settings, import TXT then cancel, import TXT then save. Verify immediate settings application and restart persistence.
+- [ ] Test tray and Shift+right-click settings entry, light/dark colors, no URL in task export or backup. Verify deleting legacy TXT after migration does not affect lookups. Do not share actual URLs, cookies or protected file.
+- [ ] Run normal document eating and manual fallback; save new settings clears old navigation. No network pre-check. Verify previous task/robot/update behavior. Test corrupt settings only in an isolated test profile.
+- [ ] GitHub build/console tests (including Windows DPAPI round trip) and Windows UI acceptance before publication.
+
+---
+
 # V3.1.4 acceptance
 
 - [ ] Drag valid text over the robot: mouth opens; drag away or cancel: closes, no launch.

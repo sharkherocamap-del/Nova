@@ -1,3 +1,20 @@
+# V3.2 stable release gate
+
+The Beta 5 Windows build and 3,138 console tests passed on GitHub. These boxes are for the exact final-version build and real Windows behavior; they are not automatically certified by CI.
+
+- [ ] Back up `%LOCALAPPDATA%\NOVA` with NOVA closed. Keep the current V3.1.5 or Beta 5 executable for rollback. Use a separate writable installation folder.
+- [ ] Build `3.2.0` on main; verify a green run, successful console tests and `NOVA-3.2.0-Windows.zip`. Run the exact final artifact.
+- [ ] Existing tasks, recurring reminders, Focus/Pomodoro, Kanban, save/restart, import/export and existing encrypted document configuration work after upgrading. Test a disposable task before production use.
+- [ ] Feed ordinary non-confidential text, a configured document number, ambiguous text and Shift+Drop. Check mouth, egg-tart bubble, swallow, one browser launch, choice/cancel, AP/EU/AM manual fallback and first-search consent. Repeat during idle, wandering, charging and return. Reminders or hiding cancel unfinished feeding without a late browser launch.
+- [ ] All four docks, charging-only/Always/Hidden, charge completion, low-battery return, moving/locking dock, screen corners, 100/125/150% DPI and multi-monitor positioning. No orphan window or blocked input.
+- [ ] All nine built-in presets and representative custom combinations; native/cached renderers, preview parity, drooping Santa hat, all face expressions and taller Capsule/Home clipping.
+- [ ] Hide/show, click-through, fullscreen, standby, sleep/resume, startup and exit. No duplicate instance or stuck bubble. Measure idle/charging/active CPU, memory and handle counts with Tools/Measure-Nova.ps1; check for sustained growth.
+- [ ] Before publication: confirm repository is intended for distribution, no private URLs/data committed, tag unused, final artifact approved, rollback files available. Do not claim manual testing if not done.
+- [ ] Publish via manually dispatched main workflow with publish enabled. Verify both NOVA.exe and NOVA-3.2.0-Windows.zip, release tag v3.2.0, public Latest status and executable digest.
+- [ ] Immediately verify auto-update from a disposable V3.1.5 installation and from Beta 5 (one at a time, backup data). Confirm download, restart, correct version, settings preservation and executable rollback. Live stable upgrade requires the release to exist; do not represent it as tested before publication.
+
+---
+
 # V3.2 Beta 5 acceptance checks (Windows pending)
 
 - [ ] Build and run console tests; artifact NOVA-3.2.0-beta.5-Windows.zip.

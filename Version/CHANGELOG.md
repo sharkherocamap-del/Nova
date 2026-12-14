@@ -1,3 +1,12 @@
+## NOVA V3.2 — Companion Evolution (3.2.0)
+
+- Stable-version preparation based on Beta 5; includes Alpha 1–4 and Beta 1–5 changes. No new runtime behavior or dependencies introduced by this promotion.
+- Universal feeding, four charging stations, virtual battery, unified companion behavior, workshop customization, centered speech bubbles and charging notices, refined Capsule/Home, six revised presets and drooping Santa hat.
+- Existing saved settings and task data preserved by design; new installations use charging-only dock visibility.
+- Beta 5 GitHub Windows build succeeded (3,138 console tests passed; eight existing CS0649 deserialization-field warnings). Final-version Windows build, manual UI acceptance and release/update verification must still be completed. This entry does not certify publication.
+
+---
+
 ## V3.2 Beta 5 — Habitat & preset refinement (3.2.0-beta.5)
 
 - Capsule and Home use layered perspective artwork, curved chamber surfaces, bevels, lighting, recessed walls, and dimensional furnishings. Existing landing geometry and separate dock window retained. These are stylized 2.5D scenes, not full 3D rooms.

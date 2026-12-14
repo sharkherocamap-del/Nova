@@ -1,3 +1,18 @@
+# NOVA V3.2 — Companion Evolution (3.2.0)
+
+Release preparation: the stable version is promoted from Beta 5 without changing application behavior or renderer code. Publish only after completing the release-candidate Windows acceptance checks. Earlier preview notes below are historical.
+
+- Universal Feeding: drag selected text for search or configured document lookup, Shift+Drop choice, consent for web search, animated chewing and the egg-tart message.
+- Companion housing: four differentiated docks, cosmetic battery, automatic charging, charging-only default for new settings, shared home position and coordinated behavior.
+- Advanced Workshop: five shells, seven simulated materials, nine built-in presets, appearance customization and preview. Capsule/Home are stylized 2.5D scenes; Christmas hat has a hanging tip.
+- Existing task management and local settings retained. Document server configuration is private, per-user encrypted storage; no endpoints are shipped. Search sends the selected text to the chosen provider after consent; do not feed confidential text to public search.
+
+Windows 10/11 with .NET Framework 4.8; extract the portable ZIP into a writable folder. Exit NOVA and back up `%LOCALAPPDATA%\NOVA` before upgrading. Existing custom profiles and explicitly saved housing visibility remain unchanged; reselect a built-in preset for the Beta 5 redesign.
+
+The GitHub workflow builds and tests the final version separately. From `main`, use Actions > Build and release NOVA > Run workflow with `publish` checked only after testing the exact final artifact. Expected tag `v3.2.0` and portable archive `NOVA-3.2.0-Windows.zip`. See `Version/WINDOWS_CHECKLIST.md` and `Version/VERIFICATION.md` for the release gate.
+
+---
+
 ## V3.2 Beta 5 — Habitat & preset refinement (3.2.0-beta.5)
 
 - Capsule and Home use layered perspective artwork, curved chamber surfaces, bevels, lighting, recessed walls, and dimensional furnishings. Existing landing geometry and separate dock window retained. These are stylized 2.5D scenes, not full 3D rooms.

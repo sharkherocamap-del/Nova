@@ -1,3 +1,13 @@
+# V3.2 release preparation audit — 2026-12-14
+
+Audited Beta 5 commit `60b16c96398d410037483826ae297be1669586d5` on `main`. [Windows Actions run 49206335574](https://github.com/sharkherocamap-del/Nova/actions/runs/49206335574) completed successfully; build log reports `3138 tests passed.` Eight existing CS0649 warnings are for GitHub release data-contract fields; no compilation errors. Executable assembly version and packaging checks succeeded. Publish job skipped because the run was a preview push. Artifact `nova-windows` available at audit time.
+
+The 95-file Beta 5 archive and the live Git tree matched exactly after accounting for one additional one-byte newline-only file `a` in the repository (Git tree `3b95002979d013a8966c5835cb465fccb95878c5`). Both Beta 5 patch overlays reconstructed the full source byte-for-byte (11 changed files from Beta 4; 37 cumulative from V3.1.5). ZIP CRC, all four XML files, eight PNG assets, linked test paths and known private endpoint literal checks passed. No private config or binaries packaged. This is a current-tree/package check, not a scan of Git history or a full security audit.
+
+The promotion changes only project version and release documentation. Manifest already uses 3.2.0.0, and the existing updater recognizes stable v3.2.0 including migration from a same-base preview. No existing tag v3.2.0 was found at audit time. No app code, CI policy or private settings changed. The final build, actual Windows UI/drag-drop/DPI/visual/performance tests and end-to-end updater verification remain pending. No release or remote mutation was performed.
+
+---
+
 # V3.2 Beta 5 verification
 
 Base: packaged Beta 4 source, not the live GitHub branch. Static lexical delimiter checks passed for 70 C# files; 4 XML files parsed; console test linked sources exist. All nine built-in preset recipes use allowed options and have distinct structural signatures. The six requested recipes changed and Original, Galaxy and Sakura recipes are byte-identical. Independent reproduction of the curved Santa mesh: 1089 vertices and 2048 nondegenerate triangles, finite unit normals and tip below base. 29 literal drawing paths checked for command arity. These checks are not WPF rendering or compiled C# tests. Existing feeding, document, behavior, housing rules/controller and preview files compared byte-identical to Beta 4. Known corporate endpoint hostnames absent. No new runtime dependency or timer. Capsule and Home use perspective-based 2.5D vector art, not fully navigable 3D models. Windows compilation, C# tests, actual appearance, hit-testing, clipping, DPI, performance and visual regression remain pending. ZIP integrity and exact patch overlay checked.

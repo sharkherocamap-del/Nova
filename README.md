@@ -1,3 +1,15 @@
+# NOVA V3.2 Beta 2 — Companion stabilization (3.2.0-beta.2)
+
+Preview only: use `alpha/nova-3.2`. Includes both Beta 1 build repairs.
+
+- Shared home footprint keeps the dock and robot centered at either screen edge; home coordinates are still normalized to the monitor, with the combined width and height used for placement, saving, snapping, and resizing. Vertical spacing uses the existing padded robot render and dock rim. Native and cached visual spacing still requires Windows validation.
+- One behavior-priority resolver coordinates reminders, feeding, choice, browser launch, feedback, manual actions, return, charging, wandering and idle. Feeding stops wandering without teleporting the drop target. Returning waits for feeding, choice and feedback to finish. Charging resumes when eligible. A reminder cancels an unfinished feed rather than launching unexpectedly after dismissal. Existing completed launches are not repeated. AP/EU/AM remains manual fallback.
+- Battery is cosmetic. Charging pauses during active feeding, choice, feedback, and direct interaction; stationary hover or a focus timer need not prevent battery recovery. A low battery cannot prevent feeding. Automatic wandering waits during charging; Leave Dock allows a scheduled excursion. No extra timer or runtime.
+- Tray > Companion status (debug) shows phase, energy, return request, current and home coordinates and renderer, without document text or URLs.
+- Windows build, C# console tests, visual alignment, focus/drag/drop and real browser testing are pending. No claim of a completed Windows build. Back up `%LOCALAPPDATA%\NOVA` before testing.
+
+---
+
 # NOVA V3.2 Beta 1 — Companion Evolution (3.2.0-beta.1)
 
 **Preview only.** Apply the cumulative patch to your Alpha 1 branch. A separate patch from V3.1.5 includes Alpha 1 as well. Do not merge to main or publish as stable until the Windows checklist passes.

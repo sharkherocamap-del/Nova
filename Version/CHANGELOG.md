@@ -1,3 +1,11 @@
+## V3.2 Beta 2 — Companion stabilization (3.2.0-beta.2)
+
+- Fix independent dock clamping, use one shared robot/dock footprint for home position, snapping, movement and scale changes.
+- Central behavior priority; feed/choice/launch/feedback interrupt cosmetic movement and charging; reminders cancel unfinished feeding. No deferred launch after interruption.
+- Dock drag owns movement; stop wandering at current position for feeding. Resume return only after foreground action ends, and preserve manual AP/EU/AM fallback.
+- Add companion state/geometry diagnostics and console tests; include Beta 1 missing-source and workshop-name build repairs. No data format changes.
+- Windows compilation, console tests and manual UI verification pending.
+
 ## V3.2 Beta 1 — Companion Evolution (3.2.0-beta.1)
 
 - Build Fix 2: rename the WorkshopDialog section lambda parameter to sectionTitle to resolve CS0136. Feeding repair remains included in cumulative source; Windows rebuild pending.

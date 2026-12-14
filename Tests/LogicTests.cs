@@ -11,6 +11,7 @@ class LogicTests {
  tests+=DocumentDropTests.Run();
  tests+=FeedingTests.Run();
  tests+=HousingTests.Run();
+ tests+=BehaviorTests.Run();
  tests+=AppearanceTests.Run();
  Check(UpdateRules.StableVersion("v3.0.10")>UpdateRules.StableVersion("v3.0.2"),"numeric update version");
  Check(UpdateRules.StableVersion("v3.0.2-rc1")==null,"prerelease rejected");

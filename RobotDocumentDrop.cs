@@ -63,7 +63,7 @@ partial class Robot {
  bool DocumentInteraction {get{return documentHover||DocumentBusy;}}
  bool DocumentVisual {get{return DocumentInteraction||Head.DocumentMouth>.01||documentResultMood!="";}}
  bool DocumentAnimating {get{return (documentHover&&Head.DocumentMouth<.99)||(!documentHover&&Head.DocumentMouth>.01)||documentEat.Active;}}
- bool DocumentAvailable {get{return !documentClosed&&IsVisible&&!fadingOut&&!ClickThroughActive&&!c.SessionSuspended&&!FullscreenHidden&&!c.S.Hidden&&c.S.CompanionModule;}}
+ bool DocumentAvailable {get{return BehaviorAvailable&&!ClickThroughActive&&!HasReminder;}}
  void InitDocumentDrop(){
   documentNotice=new Border{Background=VisualTheme.B(0x142337),BorderBrush=PanelAccent(),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(13),Padding=new Thickness(8,4,8,4),Child=new TextBlock{Foreground=Brushes.White,FontSize=12,TextAlignment=TextAlignment.Center,TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center},Visibility=Visibility.Collapsed,IsHitTestVisible=false};canvas.Children.Add(documentNotice);
   ReadFeedingSettings();ReadDocumentConfiguration();Head.PreviewDragEnter+=DocumentDragOver;Head.PreviewDragOver+=DocumentDragOver;Head.PreviewDragLeave+=DocumentDragLeave;Head.PreviewDrop+=DocumentDrop;
@@ -83,7 +83,7 @@ partial class Robot {
   ResetDocumentDrop(false);documentNavigation=null;ApplyDocumentSettings(settings);documentConfigError=null;return true;
  }
  bool TryDroppedNumber(DragEventArgs e,out string number,out FeedKind kind){
-  number=null;kind=FeedKind.Empty;if(!DocumentAvailable||!Head.AllowDrop||documentLaunching||documentEat.Active||dragging||wander.Active||MenuOpen||(e.AllowedEffects&DragDropEffects.Copy)==0)return false;
+  number=null;kind=FeedKind.Empty;if(!DocumentAvailable||!Head.AllowDrop||documentLaunching||documentEat.Active||dragging||dockDragging||MenuOpen||(e.AllowedEffects&DragDropEffects.Copy)==0)return false;
   try{if(e.Data.GetDataPresent(DataFormats.FileDrop,false))return false;string text=e.Data.GetData(DataFormats.UnicodeText,true) as string;if(text==null)text=e.Data.GetData(DataFormats.Text,true) as string;
    bool force=feedingSettings.ShiftOverride&&(e.KeyStates&DragDropKeyStates.ShiftKey)!=0;
    kind=FeedingRules.Classify(text,force,out number);if(kind==FeedKind.Document&&!feedingSettings.RecognizeDocuments)kind=FeedKind.Ask;
@@ -92,26 +92,26 @@ partial class Robot {
  }
  void DocumentDragOver(object sender,DragEventArgs e){
   string number;FeedKind kind;bool valid=TryDroppedNumber(e,out number,out kind);e.Effects=valid?DragDropEffects.Copy:DragDropEffects.None;e.Handled=true;
-  if(valid){if(!documentHover){CloseFeedSelection();documentLastFrame=wanderClock.Elapsed.TotalSeconds;documentHover=true;if(mini)ClearBubble(false,false);documentResultMood="";documentFeedbackUntil=0;if(documentNotice.Visibility==Visibility.Visible){documentNotice.Visibility=Visibility.Collapsed;LayoutRobot();}taps.Reset();petHover.Reset();ClearTouch();Touch();Animate();}}
+  if(valid){if(!documentHover){CloseFeedSelection();PrepareFeeding();documentLastFrame=wanderClock.Elapsed.TotalSeconds;documentHover=true;if(mini)ClearBubble(false,false);documentResultMood="";documentFeedbackUntil=0;if(documentNotice.Visibility==Visibility.Visible){documentNotice.Visibility=Visibility.Collapsed;LayoutRobot();}taps.Reset();petHover.Reset();ClearTouch();Touch();Animate();}}
   else if(documentHover){documentHover=false;Animate();}
  }
  void DocumentDragLeave(object sender,DragEventArgs e){e.Handled=true;if(documentHover){documentHover=false;Animate();}}
  void DocumentDrop(object sender,DragEventArgs e){
   string number;FeedKind kind;bool valid=TryDroppedNumber(e,out number,out kind);e.Handled=true;e.Effects=valid?DragDropEffects.Copy:DragDropEffects.None;documentHover=false;if(!valid){Animate();return;}
-  CloseFeedSelection();documentNavigation=null;pendingFeed=number;pendingKind=kind;
+  CloseFeedSelection();PrepareFeeding();documentNavigation=null;pendingFeed=number;pendingKind=kind;
   documentLastFrame=wanderClock.Elapsed.TotalSeconds;documentResultMood="";documentFeedbackUntil=0;
   if(documentNotice.Visibility==Visibility.Visible){documentNotice.Visibility=Visibility.Collapsed;LayoutRobot();}
   FeedEnergy();documentEat.Start();Head.DocumentMouth=1;taps.Reset();petHover.Reset();ClearTouch();Touch();
   Head.Refresh();if(!documentClosed&&IsVisible)Animate();
  }
  public void OpenNextDocumentServer(){
-  if(DocumentBusy)return;
+  if(DocumentInteraction||HasReminder||c.SessionSuspended)return;
   if(documentNavigation==null||!documentNavigation.HasNext){NovaMessage.Show(c.S,L("No next server. Drop a document number to start again.","Không còn máy chủ tiếp theo. Thả mã tài liệu để bắt đầu lại."),L("NOVA | Document drop","NOVA | Tài liệu"));return;}
   OpenDocumentCandidate();
  }
  void OpenDocumentCandidate(){
-  if(DocumentBusy||documentNavigation==null||!documentNavigation.HasNext||documentClosed)return;
-  documentLaunching=true;
+  if(DocumentBusy||HasReminder||c.SessionSuspended||documentNavigation==null||!documentNavigation.HasNext||documentClosed)return;
+  PrepareFeeding();documentLaunching=true;
   try{
    string server=documentNavigation.NextLabel;
    documentNavigation.OpenNext(uri=>{Process.Start(new ProcessStartInfo(uri.AbsoluteUri){UseShellExecute=true});});

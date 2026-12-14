@@ -1,3 +1,17 @@
+# V3.2 Beta 2 additional Windows acceptance checks
+
+- [ ] Build on alpha/nova-3.2; console BehaviorTests pass; artifact NOVA-3.2.0-beta.2-Windows.zip.
+- [ ] Check dock/robot center at each corner, center screen, all dock sizes, workshop sizes, cached and native modes, Christmas scarf, 100/125/150% Windows scaling, secondary monitor including negative desktop coordinates.
+- [ ] Move dock and robot; restart, resize robot and dock, disable/re-enable housing, change monitor. Dock and robot should share center when home; wandering should leave dock fixed.
+- [ ] Feed during charge, return, wander and idle; verify full eating sequence, exactly one browser launch, visible feedback, then eligible return and charge.
+- [ ] Feed EC-ABCDE or Shift+Drop normal text; leave choice open, verify no movement or charge, click Text/Document, cancel with Escape and outside click. First search consent still applies.
+- [ ] Trigger reminder during eating/choice: reminder wins, unfinished feed cancelled, no late browser launch. Re-feed after dismissal.
+- [ ] Test update badge, focus timer, hide, fullscreen, click-through, suspend/resume, dock drag and Charge now/Leave dock during interactions. No stuck movement, duplicate launch or orphan dock.
+- [ ] Tray > Companion status (debug): when home center X matches dock center X; when wandering it need not match. No private text in diagnostic output.
+- [ ] Check all existing task functions, settings migration, AP/EU/AM manual fallback, privacy, performance.
+
+---
+
 # V3.2 Beta acceptance — Windows 10 / VS 2022
 
 **All boxes below are pending actual Windows testing.** Back up `%LOCALAPPDATA%\NOVA`, exit the installed version and extract the preview separately. Start with `alpha/nova-3.2`. Do not publish Beta as stable.

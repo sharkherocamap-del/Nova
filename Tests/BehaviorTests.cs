@@ -1,0 +1,32 @@
+using System;
+using Nova;
+static class BehaviorTests {
+ public static int Run(){int count=0;Action<bool,string> check=(ok,label)=>{if(!ok)throw new Exception("FAIL: "+label);count++;Console.WriteLine("PASS: "+label);};
+  // Exhaust the complete boolean input space; exclusive owner and priority.
+  bool priority=true,exclusive=true;
+  for(int i=0;i<1024;i++){
+   bool available=(i&1)!=0,reminder=(i&2)!=0,launch=(i&4)!=0,choice=(i&8)!=0,feed=(i&16)!=0,feedback=(i&32)!=0,direct=(i&64)!=0,ret=(i&128)!=0,charge=(i&256)!=0,wander=(i&512)!=0;
+   var phase=BehaviorRules.Resolve(available,reminder,launch,choice,feed,feedback,direct,ret,charge,wander);
+   CompanionPhase expected=!available?CompanionPhase.Hidden:reminder?CompanionPhase.Reminder:launch?CompanionPhase.Launching:choice?CompanionPhase.Choice:feed?CompanionPhase.Feeding:feedback?CompanionPhase.Feedback:direct?CompanionPhase.DirectInteraction:ret?CompanionPhase.ReturningHome:charge?CompanionPhase.Charging:wander?CompanionPhase.Wandering:CompanionPhase.Idle;
+   priority &= phase==expected;
+   exclusive &= (BehaviorRules.MayWander(phase)?1:0)+(BehaviorRules.MayReturn(phase)?1:0)+(BehaviorRules.MayCharge(phase)?1:0)<=1;
+  }
+  check(priority,"1024 behavior priority combinations");check(exclusive,"exclusive movement/charge ownership");
+  check(BehaviorRules.Resolve(true,false,false,false,true,false,false,true,true,true)==CompanionPhase.Feeding,"drop interrupts charge, return and wander");
+  check(BehaviorRules.Resolve(true,false,false,true,false,false,false,true,true,true)==CompanionPhase.Choice,"choice freezes other systems");
+  check(BehaviorRules.Resolve(true,false,false,false,false,true,false,true,true,true)==CompanionPhase.Feedback,"feedback before return");
+  check(BehaviorRules.Resolve(true,true,false,true,true,false,false,true,true,true)==CompanionPhase.Reminder,"reminder preempts unfinished feed");
+  check(BehaviorRules.Resolve(false,true,true,true,true,true,true,true,true,true)==CompanionPhase.Hidden,"hidden preempts everything");
+  check(BehaviorRules.Resolve(true,false,false,false,false,false,false,true,true,true)==CompanionPhase.ReturningHome,"return after interaction");
+  check(BehaviorRules.Resolve(true,false,false,false,false,false,false,false,true,false)==CompanionPhase.Charging,"resume charging at home");
+  var random=new Random(3202);bool geometry=true;
+  for(int i=0;i<5000;i++){
+   double l=random.Next(-3000,3000),t=random.Next(-1500,1500),w=random.Next(640,4000),h=random.Next(480,2200),r=random.Next(80,240),size=random.Next(70,151);bool visible=i%5!=0;var g=new HomeLayout(l,t,w,h,r,r,visible,size);
+   double fx=i%3==0?0:i%3==1?1:random.NextDouble(),fy=i%4==0?0:i%4==1?1:random.NextDouble();double x=g.X(fx),y=g.Y(fy);
+   geometry &= Math.Abs(x+r/2-g.DockX(x)-g.DockWidth/2)<1e-7&&x>=l-1e-7&&x+r<=l+w+1e-7&&y>=t-1e-7&&y+r<=t+h+1e-7&&Math.Abs(g.FractionX(x)-fx)<1e-7&&Math.Abs(g.FractionY(y)-fy)<1e-7;
+   if(visible)geometry &= g.DockX(x)>=l-1e-7&&g.DockX(x)+g.DockWidth<=l+w+1e-7&&g.DockY(y)>=t-1e-7&&g.DockY(y)+g.DockHeight<=t+h+1e-7;
+   geometry &= Math.Abs(g.ClampX(x)-x)<1e-7&&Math.Abs(g.ClampY(y)-y)<1e-7;
+  }
+  check(geometry,"5000 home geometry cases: center, screen edges and persisted fractions");return count;
+ }
+}

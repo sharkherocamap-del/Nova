@@ -1,3 +1,9 @@
+# V3.2 Beta 2 verification
+
+Basis: previously supplied Beta 1 complete source plus Build Fix 2; feeding source present in complete archive. No live GitHub checkout or changes. Model checks in Python: 1,024 priority combinations, 5,000 geometry cases, 1,000 interrupted return trajectories passed. 68 C# files passed lexical delimiter checks, four XML files parsed and linked console sources exist. C# BehaviorTests included but not executed. Private company endpoint scan passed. No new timer/runtime. Geometry is based on the existing logical robot and dock art bounds, not a measured native-render screenshot; actual visual spacing and DPI need Windows validation. Windows compilation, WPF, browser and C# console tests are pending. ZIP CRC and exact overlay reconstruction checked for both patch bases. Prior report follows.
+
+---
+
 # V3.2 Beta 1 verification
 
 Basis: exact Alpha 1 folder from the supplied source ZIP (the archive also contains a second directory; only NOVA_V3.2_Alpha1 was used). Alpha 2–4 and Beta changes are cumulative. No live GitHub mutation.

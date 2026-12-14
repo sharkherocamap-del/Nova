@@ -19,6 +19,12 @@ static class BehaviorTests {
   check(BehaviorRules.Resolve(false,true,true,true,true,true,true,true,true,true)==CompanionPhase.Hidden,"hidden preempts everything");
   check(BehaviorRules.Resolve(true,false,false,false,false,false,false,true,true,true)==CompanionPhase.ReturningHome,"return after interaction");
   check(BehaviorRules.Resolve(true,false,false,false,false,false,false,false,true,false)==CompanionPhase.Charging,"resume charging at home");
+  var notices=new ChargingNoticeSchedule();
+  check(!notices.Tick(0,true)&&!notices.Tick(9.99,true)&&notices.Tick(10,true),"charging message after initial delay");
+  check(notices.Tick(13.99,true)&&!notices.Tick(14,true),"charging message expires in four seconds");
+  check(!notices.Tick(129.99,true)&&notices.Tick(130,true),"charging message repeats at two minute interval");
+  check(!notices.Tick(131,false)&&!notices.Tick(132,true)&&!notices.Tick(142,true),"feeding/reminder interrupts charging message without rapid replay");
+  check(notices.Tick(250,true),"charging message resumes at next eligible interval");
   var random=new Random(3202);bool geometry=true;
   for(int i=0;i<5000;i++){
    double l=random.Next(-3000,3000),t=random.Next(-1500,1500),w=random.Next(640,4000),h=random.Next(480,2200),r=random.Next(80,240),size=random.Next(70,151);bool visible=i%5!=0;var g=new HomeLayout(l,t,w,h,r,r,visible,size);

@@ -6,7 +6,7 @@ namespace Nova {
   [DataMember(IsRequired=true)] public bool Battery=true;
   [DataMember(IsRequired=true)] public bool Locked=false;
   [DataMember(IsRequired=true)] public string Style="Standard";
-  [DataMember(IsRequired=true)] public string Visibility="Always";
+  [DataMember(IsRequired=true)] public string Visibility="Charging only";
   [DataMember(IsRequired=true)] public string Color="#35D9FF";
   [DataMember(IsRequired=true)] public string Secondary="#344A64";
   [DataMember(IsRequired=true)] public int Size=100;
@@ -20,6 +20,17 @@ namespace Nova {
  [DataContract] public sealed class CompanionEnergy {
   [DataMember(IsRequired=true)] public double Percent=100;
   public void Validate(){if(double.IsNaN(Percent)||double.IsInfinity(Percent)||Percent<0||Percent>100)throw new ArgumentException("Invalid energy level.");}
+ }
+ // Cosmetic, rate-limited messages; not a behavior owner or a new timer.
+ public sealed class ChargingNoticeSchedule {
+  public const double InitialDelay=10,Interval=120,Duration=4;
+  bool eligibleBefore;double next,until;
+  public bool Tick(double now,bool eligible){
+   if(!eligible){eligibleBefore=false;until=0;return false;}
+   if(!eligibleBefore){eligibleBefore=true;next=Math.Max(next,now+InitialDelay);}
+   if(now>=next){until=now+Duration;next=now+Interval;}
+   return now<until;
+  }
  }
  public static class HousingRules {
   public static readonly string[] Styles={"Standard","Cyberpunk","Capsule","Home"},Visibilities={"Always","Charging only","Hidden"},Lights={"Static","Breathing","Rainbow"};

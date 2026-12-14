@@ -25,6 +25,17 @@ namespace Nova {
   bool HousingBlocksWander {get{return housing.Enabled&&(returnRequested||Charging||(housing.Battery&&chargeHold));}}
   public void ChargeNow(){if(!housing.Enabled||!BehaviorAvailable)return;leaveUntil=0;wakeUntil=0;chargeHold=housing.Battery&&energy.Percent<100;returnRequested=!AtHousing;StopWandering(false);Animate();}
   public void LeaveDock(){if(!housing.Enabled||DocumentInteraction||HasReminder)return;returnRequested=false;chargeHold=false;leaveUntil=wanderClock.Elapsed.TotalSeconds+Math.Max(60,WanderRules.IdleThresholdMilliseconds(c.S.WanderFrequency,c.S.WanderIdleMinutes)/1000.0+30);wakeUntil=leaveUntil;wanderSchedule.Reset();nextProbe=0;Animate();}
+  readonly ChargingNoticeSchedule chargingMessages=new ChargingNoticeSchedule();
+  void InitChargingNotice(){chargingNotice=new System.Windows.Controls.Border{Background=VisualTheme.B(0x142337),BorderBrush=PanelAccent(),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(13),Child=new System.Windows.Controls.TextBlock{Foreground=System.Windows.Media.Brushes.White,FontSize=12,TextWrapping=TextWrapping.Wrap,TextAlignment=TextAlignment.Center,VerticalAlignment=VerticalAlignment.Center},Visibility=Visibility.Collapsed,IsHitTestVisible=false};canvas.Children.Add(chargingNotice);}
+  void TickChargingNotice(){
+   bool eligible=Charging&&!DocumentVisual&&!HasReminder&&!HasUpdate&&!MenuOpen&&!ClickThroughActive&&!c.Work.Active&&!Rules.Suppressed(c.S,DateTime.Now);
+   bool show=chargingMessages.Tick(wanderClock.Elapsed.TotalSeconds,eligible);
+   if(!show){HideChargingNotice();return;}
+   string message=L("Charging -- ","Đang sạc -- ")+Math.Floor(energy.Percent).ToString("0")+L("% completed","% hoàn tất");
+   var text=(System.Windows.Controls.TextBlock)chargingNotice.Child;
+   if(chargingNotice.Visibility!=Visibility.Visible||text.Text!=message){if(mini)ClearBubble(false,false);text.Text=message;chargingNotice.BorderBrush=PanelAccent();chargingNotice.Visibility=Visibility.Visible;LayoutRobot();}
+  }
+  void HideChargingNotice(){if(chargingNotice!=null&&chargingNotice.Visibility==Visibility.Visible){chargingNotice.Visibility=Visibility.Collapsed;if(IsVisible&&!documentClosed)LayoutRobot();}}
   void WakeHousing(){wakeUntil=wanderClock.Elapsed.TotalSeconds+8;}
   void FeedEnergy(){if(housing.Enabled&&housing.Battery){energy.Percent=HousingRules.Spend(energy.Percent,.5,true);energyDirty=true;}WakeHousing();}
   void TouchEnergy(){if(housing.Enabled&&housing.Battery){energy.Percent=HousingRules.Spend(energy.Percent,.2,true);energyDirty=true;}WakeHousing();}
@@ -40,9 +51,9 @@ namespace Nova {
    if(t-lastEnergySave>=30){lastEnergySave=t;SaveCompanionEnergy();}if(t-lastDockPaint>=.125){lastDockPaint=t;RefreshHousing();}
   }
   public void SaveCompanionEnergy(){if(!energyDirty)return;try{CompanionStorage.Write(EnergyPath,energy);energyDirty=false;energyError=null;}catch(Exception ex) when(CompanionStorage.IsError(ex)){energyError=ex.Message;}}
-  void HideHousing(){dockDragging=false;lastEnergyTick=-1;lastDockPaint=-1;returnRequested=false;dockPose=0;Head.DockPose=0;SaveCompanionEnergy();if(dock!=null&&dock.IsVisible)dock.Hide();}
+  void HideHousing(){HideChargingNotice();chargingMessages.Tick(wanderClock.Elapsed.TotalSeconds,false);dockDragging=false;lastEnergyTick=-1;lastDockPaint=-1;returnRequested=false;dockPose=0;Head.DockPose=0;SaveCompanionEnergy();if(dock!=null&&dock.IsVisible)dock.Hide();}
   void CloseHousing(){dockClosed=true;HideHousing();if(dock!=null){dock.Close();dock=null;}}
-  void RefreshHousing(){if(dockClosed)return;lastDockPaint=wanderClock.Elapsed.TotalSeconds;bool visible=IsVisible&&!fadingOut&&!c.SessionSuspended&&!FullscreenHidden&&!c.S.Hidden&&c.S.CompanionModule&&HousingRules.Visible(housing,Charging||dockDragging||DockMenuOpen);if(!visible){if(dock!=null&&dock.IsVisible)dock.Hide();return;}
+  void RefreshHousing(){if(dockClosed||documentDragSession)return;lastDockPaint=wanderClock.Elapsed.TotalSeconds;bool visible=IsVisible&&!fadingOut&&!c.SessionSuspended&&!FullscreenHidden&&!c.S.Hidden&&c.S.CompanionModule&&HousingRules.Visible(housing,Charging||dockDragging||DockMenuOpen);if(!visible){if(dock!=null&&dock.IsVisible)dock.Hide();return;}
    if(dock==null){dock=new HousingWindow(this);var window=dock;window.Closed+=(s,e)=>{if(dock==window)dock=null;};}var g=HomeGeometry();var h=HousingHome();dock.Width=g.DockWidth;dock.Height=g.DockHeight;dock.Left=g.DockX(h.X);dock.Top=g.DockY(h.Y);dock.Topmost=c.S.Top;dock.Opacity=housing.Opacity/100.0;dock.UpdateDock(housing,energy.Percent,Charging,AtHousing,wanderClock.Elapsed.TotalSeconds,HousingAccent());if(!dock.IsVisible)dock.Show();if(!dock.ClickThrough(ClickThroughActive)){dock.Hide();}
   }
   string HousingAccent(){return housing.SyncColors&&appearance.Enabled?appearance.Accent:housing.Color;}

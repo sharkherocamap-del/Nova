@@ -1,3 +1,9 @@
+# V3.2 Beta 3 verification
+
+Base: previously supplied Beta 2 full source, not a live GitHub checkout. Source changes reviewed for fixed drag-target bounds, one drop commit, stale drag-leave cleanup, feeding dialogue before dispatch, charging eligibility and measured notices. 68 C# files passed Pygments delimiter checks, four XML files parsed, console project linked sources exist. Independent Python model checks: 11 fixed charging timing assertions, 100,000 randomized schedule steps and 2,000 drag-leave generation scenarios passed. These do not execute WPF or the C# application. C# schedule/default tests added to the existing console suite. Known corporate hostname literal scan passed. Existing saved housing preference preserved; new settings default charging-only. Task and focus reminder priority unchanged; nonurgent greeting and briefing deferred. ZIP CRC and overlay reconstruction checked for both patch bases. No Windows compiler/runtime available: real drag/drop, browser launch, alignment and console execution pending. No new timer or dependency. No corporate endpoint contacted.
+
+---
+
 # V3.2 Beta 2 verification
 
 Basis: previously supplied Beta 1 complete source plus Build Fix 2; feeding source present in complete archive. No live GitHub checkout or changes. Model checks in Python: 1,024 priority combinations, 5,000 geometry cases, 1,000 interrupted return trajectories passed. 68 C# files passed lexical delimiter checks, four XML files parsed and linked console sources exist. C# BehaviorTests included but not executed. Private company endpoint scan passed. No new timer/runtime. Geometry is based on the existing logical robot and dock art bounds, not a measured native-render screenshot; actual visual spacing and DPI need Windows validation. Windows compilation, WPF, browser and C# console tests are pending. ZIP CRC and exact overlay reconstruction checked for both patch bases. Prior report follows.

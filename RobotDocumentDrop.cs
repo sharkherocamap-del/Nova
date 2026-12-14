@@ -10,7 +10,11 @@ using System.Windows.Media;
 namespace Nova {
 partial class Robot {
  string[] documentServers=new string[0];string documentConfigError;
- bool documentHover,documentClosed;double documentFeedbackUntil,documentLastFrame;readonly DocumentEatSequence documentEat=new DocumentEatSequence();
+ bool documentHover,documentClosed; // While an accepted external drag is active, keep the HWND bounds and target fixed.
+ bool documentDragSession;int documentDragGeneration;double feedTouchGuardUntil;
+ int acceptedFeeds,completedFeeds,cancelledFeeds;string lastFeedEvent="None";
+ public bool FeedingInProgress {get{return DocumentVisual;}}
+ bool FeedTouchGuard {get{return DocumentInteraction||wanderClock.Elapsed.TotalSeconds<feedTouchGuardUntil;}}double documentFeedbackUntil,documentLastFrame;readonly DocumentEatSequence documentEat=new DocumentEatSequence();
  string documentResultMood="";DocumentNavigation documentNavigation;bool documentLaunching;
  Border documentNotice;
  FeedingSettings feedingSettings=new FeedingSettings();string feedingConfigError;
@@ -27,10 +31,10 @@ partial class Robot {
   try{FeedStore.Save(next);}catch(Exception ex) when(IsFeedingSettingsError(ex)){error=L("Could not save feeding settings.","Không lưu được cấu hình.");return false;}
   ResetDocumentDrop(true);documentNavigation=null;feedingSettings=next;feedingConfigError=null;RefreshFeedingDrop();return true;
  }
- void RefreshFeedingDrop(){Head.AllowDrop=feedingSettings.Enabled;Head.ToolTip=L("Click: tasks · Double-click: reaction · Drag: move · Right-click: menu","Nhấp: bảng việc · Nhấp đúp: biểu cảm · Kéo: di chuyển · Nhấp phải: menu")+(Head.AllowDrop?"\n"+L("Feed text or document. Shift + Drop: choose action.","Thả văn bản hoặc tài liệu. Shift + thả: chọn thao tác."):"");}
+ void RefreshFeedingDrop(){AllowDrop=Head.AllowDrop=feedingSettings.Enabled;Head.ToolTip=L("Click: tasks · Double-click: reaction · Drag: move · Right-click: menu","Nhấp: bảng việc · Nhấp đúp: biểu cảm · Kéo: di chuyển · Nhấp phải: menu")+(Head.AllowDrop?"\n"+L("Feed text or document. Shift + Drop: choose action.","Thả văn bản hoặc tài liệu. Shift + thả: chọn thao tác."):"");}
  void CloseFeedSelection(){var w=feedSelection;feedSelection=null;if(w!=null)w.Dismiss();}
  void ShowFeedSelection(string value,bool consent){
-  CloseFeedSelection();if(!DocumentAvailable)return;
+  CloseFeedSelection();if(!DocumentAvailable)return;lastFeedEvent=consent?"Waiting for search consent":"Waiting for Text / Document choice";
   var a=Area();string providerLabel=consent&&feedingSettings.Provider=="Custom"?new Uri(feedingSettings.CustomTemplate.Replace("{Query}","NOVAQUERY")).Host:feedingSettings.Provider;var w=new FeedSelectionWindow(c.S,value,consent,providerLabel,kind=>{if(!DocumentAvailable)return;if(consent){if(!feedingSettings.WebSearch)return;var next=feedingSettings.Copy();next.SearchConsent=true;try{FeedStore.Save(next);feedingSettings=next;}catch(Exception ex) when(IsFeedingSettingsError(ex)){DocumentFeedback(L("Could not save search consent. Nothing opened.","Không lưu được lựa chọn. Chưa mở trình duyệt."),4,"Confused");return;} }ExecuteFeed(value,kind);});
   w.Owner=this;var pos=DesktopRules.Panel(a.Left,a.Top,a.Width,a.Height,ax,ay,hw,hh,w.Width,w.Height,c.S.PanelSide);
   if(pos.W<w.Width||pos.H<w.Height){w.Left=Clamp(ax+hw/2-w.Width/2,a.Left,a.Right-w.Width);w.Top=Clamp(ay-w.Height-6,a.Top,a.Bottom-w.Height);}else{w.Left=pos.X;w.Top=pos.Y;}
@@ -48,9 +52,9 @@ partial class Robot {
   if(kind!=FeedKind.Text)return;
   if(!feedingSettings.WebSearch){DocumentFeedback(L("Web search is disabled in Feeding Settings.","Tìm kiếm web đã tắt trong cài đặt."),4,"Confused");return;}
   if(!feedingSettings.SearchConsent){ShowFeedSelection(value,true);return;}
-  documentLaunching=true;
-  try{var uri=FeedingRules.SearchUri(value,feedingSettings.Provider,feedingSettings.CustomTemplate);Process.Start(new ProcessStartInfo(uri.AbsoluteUri){UseShellExecute=true});if(DocumentAvailable)DocumentFeedback(L("Searching · ","Tìm kiếm · ")+feedingSettings.Provider,4,"Happy");}
-  catch(Exception ex) when(ex is ArgumentException||ex is UriFormatException||ex is System.ComponentModel.Win32Exception||ex is InvalidOperationException||ex is System.Security.SecurityException||ex is NotSupportedException){if(DocumentAvailable)DocumentFeedback(L("Browser could not open.","Không mở được trình duyệt."),4,"Confused");}
+  documentLaunching=true;lastFeedEvent="Launching web search";
+  try{var uri=FeedingRules.SearchUri(value,feedingSettings.Provider,feedingSettings.CustomTemplate);Process.Start(new ProcessStartInfo(uri.AbsoluteUri){UseShellExecute=true});lastFeedEvent="Search browser launch requested";if(DocumentAvailable)DocumentFeedback(L("Searching · ","Tìm kiếm · ")+feedingSettings.Provider,4,"Happy");}
+  catch(Exception ex) when(ex is ArgumentException||ex is UriFormatException||ex is System.ComponentModel.Win32Exception||ex is InvalidOperationException||ex is System.Security.SecurityException||ex is NotSupportedException){lastFeedEvent="Search browser launch failed";if(DocumentAvailable)DocumentFeedback(L("Browser could not open.","Không mở được trình duyệt."),4,"Confused");}
   finally{documentLaunching=false;}
  }
 
@@ -60,13 +64,13 @@ partial class Robot {
  public string DocumentSettingsError {get{return documentConfigError;}}
  bool DocumentBusy {get{return documentLaunching||documentEat.Active||FeedingPending;}}
  bool DocumentSmiling {get{return documentEat.Smiling;}}
- bool DocumentInteraction {get{return documentHover||DocumentBusy;}}
+ bool DocumentInteraction {get{return documentDragSession||documentHover||DocumentBusy;}}
  bool DocumentVisual {get{return DocumentInteraction||Head.DocumentMouth>.01||documentResultMood!="";}}
  bool DocumentAnimating {get{return (documentHover&&Head.DocumentMouth<.99)||(!documentHover&&Head.DocumentMouth>.01)||documentEat.Active;}}
  bool DocumentAvailable {get{return BehaviorAvailable&&!ClickThroughActive&&!HasReminder;}}
  void InitDocumentDrop(){
   documentNotice=new Border{Background=VisualTheme.B(0x142337),BorderBrush=PanelAccent(),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(13),Padding=new Thickness(8,4,8,4),Child=new TextBlock{Foreground=Brushes.White,FontSize=12,TextAlignment=TextAlignment.Center,TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center},Visibility=Visibility.Collapsed,IsHitTestVisible=false};canvas.Children.Add(documentNotice);
-  ReadFeedingSettings();ReadDocumentConfiguration();Head.PreviewDragEnter+=DocumentDragOver;Head.PreviewDragOver+=DocumentDragOver;Head.PreviewDragLeave+=DocumentDragLeave;Head.PreviewDrop+=DocumentDrop;
+  ReadFeedingSettings();ReadDocumentConfiguration();PreviewDragEnter+=DocumentDragOver;PreviewDragOver+=DocumentDragOver;PreviewDragLeave+=DocumentDragLeave;PreviewDrop+=DocumentDrop;
  }
  void ReadDocumentConfiguration(){
   try{ApplyDocumentSettings(DocumentStore.Load());documentConfigError=null;}
@@ -90,18 +94,35 @@ partial class Robot {
    return kind!=FeedKind.Empty&&kind!=FeedKind.Invalid;
   }catch(Exception ex) when(ex is COMException||ex is InvalidOperationException||ex is ArgumentException||ex is NotSupportedException||ex is System.Security.SecurityException){return false;}
  }
+ // Window-level preview handlers avoid losing the target when native 3D/face children change.
+ bool OverFeedHead(DragEventArgs e){var pos=e.GetPosition(Head);return pos.X>=0&&pos.Y>=0&&pos.X<Head.ActualWidth&&pos.Y<Head.ActualHeight;}
+ void EndFeedDrag(){if(documentDragSession||documentHover)feedTouchGuardUntil=wanderClock.Elapsed.TotalSeconds+.8;documentDragGeneration++;documentHover=false;documentDragSession=false;}
  void DocumentDragOver(object sender,DragEventArgs e){
-  string number;FeedKind kind;bool valid=TryDroppedNumber(e,out number,out kind);e.Effects=valid?DragDropEffects.Copy:DragDropEffects.None;e.Handled=true;
-  if(valid){if(!documentHover){CloseFeedSelection();PrepareFeeding();documentLastFrame=wanderClock.Elapsed.TotalSeconds;documentHover=true;if(mini)ClearBubble(false,false);documentResultMood="";documentFeedbackUntil=0;if(documentNotice.Visibility==Visibility.Visible){documentNotice.Visibility=Visibility.Collapsed;LayoutRobot();}taps.Reset();petHover.Reset();ClearTouch();Touch();Animate();}}
-  else if(documentHover){documentHover=false;Animate();}
+  documentDragGeneration++;string number;FeedKind kind;bool valid=OverFeedHead(e)&&TryDroppedNumber(e,out number,out kind);
+  e.Effects=valid?DragDropEffects.Copy:DragDropEffects.None;e.Handled=true;
+  if(valid){
+   if(!documentDragSession){documentDragSession=true;documentHover=true;CloseFeedSelection();PrepareFeeding();documentLastFrame=wanderClock.Elapsed.TotalSeconds;documentResultMood="";documentFeedbackUntil=0;documentNotice.Visibility=Visibility.Collapsed;Touch();}
+   documentHover=true;Animate();
+  }else if(documentHover){documentHover=false;Animate();}
  }
- void DocumentDragLeave(object sender,DragEventArgs e){e.Handled=true;if(documentHover){documentHover=false;Animate();}}
+ void DocumentDragLeave(object sender,DragEventArgs e){
+  e.Handled=true;if(!documentDragSession)return;
+  // WPF can raise leave/enter when changing descendants; allow the next routed over to cancel cleanup.
+  int generation=++documentDragGeneration;
+  Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,new Action(()=>{
+   if(generation!=documentDragGeneration||!documentDragSession)return;
+   lastFeedEvent="Drag left or cancelled before drop";EndFeedDrag();LayoutRobot();Animate();
+  }));
+ }
  void DocumentDrop(object sender,DragEventArgs e){
-  string number;FeedKind kind;bool valid=TryDroppedNumber(e,out number,out kind);e.Handled=true;e.Effects=valid?DragDropEffects.Copy:DragDropEffects.None;documentHover=false;if(!valid){Animate();return;}
-  CloseFeedSelection();PrepareFeeding();documentNavigation=null;pendingFeed=number;pendingKind=kind;
-  documentLastFrame=wanderClock.Elapsed.TotalSeconds;documentResultMood="";documentFeedbackUntil=0;
-  if(documentNotice.Visibility==Visibility.Visible){documentNotice.Visibility=Visibility.Collapsed;LayoutRobot();}
-  FeedEnergy();documentEat.Start();Head.DocumentMouth=1;taps.Reset();petHover.Reset();ClearTouch();Touch();
+  string number=null;FeedKind kind=FeedKind.Empty;bool valid=OverFeedHead(e)&&TryDroppedNumber(e,out number,out kind);
+  e.Handled=true;e.Effects=valid?DragDropEffects.Copy:DragDropEffects.None;EndFeedDrag();
+  if(!valid){lastFeedEvent="Drop rejected (target, input, copy effect or availability)";LayoutRobot();Animate();return;}
+  // Commit the accepted drop before any animation or layout update.
+  acceptedFeeds++;lastFeedEvent="Drop accepted; eating";pendingFeed=number;pendingKind=kind;documentEat.Start();documentNavigation=null;
+  CloseFeedSelection();PrepareFeeding();documentLastFrame=wanderClock.Elapsed.TotalSeconds;documentResultMood="";documentFeedbackUntil=0;
+  FeedEnergy();Head.DocumentMouth=1;taps.Reset();petHover.Reset();ClearTouch();
+  DocumentFeedback("Egg tarts are more delicious than this...",DocumentEatSequence.Duration,"");
   Head.Refresh();if(!documentClosed&&IsVisible)Animate();
  }
  public void OpenNextDocumentServer(){
@@ -113,26 +134,27 @@ partial class Robot {
   if(DocumentBusy||HasReminder||c.SessionSuspended||documentNavigation==null||!documentNavigation.HasNext||documentClosed)return;
   PrepareFeeding();documentLaunching=true;
   try{
-   string server=documentNavigation.NextLabel;
+   string server=documentNavigation.NextLabel;lastFeedEvent="Launching document browser";
    documentNavigation.OpenNext(uri=>{Process.Start(new ProcessStartInfo(uri.AbsoluteUri){UseShellExecute=true});});
-   string message=L("Opening document · ","Mở tài liệu · ")+server;
+   lastFeedEvent="Document browser launch requested";string message=L("Opening document · ","Mở tài liệu · ")+server;
    if(DocumentAvailable)DocumentFeedback(message,4,"Happy");
   }catch(Exception ex) when(ex is System.ComponentModel.Win32Exception||ex is InvalidOperationException||ex is System.Security.SecurityException||ex is NotSupportedException){
-   string message=L("Browser could not open. Retry from tray menu.","Không mở được trình duyệt. Thử lại từ menu khay.");
+   lastFeedEvent="Document browser launch failed";string message=L("Browser could not open. Retry from tray menu.","Không mở được trình duyệt. Thử lại từ menu khay.");
    if(DocumentAvailable)DocumentFeedback(message,4,"Confused");else NovaMessage.Show(c.S,message);
   }finally{documentLaunching=false;}
  }
  void DocumentFeedback(string message,double seconds,string mood){documentResultMood=mood;documentFeedbackUntil=wanderClock.Elapsed.TotalSeconds+seconds;((TextBlock)documentNotice.Child).Text=message;documentNotice.BorderBrush=PanelAccent();documentNotice.Visibility=Visibility.Visible;LayoutRobot();Touch();}
  void ResetDocumentDrop(bool cancel){
-  if(cancel&&documentEat.Active)documentNavigation=null;
-  CloseFeedSelection();pendingFeed=null;pendingKind=FeedKind.Empty;documentEat.Cancel();documentHover=false;documentResultMood="";documentFeedbackUntil=0;Head.DocumentMouth=0;
-  if(documentNotice!=null&&documentNotice.Visibility==Visibility.Visible){documentNotice.Visibility=Visibility.Collapsed;if(!documentClosed)LayoutRobot();}if(!documentClosed)Head.Refresh();
+  bool wasDragging=documentDragSession;
+  if(cancel&&(documentEat.Active||FeedingPending)){cancelledFeeds++;lastFeedEvent="Unfinished feed cancelled by reminder, hide or settings";documentNavigation=null;}else if(wasDragging)lastFeedEvent="Drag cancelled by availability or settings";
+  CloseFeedSelection();pendingFeed=null;pendingKind=FeedKind.Empty;documentEat.Cancel();EndFeedDrag();documentResultMood="";documentFeedbackUntil=0;Head.DocumentMouth=0;
+  bool hadNotice=documentNotice!=null&&documentNotice.Visibility==Visibility.Visible;if(hadNotice)documentNotice.Visibility=Visibility.Collapsed;if(!documentClosed){if(hadNotice||wasDragging)LayoutRobot();Head.Refresh();}
  }
  bool TickDocumentDrop(){
   double clock=wanderClock.Elapsed.TotalSeconds,dt=Math.Max(0,Math.Min(.12,clock-documentLastFrame));documentLastFrame=clock;
-  if(!DocumentAvailable){if(documentHover||DocumentBusy||Head.DocumentMouth>.01||documentNotice.Visibility==Visibility.Visible)ResetDocumentDrop(true);return false;}
+  if(!DocumentAvailable){if(documentDragSession||documentHover||DocumentBusy||Head.DocumentMouth>.01||documentNotice.Visibility==Visibility.Visible)ResetDocumentDrop(true);return false;}
   // Reuse the animation tick. A pending drop is cancelled on hide/standby/click-through, never launched later.
-  if(!DocumentBusy&&clock>=documentFeedbackUntil&&documentNotice.Visibility==Visibility.Visible){documentResultMood="";documentNotice.Visibility=Visibility.Collapsed;LayoutRobot();}
+  if(!documentDragSession&&!DocumentBusy&&clock>=documentFeedbackUntil&&documentNotice.Visibility==Visibility.Visible){documentResultMood="";documentNotice.Visibility=Visibility.Collapsed;LayoutRobot();}
   double old=Head.DocumentMouth;
   bool eating=documentEat.Active;
   bool finished=eating&&documentEat.Advance(dt);
@@ -142,7 +164,7 @@ partial class Robot {
   if(Math.Abs(next-goal)<.018)next=goal;
   Head.DocumentMouth=next;
   // The final smile has already been rendered over several ticks before launching.
-  if(finished){string value=pendingFeed;FeedKind kind=pendingKind;pendingFeed=null;pendingKind=FeedKind.Empty;if(DocumentAvailable&&value!=null)ExecuteFeed(value,kind);else documentNavigation=null;}
+  if(finished){completedFeeds++;lastFeedEvent="Eating complete; dispatching selected action";string value=pendingFeed;FeedKind kind=pendingKind;pendingFeed=null;pendingKind=FeedKind.Empty;documentNotice.Visibility=Visibility.Collapsed;documentFeedbackUntil=0;LayoutRobot();if(DocumentAvailable&&value!=null)ExecuteFeed(value,kind);else documentNavigation=null;}
   return eating||Math.Abs(next-old)>.00001;
  }
 }

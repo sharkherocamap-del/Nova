@@ -1,3 +1,15 @@
+# NOVA V3.2 Beta 3 — Feeding and bubble polish (3.2.0-beta.3)
+
+- Defer nonurgent startup greeting/briefing during feeding and add in-memory feed event counters to Companion status; task/focus reminders retain priority.
+- Keep the external text drag target fixed until drop or leave; use window-level preview events, reset pending touch gestures and give feeding exclusive ownership. No move-only drops accepted (copy semantics protect the source text).
+- Display `Egg tarts are more delicious than this...` during the existing eating sequence, before a document launch, web search or selection.
+- Measure and center short speech bubbles; display only one notice at a time. Task/reminder panels retain their separate layout.
+- Show a four-second charging progress notice after ten eligible seconds, then approximately every two minutes while charging; suppress during feeding, reminders, focus, quiet hours and menus.
+- New housing configurations default to Charging only. Existing explicitly saved visibility values are preserved; select Charging only in Housing Settings if needed.
+- Windows build, real OLE drag/drop and visual checks pending. No new dependencies or timers.
+
+---
+
 # NOVA V3.2 Beta 2 — Companion stabilization (3.2.0-beta.2)
 
 Preview only: use `alpha/nova-3.2`. Includes both Beta 1 build repairs.

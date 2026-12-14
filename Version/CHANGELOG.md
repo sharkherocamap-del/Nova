@@ -1,3 +1,11 @@
+## V3.2 Beta 3 — Feeding and bubble polish (3.2.0-beta.3)
+
+- Defer greetings/briefings during feeding, suppress trailing mouse reactions, center selection text and expose privacy-safe feed diagnostics.
+- Stabilize external drag/drop HWND geometry; route at window level and commit accepted drop before animation/layout changes.
+- Add egg tart feeding dialogue; preserve existing 1.2-second animation, selection and browser behavior.
+- Center and measure speech bubbles, add exclusive notice placement and rate-limited charging status. Default dock visibility to Charging only for new settings, preserving existing configurations.
+- Add charging-notice schedule and default-visibility regression cases. Windows runtime and compilation pending.
+
 ## V3.2 Beta 2 — Companion stabilization (3.2.0-beta.2)
 
 - Fix independent dock clamping, use one shared robot/dock footprint for home position, snapping, movement and scale changes.

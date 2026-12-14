@@ -1,3 +1,16 @@
+# V3.2 Beta 3 acceptance checks (Windows pending)
+
+- [ ] Build and execute console tests; artifact NOVA-3.2.0-beta.3-Windows.zip.
+- [ ] Repeat drag/drop at least 20 times from browser and Notepad, in cached/native modes, while idle, charging, touch notice visible and returning home. Hold a drag stationary, move away, cancel with Esc, and re-enter. No head movement/window resize before accepted drop or leave; exactly one action on accepted drop.
+- [ ] Verify exact egg-tart text throughout eating/chewing/swallowing, then one browser request, or ambiguous choice / first search consent. Test AP/EU/AM and Shift+Drop. No public search when document servers missing.
+- [ ] Test ordinary touch, single/double clicks, feed cancellation and reminder priority. Startup greeting and briefing must not interrupt feeding; due task/focus reminders retain priority.
+- [ ] Charging notice after 10 eligible seconds, four seconds visible, approximately every 120 seconds. Interrupt with feeding, reminder, menu, focus, hiding or leave dock; no stale charging notice. Check 100% charged.
+- [ ] Verify short one-line/multiline notices and selection headers centered, no overlaps or clipping across monitor sides, scaling and small work areas. Task/reminder panels remain structured.
+- [ ] Fresh housing settings default Charging only; dock disappears when not charging (except while interacting with dock or active external drag to preserve target stability). Existing saved Always/Hidden settings stay unchanged; choose Charging only manually if needed.
+- [ ] Check Companion status (debug) after failed drop: accepted/completed/cancelled counts and last event; no input text, document number or URL in diagnostics.
+
+---
+
 # V3.2 Beta 2 additional Windows acceptance checks
 
 - [ ] Build on alpha/nova-3.2; console BehaviorTests pass; artifact NOVA-3.2.0-beta.2-Windows.zip.

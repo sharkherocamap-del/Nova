@@ -1,3 +1,35 @@
+## V3.2 Beta 1 — Companion Evolution (3.2.0-beta.1)
+
+- Integrate Alpha 1–4 into one preview. Harden corrupt local cosmetic data handling, limit dock redraw updates, prevent fully charged idle oscillation, maintain home position on appearance changes, preserve document interaction priority, and clean up dock on hide/exit. Includes C# housing and appearance logic tests and a combined Windows acceptance checklist. No Windows compilation or runtime certification in this environment. No new runtime dependencies or timers. Beta is not a stable release.
+
+---
+
+## V3.2 Alpha 4 — Advanced Housing & Integration (3.2.0-alpha.4)
+
+- Expose Standard, Cyberpunk, Capsule and Home stylized dock designs, color/lighting/decorations, workshop-accent sync, housing preview and safe JSON import/export. Add shared home anchoring, charging pose and wake behavior, stop nonessential wandering during low-energy return, pause charging during reminders, feeding and direct interaction. Cosmetic housing is a compact desktop dock, not a full 3D room; normal app behavior remains independent of energy. Windows checks pending.
+
+---
+
+## V3.2 Alpha 3 — Advanced Robot Workshop (3.2.0-alpha.3)
+
+- Add opt-in modular appearance, shared expression drawing, native mesh shapes and cached vector fallback, shell/material/visor/eyes/mouth/ears/antenna/accessory colors, effects, adjustable size and ambient frame cap. Add live preview, nine presets and validated local preset save/load/rename/duplicate/delete/import/export. Legacy settings and seasonal accessories remain available. Material effects are simulated, not physical transparency or ray-traced reflections. Windows rendering and compatibility tests pending.
+
+---
+
+## V3.2 Alpha 2 — Housing & Charging Core (3.2.0-alpha.2)
+
+- Add a separate, draggable standard dock, visibility/size/opacity settings, a virtual battery, low-energy return and charging, sleep pose and wake-on-interaction. The dock follows the persisted home anchor, independent of wandering; battery is cosmetic only. Use existing timers; local settings separate from task and document data. Leave dock wakes NOVA and allows the existing wandering scheduler; no forced trip. Windows testing pending.
+
+---
+
+## V3.2 Alpha 1 — Universal Feeding Engine (3.2.0-alpha.1)
+
+- Add alphanumeric document classification, ambiguous Text/Document choice and configurable Shift + Drop override. Preserve identifier case and zeros, existing 1.2-second animation and manual AP/EU/AM navigation. Reject unsafe/overlong input; no automatic public search fallback from document mode.
+- Add Google, Bing, DuckDuckGo and validated custom HTTPS search templates with URL-encoded queries, first-use consent, independent search/recognition/feeding switches, English/Vietnamese settings and themed choice bubble. Consent resets on provider/template change or web-search disable. No feeding history or private server URL changes.
+- Cancel pending choices on dismissal, new accepted drag, reminder, hide, click-through, standby or monitor topology change. Block duplicate drops during eating. Add separate local JSON preferences, console regression cases and preview version metadata. Existing rendering, task data, document DPAPI storage and updater workflow retained. Housing and Workshop deferred. Windows build/UI tests pending.
+
+---
+
 ## V3.1.5 — Private Document Drop Settings (3.1.5)
 
 - Add theme-matched settings window, enabled switch, three ordered template inputs, masked-by-default display and explicit TXT import. Available from Settings, tray and classic robot menu. Fresh installations have no embedded server URLs.

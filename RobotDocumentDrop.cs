@@ -4,6 +4,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Runtime.Serialization;
 using System.Windows.Media;
 
 namespace Nova {
@@ -12,11 +13,52 @@ partial class Robot {
  bool documentHover,documentClosed;double documentFeedbackUntil,documentLastFrame;readonly DocumentEatSequence documentEat=new DocumentEatSequence();
  string documentResultMood="";DocumentNavigation documentNavigation;bool documentLaunching;
  Border documentNotice;
+ FeedingSettings feedingSettings=new FeedingSettings();string feedingConfigError;
+ FeedSelectionWindow feedSelection;string pendingFeed;FeedKind pendingKind;
+ FeedingSettingsStore FeedStore {get{return new FeedingSettingsStore(Path.GetDirectoryName(c.PathName));}}
+ public FeedingSettings CurrentFeedingSettings {get{return feedingSettings.Copy();}}
+ public string FeedingSettingsError {get{return feedingConfigError;}}
+ bool FeedingPending {get{return feedSelection!=null;}}
+ static bool IsFeedingSettingsError(Exception ex){return IsDocumentSettingsError(ex)||ex is SerializationException||ex is System.Xml.XmlException;}
+ void ReadFeedingSettings(){try{feedingSettings=FeedStore.Load();feedingConfigError=null;}catch(Exception ex) when(IsFeedingSettingsError(ex)){feedingSettings=new FeedingSettings{Enabled=false,WebSearch=false};feedingConfigError=L("Feeding settings unreadable. Save new settings to repair.","Không đọc được cấu hình. Lưu lại để sửa.");}}
+ public bool SaveFeedingSettings(FeedingSettings next,out string error){
+  error=null;if(DocumentBusy){error=L("Finish the current feeding interaction first.","Hoàn tất thao tác hiện tại trước.");return false;}
+  next=next.Copy();if(next.Provider!=feedingSettings.Provider||next.CustomTemplate!=feedingSettings.CustomTemplate||!next.WebSearch)next.SearchConsent=false;
+  try{FeedStore.Save(next);}catch(Exception ex) when(IsFeedingSettingsError(ex)){error=L("Could not save feeding settings.","Không lưu được cấu hình.");return false;}
+  ResetDocumentDrop(true);documentNavigation=null;feedingSettings=next;feedingConfigError=null;RefreshFeedingDrop();return true;
+ }
+ void RefreshFeedingDrop(){Head.AllowDrop=feedingSettings.Enabled;Head.ToolTip=L("Click: tasks · Double-click: reaction · Drag: move · Right-click: menu","Nhấp: bảng việc · Nhấp đúp: biểu cảm · Kéo: di chuyển · Nhấp phải: menu")+(Head.AllowDrop?"\n"+L("Feed text or document. Shift + Drop: choose action.","Thả văn bản hoặc tài liệu. Shift + thả: chọn thao tác."):"");}
+ void CloseFeedSelection(){var w=feedSelection;feedSelection=null;if(w!=null)w.Dismiss();}
+ void ShowFeedSelection(string value,bool consent){
+  CloseFeedSelection();if(!DocumentAvailable)return;
+  var a=Area();string providerLabel=consent&&feedingSettings.Provider=="Custom"?new Uri(feedingSettings.CustomTemplate.Replace("{Query}","NOVAQUERY")).Host:feedingSettings.Provider;var w=new FeedSelectionWindow(c.S,value,consent,providerLabel,kind=>{if(!DocumentAvailable)return;if(consent){if(!feedingSettings.WebSearch)return;var next=feedingSettings.Copy();next.SearchConsent=true;try{FeedStore.Save(next);feedingSettings=next;}catch(Exception ex) when(IsFeedingSettingsError(ex)){DocumentFeedback(L("Could not save search consent. Nothing opened.","Không lưu được lựa chọn. Chưa mở trình duyệt."),4,"Confused");return;} }ExecuteFeed(value,kind);});
+  w.Owner=this;var pos=DesktopRules.Panel(a.Left,a.Top,a.Width,a.Height,ax,ay,hw,hh,w.Width,w.Height,c.S.PanelSide);
+  if(pos.W<w.Width||pos.H<w.Height){w.Left=Clamp(ax+hw/2-w.Width/2,a.Left,a.Right-w.Width);w.Top=Clamp(ay-w.Height-6,a.Top,a.Bottom-w.Height);}else{w.Left=pos.X;w.Top=pos.Y;}
+  feedSelection=w;w.Closed+=(s,e)=>{if(feedSelection==w)feedSelection=null;documentResultMood="";Touch();};
+  try{w.Show();}catch(InvalidOperationException){CloseFeedSelection();DocumentFeedback(L("Could not show choices. Nothing opened.","Không hiện được lựa chọn."),4,"Confused");}
+ }
+ void ExecuteFeed(string value,FeedKind kind){
+  if(!DocumentAvailable||!feedingSettings.Enabled)return;
+  if(kind==FeedKind.Ask){ShowFeedSelection(value,false);return;}
+  if(kind==FeedKind.Document){
+   string number;if(!DocumentLookup.TryNumber(value,out number)){DocumentFeedback(L("Invalid document identifier. Nothing opened.","Mã tài liệu không hợp lệ."),4,"Confused");return;}
+   if(documentServers.Length==0){DocumentFeedback(L("Document servers not configured or disabled. Open Document Drop Settings.","Chưa cấu hình hoặc đã tắt máy chủ. Mở Cài đặt thả tài liệu."),6,"Confused");return;}
+   documentNavigation=new DocumentNavigation(documentServers,number);OpenDocumentCandidate();return;
+  }
+  if(kind!=FeedKind.Text)return;
+  if(!feedingSettings.WebSearch){DocumentFeedback(L("Web search is disabled in Feeding Settings.","Tìm kiếm web đã tắt trong cài đặt."),4,"Confused");return;}
+  if(!feedingSettings.SearchConsent){ShowFeedSelection(value,true);return;}
+  documentLaunching=true;
+  try{var uri=FeedingRules.SearchUri(value,feedingSettings.Provider,feedingSettings.CustomTemplate);Process.Start(new ProcessStartInfo(uri.AbsoluteUri){UseShellExecute=true});if(DocumentAvailable)DocumentFeedback(L("Searching · ","Tìm kiếm · ")+feedingSettings.Provider,4,"Happy");}
+  catch(Exception ex) when(ex is ArgumentException||ex is UriFormatException||ex is System.ComponentModel.Win32Exception||ex is InvalidOperationException||ex is System.Security.SecurityException||ex is NotSupportedException){if(DocumentAvailable)DocumentFeedback(L("Browser could not open.","Không mở được trình duyệt."),4,"Confused");}
+  finally{documentLaunching=false;}
+ }
+
  DocumentSettingsStore DocumentStore {get{return new DocumentSettingsStore(Path.GetDirectoryName(c.PathName));}}
  DocumentSettings documentSettings=new DocumentSettings(false,new string[0]);
  public DocumentSettings CurrentDocumentSettings {get{return documentSettings;}}
  public string DocumentSettingsError {get{return documentConfigError;}}
- bool DocumentBusy {get{return documentLaunching||documentEat.Active;}}
+ bool DocumentBusy {get{return documentLaunching||documentEat.Active||FeedingPending;}}
  bool DocumentSmiling {get{return documentEat.Smiling;}}
  bool DocumentInteraction {get{return documentHover||DocumentBusy;}}
  bool DocumentVisual {get{return DocumentInteraction||Head.DocumentMouth>.01||documentResultMood!="";}}
@@ -24,7 +66,7 @@ partial class Robot {
  bool DocumentAvailable {get{return !documentClosed&&IsVisible&&!fadingOut&&!ClickThroughActive&&!c.SessionSuspended&&!FullscreenHidden&&!c.S.Hidden&&c.S.CompanionModule;}}
  void InitDocumentDrop(){
   documentNotice=new Border{Background=VisualTheme.B(0x142337),BorderBrush=PanelAccent(),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(13),Padding=new Thickness(8,4,8,4),Child=new TextBlock{Foreground=Brushes.White,FontSize=12,TextAlignment=TextAlignment.Center,TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center},Visibility=Visibility.Collapsed,IsHitTestVisible=false};canvas.Children.Add(documentNotice);
-  ReadDocumentConfiguration();Head.PreviewDragEnter+=DocumentDragOver;Head.PreviewDragOver+=DocumentDragOver;Head.PreviewDragLeave+=DocumentDragLeave;Head.PreviewDrop+=DocumentDrop;
+  ReadFeedingSettings();ReadDocumentConfiguration();Head.PreviewDragEnter+=DocumentDragOver;Head.PreviewDragOver+=DocumentDragOver;Head.PreviewDragLeave+=DocumentDragLeave;Head.PreviewDrop+=DocumentDrop;
  }
  void ReadDocumentConfiguration(){
   try{ApplyDocumentSettings(DocumentStore.Load());documentConfigError=null;}
@@ -33,31 +75,33 @@ partial class Robot {
  static bool IsDocumentSettingsError(Exception ex){return ex is IOException||ex is InvalidDataException||ex is UnauthorizedAccessException||ex is ArgumentException||ex is System.Security.SecurityException||ex is System.Security.Cryptography.CryptographicException;}
  void ApplyDocumentSettings(DocumentSettings settings){
   documentSettings=settings;documentServers=settings.Enabled?settings.Templates:new string[0];
-  Head.AllowDrop=documentServers.Length>0;
-  Head.ToolTip=L("Click: tasks · Double-click: reaction · Drag: move · Right-click: menu","Nhấp: bảng việc · Nhấp đúp: biểu cảm · Kéo: di chuyển · Nhấp phải: menu")+(Head.AllowDrop?"\n"+L("Drop a document number to open the first server.","Thả mã tài liệu để mở máy chủ đầu tiên."):"");
+  RefreshFeedingDrop();
  }
  public bool SaveDocumentSettings(DocumentSettings settings,out string error){
   error=null;if(DocumentBusy){error=L("A document interaction is running. Try again shortly.","Đang xử lý tài liệu. Vui lòng thử lại sau.");return false;}
   try{DocumentStore.Save(settings);}catch(Exception ex) when(IsDocumentSettingsError(ex)){error=L("Could not save encrypted settings. Previous settings are unchanged.","Không thể lưu cấu hình mã hóa. Giữ nguyên cấu hình trước.");return false;}
   ResetDocumentDrop(false);documentNavigation=null;ApplyDocumentSettings(settings);documentConfigError=null;return true;
  }
- bool TryDroppedNumber(DragEventArgs e,out string number){
-  number=null;if(!DocumentAvailable||!Head.AllowDrop||DocumentBusy||dragging||wander.Active||MenuOpen||(e.AllowedEffects&DragDropEffects.Copy)==0)return false;
-  try{if(e.Data.GetDataPresent(DataFormats.FileDrop,false))return false;string text=e.Data.GetData(DataFormats.UnicodeText,true) as string;if(text==null)text=e.Data.GetData(DataFormats.Text,true) as string;return DocumentLookup.TryNumber(text,out number);}
-  catch(Exception ex) when(ex is COMException||ex is InvalidOperationException||ex is ArgumentException||ex is NotSupportedException||ex is System.Security.SecurityException){return false;}
+ bool TryDroppedNumber(DragEventArgs e,out string number,out FeedKind kind){
+  number=null;kind=FeedKind.Empty;if(!DocumentAvailable||!Head.AllowDrop||documentLaunching||documentEat.Active||dragging||wander.Active||MenuOpen||(e.AllowedEffects&DragDropEffects.Copy)==0)return false;
+  try{if(e.Data.GetDataPresent(DataFormats.FileDrop,false))return false;string text=e.Data.GetData(DataFormats.UnicodeText,true) as string;if(text==null)text=e.Data.GetData(DataFormats.Text,true) as string;
+   bool force=feedingSettings.ShiftOverride&&(e.KeyStates&DragDropKeyStates.ShiftKey)!=0;
+   kind=FeedingRules.Classify(text,force,out number);if(kind==FeedKind.Document&&!feedingSettings.RecognizeDocuments)kind=FeedKind.Ask;
+   return kind!=FeedKind.Empty&&kind!=FeedKind.Invalid;
+  }catch(Exception ex) when(ex is COMException||ex is InvalidOperationException||ex is ArgumentException||ex is NotSupportedException||ex is System.Security.SecurityException){return false;}
  }
  void DocumentDragOver(object sender,DragEventArgs e){
-  string number;bool valid=TryDroppedNumber(e,out number);e.Effects=valid?DragDropEffects.Copy:DragDropEffects.None;e.Handled=true;
-  if(valid){if(!documentHover){documentLastFrame=wanderClock.Elapsed.TotalSeconds;documentHover=true;documentResultMood="";documentFeedbackUntil=0;if(documentNotice.Visibility==Visibility.Visible){documentNotice.Visibility=Visibility.Collapsed;LayoutRobot();}taps.Reset();petHover.Reset();ClearTouch();Touch();Animate();}}
+  string number;FeedKind kind;bool valid=TryDroppedNumber(e,out number,out kind);e.Effects=valid?DragDropEffects.Copy:DragDropEffects.None;e.Handled=true;
+  if(valid){if(!documentHover){CloseFeedSelection();documentLastFrame=wanderClock.Elapsed.TotalSeconds;documentHover=true;if(mini)ClearBubble(false,false);documentResultMood="";documentFeedbackUntil=0;if(documentNotice.Visibility==Visibility.Visible){documentNotice.Visibility=Visibility.Collapsed;LayoutRobot();}taps.Reset();petHover.Reset();ClearTouch();Touch();Animate();}}
   else if(documentHover){documentHover=false;Animate();}
  }
  void DocumentDragLeave(object sender,DragEventArgs e){e.Handled=true;if(documentHover){documentHover=false;Animate();}}
  void DocumentDrop(object sender,DragEventArgs e){
-  string number;bool valid=TryDroppedNumber(e,out number);e.Handled=true;e.Effects=valid?DragDropEffects.Copy:DragDropEffects.None;documentHover=false;if(!valid){Animate();return;}
-  documentNavigation=new DocumentNavigation(documentServers,number);
+  string number;FeedKind kind;bool valid=TryDroppedNumber(e,out number,out kind);e.Handled=true;e.Effects=valid?DragDropEffects.Copy:DragDropEffects.None;documentHover=false;if(!valid){Animate();return;}
+  CloseFeedSelection();documentNavigation=null;pendingFeed=number;pendingKind=kind;
   documentLastFrame=wanderClock.Elapsed.TotalSeconds;documentResultMood="";documentFeedbackUntil=0;
   if(documentNotice.Visibility==Visibility.Visible){documentNotice.Visibility=Visibility.Collapsed;LayoutRobot();}
-  documentEat.Start();Head.DocumentMouth=1;taps.Reset();petHover.Reset();ClearTouch();Touch();
+  FeedEnergy();documentEat.Start();Head.DocumentMouth=1;taps.Reset();petHover.Reset();ClearTouch();Touch();
   Head.Refresh();if(!documentClosed&&IsVisible)Animate();
  }
  public void OpenNextDocumentServer(){
@@ -81,7 +125,7 @@ partial class Robot {
  void DocumentFeedback(string message,double seconds,string mood){documentResultMood=mood;documentFeedbackUntil=wanderClock.Elapsed.TotalSeconds+seconds;((TextBlock)documentNotice.Child).Text=message;documentNotice.BorderBrush=PanelAccent();documentNotice.Visibility=Visibility.Visible;LayoutRobot();Touch();}
  void ResetDocumentDrop(bool cancel){
   if(cancel&&documentEat.Active)documentNavigation=null;
-  documentEat.Cancel();documentHover=false;documentResultMood="";documentFeedbackUntil=0;Head.DocumentMouth=0;
+  CloseFeedSelection();pendingFeed=null;pendingKind=FeedKind.Empty;documentEat.Cancel();documentHover=false;documentResultMood="";documentFeedbackUntil=0;Head.DocumentMouth=0;
   if(documentNotice!=null&&documentNotice.Visibility==Visibility.Visible){documentNotice.Visibility=Visibility.Collapsed;if(!documentClosed)LayoutRobot();}if(!documentClosed)Head.Refresh();
  }
  bool TickDocumentDrop(){
@@ -98,7 +142,7 @@ partial class Robot {
   if(Math.Abs(next-goal)<.018)next=goal;
   Head.DocumentMouth=next;
   // The final smile has already been rendered over several ticks before launching.
-  if(finished){if(DocumentAvailable)OpenDocumentCandidate();else documentNavigation=null;}
+  if(finished){string value=pendingFeed;FeedKind kind=pendingKind;pendingFeed=null;pendingKind=FeedKind.Empty;if(DocumentAvailable&&value!=null)ExecuteFeed(value,kind);else documentNavigation=null;}
   return eating||Math.Abs(next-old)>.00001;
  }
 }

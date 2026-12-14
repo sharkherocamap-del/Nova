@@ -1,3 +1,49 @@
+# NOVA V3.2 Beta 1 — Companion Evolution (3.2.0-beta.1)
+
+**Preview only.** Apply the cumulative patch to your Alpha 1 branch. A separate patch from V3.1.5 includes Alpha 1 as well. Do not merge to main or publish as stable until the Windows checklist passes.
+
+- Feeding: existing Alpha 1 rules, Shift+Drop choice, search consent, AP/EU/AM private settings and 1.2-second animation preserved.
+- Housing: Settings / tray / Shift+right-click > Housing settings. Enabled by default; 100% starting cosmetic battery; visible default standard dock. Drag dock or robot to change saved home, right-click dock or use tray for Charge now / Leave dock. Leave dock wakes and allows existing idle scheduler for 60 seconds; it does not force a new excursion. Low energy holds automatic wandering until fully charged. Charge from 20% to 100% nominally 40 minutes uninterrupted. Battery off freezes level; no charge/depletion while application closed or hidden. Reminders and feeding retain priority. Four compact stylized dock designs; custom colors, opacity, lighting, decorations, sync and import/export.
+- Advanced robot workshop: Settings / tray / classic robot menu. Opt-in modular appearance; legacy appearance remains by default. Choose shell shape, simulated material, visor, eyes/mouth, ears, antenna, accessory, independent shell/eye/accent colors, ring/particles, glow, size, ambient FPS cap and quality. Native 3D uses shared mesh/face rendering; cached mode uses vector custom shell. Preview with expression and rotation. Nine presets, custom profile management and JSON import/export. Save applies immediately; Cancel leaves active settings unchanged. Disable workshop to restore legacy skins. Seasonal headwear has priority.
+- Cosmetic settings under `%LOCALAPPDATA%\NOVA`: housing-settings.json, companion-state.json, appearance.json, Presets/. They are separate from task backups and DPAPI document configuration. Import/export only cosmetic properties. Back up local folder before preview testing. No new runtime dependencies or timers.
+- Windows compilation and UI/performance tests are **pending**. See Version/WINDOWS_CHECKLIST.md and Version/VERIFICATION.md. This Beta is not a certified stable release. Motion-trail customization, separate per-part lighting controls and fully transparent physical materials are not implemented.
+
+---
+
+# NOVA V3.2 Alpha 4 — Advanced Housing & Integration
+
+Expose Standard, Cyberpunk, Capsule and Home stylized dock designs, color/lighting/decorations, workshop-accent sync, housing preview and safe JSON import/export. Add shared home anchoring, charging pose and wake behavior, stop nonessential wandering during low-energy return, pause charging during reminders, feeding and direct interaction. Cosmetic housing is a compact desktop dock, not a full 3D room; normal app behavior remains independent of energy. Windows checks pending.
+
+Preview build only; use `alpha/nova-3.2`, not main. Windows compilation and UI testing pending.
+
+---
+
+# NOVA V3.2 Alpha 3 — Advanced Robot Workshop
+
+Add opt-in modular appearance, shared expression drawing, native mesh shapes and cached vector fallback, shell/material/visor/eyes/mouth/ears/antenna/accessory colors, effects, adjustable size and ambient frame cap. Add live preview, nine presets and validated local preset save/load/rename/duplicate/delete/import/export. Legacy settings and seasonal accessories remain available. Material effects are simulated, not physical transparency or ray-traced reflections. Windows rendering and compatibility tests pending.
+
+Preview build only; use `alpha/nova-3.2`, not main. Windows compilation and UI testing pending.
+
+---
+
+# NOVA V3.2 Alpha 2 — Housing & Charging Core
+
+Add a separate, draggable standard dock, visibility/size/opacity settings, a virtual battery, low-energy return and charging, sleep pose and wake-on-interaction. The dock follows the persisted home anchor, independent of wandering; battery is cosmetic only. Use existing timers; local settings separate from task and document data. Leave dock wakes NOVA and allows the existing wandering scheduler; no forced trip. Windows testing pending.
+
+Preview build only; use `alpha/nova-3.2`, not main. Windows compilation and UI testing pending.
+
+---
+
+# NOVA V3.2 Alpha 1 — Universal Feeding Engine
+
+Preview based on V3.1.5. Feed selected text to NOVA: a 2–4 ASCII alphanumeric prefix, one hyphen and an alphanumeric suffix containing a digit opens a document. Letter-only suffixes ask Text / Document. Other text searches the selected provider. Shift + Drop forces the choice for any accepted input. Document mode still validates safe identifiers (up to 128 characters). General text is limited to 500 UTF-16 units; whitespace is trimmed. Empty or unsafe input is ignored. Files are not accepted. Feeding finishes the existing eat/chew/swallow sequence before opening or asking. Escape, outside click, a new accepted drag, reminder, hide, click-through, monitor change or session suspension cancel a pending choice; no automatic choice or timeout. Duplicate drops during eating are blocked. Feeding while actively wandering remains unavailable until NOVA returns (existing behavior).
+
+Tray, Settings, or classic robot menu > Feeding Settings. Enable/disable feeding, automatic document recognition, web search and Shift override independently. Turning off automatic recognition asks instead of silently searching document-like IDs. Google/Bing/DuckDuckGo or trusted custom HTTPS template with one `{Query}` in the query string. First search asks for persistent consent; changing providers/templates or disabling search resets consent. Web search sends text externally; disable it for confidential work. No feeding history, no saved query or automatic fallback from documents to web. No URLs embedded for private document lookup: existing DPAPI settings and AP/EU/AM manual fallback are unchanged. Feeding preferences are stored separately in `feeding-settings.json` (local, not encrypted; do not place secrets in a custom search template). Neither dropped text nor document URLs are included. No new timer or runtime package.
+
+Test on `alpha/nova-3.2`, not main. Apply patch to V3.1.5 at repository root; build with Actions or VS 2022 Developer Command Prompt `BuildPortable.cmd`. Download artifact `nova-windows`, extract `NOVA-3.2.0-alpha.1-Windows.zip` separately. Exit other NOVA instances and back up `%LOCALAPPDATA%\NOVA` first. Preview cannot publish via existing workflow. Housing and Workshop are excluded until later alphas. Windows build and UI verification still required.
+
+---
+
 # NOVA V3.1.5 — Private Document Drop Settings
 
 Open Settings > Document Drop Settings, tray > Document Drop Settings, or Shift+right-click NOVA > Document Drop Settings. Enter up to three HTTP(S) URL templates ending in `/{DocumentNumber}`; priority is top-to-bottom (AP, EU, AM suggested). Enable the feature and Save. URLs are masked by default; use Show server URLs to view/edit, or Import TXT to load a privately shared template list. Import does not save until Save is pressed. A fresh installation has no default endpoints and document drop is disabled. Existing valid `document-servers.txt` is imported automatically on first load when no encrypted settings exist. Once saved, the local encrypted settings take precedence; the old TXT remains for rollback and can be deleted after testing. No file editing needed thereafter.

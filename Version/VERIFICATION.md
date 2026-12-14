@@ -1,3 +1,22 @@
+# V3.2 Beta 1 verification
+
+Basis: exact Alpha 1 folder from the supplied source ZIP (the archive also contains a second directory; only NOVA_V3.2_Alpha1 was used). Alpha 2–4 and Beta changes are cumulative. No live GitHub mutation.
+
+- 65 C# files passed Pygments lexical delimiter checks; 4 XML project/manifest/XAML files parsed, linked console test source files exist. This is not compilation.
+- 15,000 independent Python model cases passed: 5,000 battery bounds/rates/disabled tests, 5,000 dock/monitor coordinate cases, and 5,000 shape/visor coordinate cases. This is not execution of the C# implementation, and not visual validation.
+- 66 of 79 original Alpha 1 files were byte-identical before updating this report. Feeding classifier, picker, document encryption/navigation, task store, mission logic, work timer, wandering rules, updater and CI workflow verified unchanged. Existing RobotDocumentDrop change is only the energy hook. No additional DispatcherTimer constructions. No private company endpoint literals in source. No private endpoint contacted.
+- Added C# HousingTests and AppearanceTests, linked into the existing console runner. Windows build, C# tests, WPF rendering, DPAPI, actual CPU/RAM measurement, docking lifecycle and full regression remain pending. Alpha 2–4 intermediate snapshots are not separately compiled or runtime tested. Use cumulative Beta for testing.
+- Dock is compact stylized vector art (not a full room/transparent 3D capsule); native materials are simulated and cached custom shapes use vector approximations. Ambient FPS is a cap, not guaranteed frame rate. Leave dock wakes and permits existing scheduler, not a forced excursion. Existing active wandering still prevents feeding until return. Battery and charging do not gate task functions. Full planned motion-trail customization, separate per-part lighting colors, true transparent/reflection materials and automatic companion app-awareness are not implemented. No performance target certified.
+- Beta version 3.2.0-beta.1; existing workflow only publishes stable non-preview builds on main. Patch reconstruction and ZIP CRC checks run during packaging.
+
+---
+
+# V3.2 Alpha 1 verification
+
+Base: exact supplied V3.1.5 source ZIP; not a live repository checkout. Added C# console regression tests covering classification, override, encoding, provider validation and settings persistence. No C# compiler or WPF runtime available here; actual Windows build, console test execution, drag/drop focus, popup rendering, browser launch and DPAPI regression remain pending. See Windows checklist. No corporate endpoint contacted. No new timer/runtime. Independent Python model checks and package integrity/reconstruction checks are recorded in the accompanying release response; they are not C# execution.
+
+---
+
 # V3.1.5 verification
 
 Basis: exact V3.1.4 source ZIP previously delivered; not a live checkout. Source-level checks: project/manifest XML, version, settings routes, encrypted storage wiring and no private endpoint literals in packaged files; exact patch reconstruction and ZIP integrity checked. Added Windows console tests for defaults, validation, migration, encryption, disabled/cleared precedence, corruption and repair. These C# tests have not been compiled or executed in this environment. WPF rendering, DPAPI operation, automatic updater and live browser behavior require Windows verification. Legacy file deliberately retained for rollback; user may delete after testing. No new runtime package or timer.

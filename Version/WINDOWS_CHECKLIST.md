@@ -1,3 +1,41 @@
+# V3.2 Beta acceptance — Windows 10 / VS 2022
+
+**All boxes below are pending actual Windows testing.** Back up `%LOCALAPPDATA%\NOVA`, exit the installed version and extract the preview separately. Start with `alpha/nova-3.2`. Do not publish Beta as stable.
+
+## Housing and battery
+- [ ] Start with legacy tasks + encrypted document settings; verify original tasks, URLs and preferences load, dock appears below head without covering its face.
+- [ ] Dock in each desktop corner; drag dock and robot, lock dock, resize robot and dock independently. Verify anchor persists across restart, 100/125/150% display scaling, negative monitor coordinates, disconnected preferred monitor, and taskbar/work-area changes.
+- [ ] Standard/Cyberpunk/Capsule/Home, color and opacity, lighting, decorations, charging-only/always/hidden modes, live preview, cancel/save and import/export. Sync to workshop accent; disable and confirm legacy desktop geometry returns.
+- [ ] With app closed in isolated test profile, set `companion-state.json` to `{"Percent":5}`. Start app, verify charge hold and auto return; set to 100 for a full charge test. No drain while hidden/locked/standby/closed; battery off freezes level. Confirm state survives restart. Battery is cosmetic.
+- [ ] Charge now, Leave dock (one-minute wake/allow scheduler), double-click dock, low-energy return from wander, drag or feed during return, feeding/reminders while charging, Pomodoro and update notifications. No duplicate launches or stuck state. Click-through/hidden/fullscreen hides or makes dock noninteractive as appropriate. No orphan window after exit.
+
+## Workshop
+- [ ] Test each shell shape in native real-time 3D and cached vector fallback; rotate, resize and verify face, visor, ears, antenna and accessory positions.
+- [ ] Test all materials/visors, eye/mouth styles, accessories, glow and energy ring/particles, quality and frame caps. Check every mood, especially eat/chew/swallow, confused, reminder, sleep, happy and work headset. Verify Christmas/Tet/Halloween/birthday override headwear. Compare old skin after disabling Workshop.
+- [ ] Load each built-in preset; save, duplicate, rename, delete, export/import; invalid names, JSON, oversized inputs, colors, numbers fail safely. Cancel workshop leaves active appearance unchanged. Restart and verify settings and active appearance.
+- [ ] Test multiple dashboard/appearance dialog opens, low graphics tier, cached fallback, changing renderers; no clipping, crash, leak or orphan windows. Native materials are simulated; cached custom geometry is vector approximation.
+
+## Regression and performance
+- [ ] Full Alpha 1 tests below, especially Shift+Drop, ambiguous choice, consent, manual AP/EU/AM and private settings.
+- [ ] Task CRUD, Kanban, recurring reminders, Focus, stats, history, undo/redo, backups, hotkeys, desktop wandering, update checks. Verify virtual battery never blocks tasks/reminders/feeding.
+- [ ] Run `Tools\Measure-Nova.ps1` on same PC and compare Alpha 1 vs Beta idle, charged, wandering and native/cached workshop. Record CPU and RAM; no measured guarantee yet. Review sustained 30–60 min run and window lifecycle.
+- [ ] BuildPortable.cmd / GitHub Actions build and C# console tests pass. Verify Beta cannot publish via stable release workflow. Only release Final after manual checks.
+
+---
+
+# V3.2 Alpha 1 acceptance
+
+- [ ] Back up existing local settings; run GitHub preview build and console tests. Verify no stable release is published.
+- [ ] Existing configured document: `923-3030`, `EC-A00EL0000`, leading zeros and lower case. Eat animation then AP only, manual EU then AM; no HTTP probe.
+- [ ] Ambiguous `EC-ABCDE`, `Wi-Fi`, `USB-C`: no browser before selecting Text or Document. Esc/outside click/new accepted drag cancels. No timeout. Shift + Drop asks for numeric document and plain text; toggling override works.
+- [ ] Search normal English/Vietnamese text with spaces, &, # and +; first-use warning, cancel opens nothing, accept searches once. Restart retains consent; change provider resets it. Web search disabled opens nothing. Custom HTTPS validation.
+- [ ] Fresh or disabled document settings: document choice opens no browser and explains configuration; normal text search remains independent. No public fallback. Forced invalid document (spaces, path) rejected.
+- [ ] Test duplicate drops, drag away, idle animation disabled, both renderers, hide, standby, click-through, monitor change, reminder, task panel, tray next-server while choosing. No delayed browser launch after cancellation. Existing active wandering must finish before accepting a drop.
+- [ ] Theme/different DPI, keyboard Escape, screen corners, settings save/cancel and restart. Verify search text not saved by NOVA; private URLs not exported. Browser history is outside NOVA's control.
+- [ ] Regression: task management, reminders, recurrence, Focus, seasonal skins, updater, existing document configuration and migration. Do not publish this alpha as stable.
+
+---
+
 # V3.1.5 acceptance
 
 - [ ] Existing V3.1.4 with legacy TXT: start V3.1.5, open Settings > Document Drop Settings, confirm imported URLs/order and enabled switch. Verify encrypted file exists; old TXT retained.

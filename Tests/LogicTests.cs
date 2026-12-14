@@ -9,6 +9,9 @@ class LogicTests {
  static void Check(bool ok,string name){if(!ok)throw new Exception("FAIL: "+name);tests++;Console.WriteLine("PASS: "+name);}
  static void Main(){
  tests+=DocumentDropTests.Run();
+ tests+=FeedingTests.Run();
+ tests+=HousingTests.Run();
+ tests+=AppearanceTests.Run();
  Check(UpdateRules.StableVersion("v3.0.10")>UpdateRules.StableVersion("v3.0.2"),"numeric update version");
  Check(UpdateRules.StableVersion("v3.0.2-rc1")==null,"prerelease rejected");
  Check(UpdateRules.StableVersion("v03.0.2")==null,"noncanonical tag rejected");

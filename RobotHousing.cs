@@ -14,7 +14,7 @@ namespace Nova {
   void InitHousing(){housing=CompanionStorage.Load(HousingPath,()=>new HousingSettings(),s=>s.Validate(),out housingError);energy=CompanionStorage.Load(EnergyPath,()=>new CompanionEnergy(),s=>s.Validate(),out energyError);chargeHold=housing.Enabled&&housing.Battery&&energy.Percent<=10;}
   public bool SaveHousing(HousingSettings next,out string error){error=null;if(DocumentInteraction){error="Finish or cancel feeding first.";return false;}try{next.Validate();CompanionStorage.Write(HousingPath,next);}catch(Exception ex) when(CompanionStorage.IsError(ex)){error=ex.Message;return false;}housing=next.Copy();housingError=null;Place();if(!housing.Enabled||!housing.Battery){chargeHold=false;returnRequested=false;dockPose=0;Head.DockPose=0;}RefreshHousing();Animate();return true;}
   public void OpenHousingSettings(){c.OpenHousingSettings();}
-  HomeLayout HomeGeometry(){var a=Area();return new HomeLayout(a.Left,a.Top,a.Width,a.Height,hw,hh,housing.Enabled&&housing.Visibility!="Hidden",housing.Size);}
+  HomeLayout HomeGeometry(){var a=Area();return new HomeLayout(a.Left,a.Top,a.Width,a.Height,hw,hh,housing.Enabled&&housing.Visibility!="Hidden",housing.Size,housing.Style);}
   double HomeHeight(){return HomeGeometry().FootHeight;}
   Point HousingHome(){var g=HomeGeometry();return new Point(g.X(c.S.MonitorX),g.Y(c.S.MonitorY));}
   bool AtHousing {get{var h=HousingHome();return !wander.Active&&Math.Abs(ax-h.X)<2&&Math.Abs(ay-h.Y)<2;}}
@@ -54,11 +54,12 @@ namespace Nova {
   void HideHousing(){HideChargingNotice();chargingMessages.Tick(wanderClock.Elapsed.TotalSeconds,false);dockDragging=false;lastEnergyTick=-1;lastDockPaint=-1;returnRequested=false;dockPose=0;Head.DockPose=0;SaveCompanionEnergy();if(dock!=null&&dock.IsVisible)dock.Hide();}
   void CloseHousing(){dockClosed=true;HideHousing();if(dock!=null){dock.Close();dock=null;}}
   void RefreshHousing(){if(dockClosed||documentDragSession)return;lastDockPaint=wanderClock.Elapsed.TotalSeconds;bool visible=IsVisible&&!fadingOut&&!c.SessionSuspended&&!FullscreenHidden&&!c.S.Hidden&&c.S.CompanionModule&&HousingRules.Visible(housing,Charging||dockDragging||DockMenuOpen);if(!visible){if(dock!=null&&dock.IsVisible)dock.Hide();return;}
-   if(dock==null){dock=new HousingWindow(this);var window=dock;window.Closed+=(s,e)=>{if(dock==window)dock=null;};}var g=HomeGeometry();var h=HousingHome();dock.Width=g.DockWidth;dock.Height=g.DockHeight;dock.Left=g.DockX(h.X);dock.Top=g.DockY(h.Y);dock.Topmost=c.S.Top;dock.Opacity=housing.Opacity/100.0;dock.UpdateDock(housing,energy.Percent,Charging,AtHousing,wanderClock.Elapsed.TotalSeconds,HousingAccent());if(!dock.IsVisible)dock.Show();if(!dock.ClickThrough(ClickThroughActive)){dock.Hide();}
+   if(dock==null){dock=new HousingWindow(this);var window=dock;window.Closed+=(s,e)=>{if(dock==window)dock=null;};}var g=HomeGeometry();var h=HousingHome();dock.Width=g.DockWidth;dock.Height=g.DockHeight;dock.Left=g.DockX(h.X);dock.Top=g.DockY(h.Y);dock.Topmost=c.S.Top;dock.Opacity=housing.Opacity/100.0;dock.UpdateDock(housing,energy.Percent,Charging,AtHousing,wanderClock.Elapsed.TotalSeconds,HousingAccent());if(!dock.IsVisible){dock.Show();PlaceDockBehind();}if(!dock.ClickThrough(ClickThroughActive)){dock.Hide();}
   }
+  void PlaceDockBehind(){if(dock!=null&&dock.IsVisible)DesktopNative.Behind(new WindowInteropHelper(dock).Handle,new WindowInteropHelper(this).Handle);}
   string HousingAccent(){return housing.SyncColors&&appearance.Enabled?appearance.Accent:housing.Color;}
   public void MoveHousing(System.Drawing.Point previous,System.Drawing.Point current){if(!housing.Enabled||housing.Locked||DocumentInteraction||HasReminder||ClickThroughActive)return;StopWandering(false);returnRequested=false;var h=HousingHome();var delta=ToDip(current.X,current.Y)-ToDip(previous.X,previous.Y);screen=System.Windows.Forms.Screen.FromPoint(current);ax=h.X+delta.X;ay=h.Y+delta.Y;Remember();LayoutRobot();RefreshHousing();}
   public bool BeginHousingMove(){if(!BehaviorAvailable||housing.Locked||DocumentInteraction||HasReminder||ClickThroughActive)return false;dockDragging=true;returnRequested=false;StopWandering(false);WakeHousing();return true;}
-  public void FinishHousingMove(bool moved){dockDragging=false;if(moved)c.Save();Animate();}
+  public void FinishHousingMove(bool moved){dockDragging=false;if(moved)c.Save();PlaceDockBehind();Animate();}
  }
 }

@@ -1,3 +1,13 @@
+## V3.2 Beta 4 — Visual Overhaul (3.2.0-beta.4)
+
+- Independent dock artwork: low ceramic ring, angular industrial station, tall open-front laboratory chamber, warm open-front miniature habitat. Different landing offsets and shared combined bounds; dock stays behind the robot when shown or moved. Open-front chambers intentionally avoid a glass overlay over the drop target.
+- Stronger native 3D and cached vector shell silhouettes, segmented/pixel/slit/round/anime eye designs, side modules, material texture and lighting treatments, and nine structurally differentiated built-in presets. Glass/chrome are simulated. Existing saved appearance profiles and original non-workshop skins remain compatible.
+- Larger combined live preview in Workshop and Housing Settings, clickable static comparison thumbnails, zoom, expression and housing-style preview; preview-only choices do not alter saved housing. Rotation is native-3D only.
+- Existing feeding, battery scheduling, reminder priorities, private document settings and charging-only default preserved. No new runtime dependencies or background timers.
+- Windows compilation and actual rendering/input tests pending. See Version/WINDOWS_CHECKLIST.md.
+
+---
+
 ## V3.2 Beta 3 — Feeding and bubble polish (3.2.0-beta.3)
 
 - Defer greetings/briefings during feeding, suppress trailing mouse reactions, center selection text and expose privacy-safe feed diagnostics.

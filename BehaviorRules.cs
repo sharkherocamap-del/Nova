@@ -22,23 +22,26 @@ namespace Nova {
  }
  // Logical-pixel geometry shared by saved home, robot placement and dock window.
  public struct HomeLayout {
-  public double Left,Top,Width,Height,RobotWidth,RobotHeight,DockWidth,DockHeight,DockOffsetY,Inset,FootWidth,FootHeight;
-  public HomeLayout(double left,double top,double width,double height,double rw,double rh,bool visibleDock,double size){
+  public double Left,Top,Width,Height,RobotWidth,RobotHeight,DockWidth,DockHeight,DockOffsetY,Inset,TopInset,FootWidth,FootHeight;
+  public HomeLayout(double left,double top,double width,double height,double rw,double rh,bool visibleDock,double size,string style="Standard"){
    Left=left;Top=top;Width=width;Height=height;RobotWidth=rw;RobotHeight=rh;
-   DockWidth=visibleDock?Math.Min(width,rw*1.24*size/100):0;
-   DockHeight=visibleDock?Math.Min(height,rw*.38*size/100):0;
-   // Visible shell ends near 80% of the padded 256px renderer. The top rim of the dock is near 18% of its art.
-   DockOffsetY=visibleDock?Math.Max(0,rh*.84+Math.Max(3,rh*.025)-DockHeight*.18):rh;
-   FootWidth=Math.Max(rw,DockWidth);Inset=(FootWidth-rw)/2;FootHeight=Math.Max(rh,DockOffsetY+DockHeight);
+   bool tall=style=="Capsule"||style=="Home";
+   double scale=size/100.0;
+   DockWidth=visibleDock?Math.Min(width,rw*(tall?Math.Max(1.40,1.48*scale):style=="Cyberpunk"?Math.Max(1.25,1.42*scale):1.24*scale)):0;
+   DockHeight=visibleDock?Math.Min(height,tall?rh*Math.Max(1.19,1.28*scale):rw*(style=="Cyberpunk"?.63:.38)*scale):0;
+   // Each artwork exposes the same normalized landing point used by the live and preview layouts.
+   DockOffsetY=visibleDock?rh*.84+Math.Max(3,rh*.025)-DockHeight*HousingRules.LandingFraction(style):rh;
+   TopInset=Math.Max(0,-DockOffsetY);
+   FootWidth=Math.Max(rw,DockWidth);Inset=(FootWidth-rw)/2;FootHeight=TopInset+Math.Max(rh,DockOffsetY+DockHeight);
   }
   public double X(double fraction){return DesktopRules.Position(Left,Width,FootWidth,fraction)+Inset;}
-  public double Y(double fraction){return DesktopRules.Position(Top,Height,FootHeight,fraction);}
+  public double Y(double fraction){return DesktopRules.Position(Top,Height,FootHeight,fraction)+TopInset;}
   public double ClampX(double x){return DesktopRules.Clamp(x,Left+Inset,Left+Inset+Math.Max(0,Width-FootWidth));}
-  public double ClampY(double y){return DesktopRules.Clamp(y,Top,Top+Math.Max(0,Height-FootHeight));}
+  public double ClampY(double y){return DesktopRules.Clamp(y,Top+TopInset,Top+TopInset+Math.Max(0,Height-FootHeight));}
   public double FractionX(double x){return DesktopRules.Fraction(x-Inset,Left,Width,FootWidth);}
-  public double FractionY(double y){return DesktopRules.Fraction(y,Top,Height,FootHeight);}
+  public double FractionY(double y){return DesktopRules.Fraction(y-TopInset,Top,Height,FootHeight);}
   public double SnapX(double x,double threshold){return DesktopRules.Snap(x-Inset,Left,Width,FootWidth,threshold)+Inset;}
-  public double SnapY(double y,double threshold){return DesktopRules.Snap(y,Top,Height,FootHeight,threshold);}
+  public double SnapY(double y,double threshold){return DesktopRules.Snap(y-TopInset,Top,Height,FootHeight,threshold)+TopInset;}
   public double DockX(double robotX){return robotX+(RobotWidth-DockWidth)/2;}
   public double DockY(double robotY){return robotY+DockOffsetY;}
  }

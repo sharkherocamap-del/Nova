@@ -34,6 +34,8 @@ namespace Nova {
  }
  public static class HousingRules {
   public static readonly string[] Styles={"Standard","Cyberpunk","Capsule","Home"},Visibilities={"Always","Charging only","Hidden"},Lights={"Static","Breathing","Rainbow"};
+  // Normalized landing surface, matched by DockArt in every design.
+  public static double LandingFraction(string style){return style=="Capsule"?.82:style=="Home"?.80:style=="Cyberpunk"?.60:.30;}
   public static bool ValidColor(string s){return s!=null&&System.Text.RegularExpressions.Regex.IsMatch(s,@"\A#[0-9A-Fa-f]{6}\z");}
   public static double Bound(double p){return double.IsNaN(p)||double.IsInfinity(p)?100:Math.Max(0,Math.Min(100,p));}
   public static double Advance(double p,double seconds,bool enabled,bool charging,bool wandering){if(!enabled||double.IsNaN(seconds)||double.IsInfinity(seconds)||seconds<=0)return Bound(p);return Bound(p+Math.Min(2,seconds)/60*(charging?2:wandering?-1:-.1));}

@@ -36,6 +36,8 @@ internal static class DesktopNative {
   NativeRect r;if(!GetWindowRect(hwnd,out r))return false;var b=screen.Bounds;return DesktopRules.Covers(r.Left,r.Top,r.Right,r.Bottom,b.Left,b.Top,b.Right,b.Bottom);
  }
  public static bool SetClickThrough(IntPtr hwnd,bool enabled){if(hwnd==IntPtr.Zero)return false;const int transparent=0x20;SetLastError(0);int style=GetWindowLong(hwnd,-20);if(style==0&&Marshal.GetLastWin32Error()!=0)return false;int next=enabled?style|transparent:style&~transparent;if(next==style)return true;SetLastError(0);int prior=SetWindowLong(hwnd,-20,next);return prior!=0||Marshal.GetLastWin32Error()==0;}
+ [DllImport("user32.dll",SetLastError=true)] static extern bool SetWindowPos(IntPtr hwnd,IntPtr after,int x,int y,int cx,int cy,uint flags);
+ public static void Behind(IntPtr hwnd,IntPtr front){if(hwnd!=IntPtr.Zero&&front!=IntPtr.Zero&&hwnd!=front)SetWindowPos(hwnd,front,0,0,0,0,0x0213);}
  public static WF.Screen Primary(){return WF.Screen.PrimaryScreen??WF.Screen.AllScreens.First();}
  public static WF.Screen Find(string id){return WF.Screen.AllScreens.FirstOrDefault(s=>string.Equals(s.DeviceName,id,StringComparison.OrdinalIgnoreCase));}
  public static string Signature(){return string.Join(";",WF.Screen.AllScreens.OrderBy(s=>s.DeviceName).Select(s=>s.DeviceName+":"+s.Bounds+":"+s.WorkingArea+":"+s.Primary));}

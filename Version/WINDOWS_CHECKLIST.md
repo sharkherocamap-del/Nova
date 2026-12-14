@@ -1,3 +1,14 @@
+# V3.2 Beta 4 acceptance checks (Windows pending)
+
+- [ ] Build and execute console tests; artifact NOVA-3.2.0-beta.4-Windows.zip.
+- [ ] Compare four dock styles at 70%, 100%, 150% size and at every screen edge; robot centered above landing surface; capsule and home roof clear of seasonal hats.
+- [ ] Check both topmost modes, drag housing and feed directly through open chamber; no dock window steals mouse or keyboard focus.
+- [ ] Compare shell, eyes, ear modules and seven materials in both native 3D and cached modes at desktop size; review all nine presets and seasonal accessories.
+- [ ] Compare workshop and actual desktop face; preview-only housing, rotation and zoom must not save; Cancel must not change profile.
+- [ ] Test 100%, 125%, 150% Windows scaling, multi-monitor move, resize and restart.
+- [ ] Repeat Beta 3 drag/drop, egg-tart dialogue, AP/EU/AM fallback, search, charging notices, visibility and reminder interruption tests.
+- [ ] Record CPU/RAM at idle and while browsing workshop previews; validate no unexpected browser launches.
+
 # V3.2 Beta 3 acceptance checks (Windows pending)
 
 - [ ] Build and execute console tests; artifact NOVA-3.2.0-beta.3-Windows.zip.

@@ -21,10 +21,10 @@ sealed class LivingScene {
  readonly MaterialGroup visorMaterial=new MaterialGroup();
  readonly EmissiveMaterial display=new EmissiveMaterial();
  readonly DiffuseMaterial baseVisor=new DiffuseMaterial(Brushes.Black);
- static readonly MeshGeometry3D Ball=Surface(24,14,false), Screen=Surface(24,16,true), Ring=RingMesh(), Cone=ConeMesh();
+ static readonly MeshGeometry3D Ball=Surface(24,14,false), Screen=Surface(24,16,true), Ring=RingMesh(), Cone=ConeMesh(), SantaHat=SantaHatMesh();
  static readonly Material Dark=Mat(Color.FromRgb(39,54,73),40), Metal=Mat(Color.FromRgb(119,148,174),65), Blue=Lit(Color.FromRgb(83,223,249)), Gold=Mat(Color.FromRgb(245,185,65),50), Pink=Mat(Color.FromRgb(240,114,156),35);
  static readonly Material FestRed=Mat(Color.FromRgb(210,43,62),35),FestDarkRed=Mat(Color.FromRgb(145,25,42),40),FestWhite=Mat(Color.FromRgb(242,248,255),20),FestPurple=Mat(Color.FromRgb(73,42,108),40),FestViolet=Mat(Color.FromRgb(155,91,221),45),FestOrange=Mat(Color.FromRgb(248,143,48),35),FestGreen=Mat(Color.FromRgb(81,161,99),30);
- string accessory="",faceKey="",seasonKey="",seasonLevel="";
+ string accessory="",faceKey="",seasonKey="",seasonLevel="",seasonShape="";
  bool focus;
  public LivingScene(){
   View=new Viewport3D{IsHitTestVisible=false,ClipToBounds=true};
@@ -55,10 +55,22 @@ sealed class LivingScene {
  for(int j=0;j<rows;j++)for(int i=0;i<cols;i++){int a=j*(cols+1)+i,b=a+cols+1;if(visor||j>0){m.TriangleIndices.Add(a);m.TriangleIndices.Add(b);m.TriangleIndices.Add(a+1);}if(visor||j<rows-1){m.TriangleIndices.Add(a+1);m.TriangleIndices.Add(b);m.TriangleIndices.Add(b+1);}}m.Freeze();return m;}
  static MeshGeometry3D RingMesh(){var m=new MeshGeometry3D();const int n=32,k=8;for(int i=0;i<=n;i++){double a=2*Math.PI*i/n;for(int j=0;j<=k;j++){double b=2*Math.PI*j/k;double r=1+.075*Math.Cos(b);m.Positions.Add(new Point3D(r*Math.Cos(a),.075*Math.Sin(b),r*Math.Sin(a)));m.Normals.Add(new Vector3D(Math.Cos(a)*Math.Cos(b),Math.Sin(b),Math.Sin(a)*Math.Cos(b)));}}for(int i=0;i<n;i++)for(int j=0;j<k;j++){int a=i*(k+1)+j,b=a+k+1;foreach(int t in new[]{a,a+1,b,a+1,b+1,b})m.TriangleIndices.Add(t);}m.Freeze();return m;}
  static MeshGeometry3D ConeMesh(){var mesh=new MeshGeometry3D();const int n=32;for(int i=0;i<n;i++){double a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n;var p=new Point3D(Math.Cos(a),0,Math.Sin(a));var q=new Point3D(Math.Cos(b),0,Math.Sin(b));int k=mesh.Positions.Count;mesh.Positions.Add(p);mesh.Positions.Add(new Point3D(0,1,0));mesh.Positions.Add(q);var na=new Vector3D(Math.Cos(a),1,Math.Sin(a));na.Normalize();var nb=new Vector3D(Math.Cos(b),1,Math.Sin(b));nb.Normalize();var nt=na+nb;nt.Normalize();mesh.Normals.Add(na);mesh.Normals.Add(nt);mesh.Normals.Add(nb);mesh.TriangleIndices.Add(k);mesh.TriangleIndices.Add(k+1);mesh.TriangleIndices.Add(k+2);k=mesh.Positions.Count;mesh.Positions.Add(new Point3D(0,0,0));mesh.Positions.Add(p);mesh.Positions.Add(q);for(int j=0;j<3;j++){mesh.Normals.Add(new Vector3D(0,-1,0));mesh.TriangleIndices.Add(k+j);}}mesh.Freeze();return mesh;}
- void Seasonal(Face f){if(f.Season==seasonKey&&f.SeasonIntensity==seasonLevel)return;seasonKey=f.Season;seasonLevel=f.SeasonIntensity;seasonal.Children.Clear();bool festive=f.SeasonIntensity=="Festive";if(f.Season=="Classic"){if((f.CustomAppearance==null||!f.CustomAppearance.Enabled)&&!head.Children.Contains(antenna))head.Children.Add(antenna);return;}head.Children.Remove(antenna);
+ // A tapered cloth mesh with a rounded crown and gravity-drooping right tip.
+ static MeshGeometry3D SantaHatMesh(){
+  var m=new MeshGeometry3D();const int sides=32,sub=4;
+  double[,] profile={{0,.89,.59,.45},{-.04,1.02,.52,.40},{-.01,1.16,.40,.32},{.13,1.25,.30,.24},{.34,1.27,.22,.18},{.53,1.19,.16,.13},{.66,1.06,.115,.10},{.73,.91,.075,.07},{.77,.78,.035,.035}};
+  int count=profile.GetLength(0),rings=(count-1)*sub+1;
+  for(int k=0;k<rings;k++){int i=Math.Min(count-2,k/sub);double t=(k-i*sub)/(double)sub;double x=profile[i,0]+(profile[i+1,0]-profile[i,0])*t,y=profile[i,1]+(profile[i+1,1]-profile[i,1])*t,rx=profile[i,2]+(profile[i+1,2]-profile[i,2])*t,rz=profile[i,3]+(profile[i+1,3]-profile[i,3])*t;
+   int lo=Math.Max(0,i-1);var before=new Vector3D(profile[i+1,0]-profile[lo,0],profile[i+1,1]-profile[lo,1],0);int next=Math.Min(count-1,i+2);var after=new Vector3D(profile[next,0]-profile[i,0],profile[next,1]-profile[i,1],0);var tangent=before*(1-t)+after*t;tangent.Normalize();var side=new Vector3D(tangent.Y,-tangent.X,0);
+   for(int j=0;j<=sides;j++){double a=2*Math.PI*j/sides,ca=Math.Cos(a),sa=Math.Sin(a);var normal=side*ca+new Vector3D(0,0,sa);normal.Normalize();double fold=1+.035*Math.Cos(a*5)*(1-k/(double)rings);m.Positions.Add(new Point3D(x+side.X*rx*ca*fold,y+side.Y*rx*ca*fold,rz*sa*fold));m.Normals.Add(normal);m.TextureCoordinates.Add(new Point(j/(double)sides,k/(double)(rings-1)));}
+  }
+  for(int k=0;k<rings-1;k++)for(int j=0;j<sides;j++){int a=k*(sides+1)+j,b=a+sides+1;foreach(int v in new[]{a,b,a+1,a+1,b,b+1})m.TriangleIndices.Add(v);}m.Freeze();return m;
+ }
+ void Seasonal(Face f){string hatShape=f.Season=="Christmas"&&f.CustomAppearance!=null&&f.CustomAppearance.Enabled?f.CustomAppearance.Shape:"Round";if(f.Season==seasonKey&&f.SeasonIntensity==seasonLevel&&hatShape==seasonShape)return;seasonKey=f.Season;seasonLevel=f.SeasonIntensity;seasonShape=hatShape;seasonal.Children.Clear();bool festive=f.SeasonIntensity=="Festive";if(f.Season=="Classic"){if((f.CustomAppearance==null||!f.CustomAppearance.Enabled)&&!head.Children.Contains(antenna))head.Children.Add(antenna);return;}head.Children.Remove(antenna);
   switch(f.Season){
    case "Christmas":
-    Ellipsoid(seasonal,0,.86,.02,.65,.095,.50,FestWhite);Model(seasonal,Cone,FestRed,0,.88,0,.59,.46,.45);Ellipsoid(seasonal,.02,1.35,0,.105,.105,.105,FestWhite);
+    var hat=new Model3DGroup();seasonal.Children.Add(hat);double hatWidth=hatShape=="Oval"?.86:hatShape=="Capsule"?1.08:1;double hatY=hatShape=="Oval"?.10:hatShape=="Capsule"?-.25:hatShape=="Rounded square"?-.07:0;var hatTransform=new Transform3DGroup();hatTransform.Children.Add(new ScaleTransform3D(hatWidth,.82,1));hatTransform.Children.Add(new TranslateTransform3D(0,hatY+.86*.18,0));hat.Transform=hatTransform;
+    Ellipsoid(hat,0,.86,.02,.65,.095,.50,FestWhite);Model(hat,SantaHat,FestRed,0,0,0,1,1,1);Ellipsoid(hat,.77,.74,0,.11,.12,.11,FestWhite);
     if(festive){Ellipsoid(seasonal,0,-.77,.08,.57,.105,.49,FestRed);Ellipsoid(seasonal,.30,-.90,.39,.095,.20,.065,FestRed);}break;
    case "Tet":
     Ellipsoid(seasonal,0,.91,0,.60,.17,.49,FestDarkRed);Ellipsoid(seasonal,0,1.04,0,.52,.20,.42,FestRed);Ellipsoid(seasonal,0,.96,0,.54,.036,.45,Gold);Ellipsoid(seasonal,0,.97,.46,.10,.10,.028,Gold);

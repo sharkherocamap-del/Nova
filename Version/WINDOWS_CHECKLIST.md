@@ -1,3 +1,16 @@
+# V3.2 Beta 5 acceptance checks (Windows pending)
+
+- [ ] Build and run console tests; artifact NOVA-3.2.0-beta.5-Windows.zip.
+- [ ] Capsule: confirm canopy, curved rear panel, glass strips, pillars and deep base appear distinct at desktop size. Compare lighting modes and secondary color.
+- [ ] Home: verify roof depth, inset walls, floor, cushion and furniture; check decoration toggle, colors and opacity.
+- [ ] Test Capsule and Home with both renderers, at 70%, 100%, 150% robot/dock scales and screen edges; check z-order, alignment, drag/drop and charging-only visibility.
+- [ ] Reselect each of the six redesigned built-in presets; compare actual desktop appearance with preview in both renderers. Original, Galaxy, Sakura and saved custom presets should remain unchanged.
+- [ ] Christmas: compare drooping hat in native and cached modes with all five shell shapes, yaw rotation, feeding, sleepy and reminder expressions; pom-pom must hang below the brim center without covering eyes; ensure no clipping.
+- [ ] Regression: complete feed/search/document launch, charging and reminders; verify egg-tart text, existing task data and private document links.
+- [ ] Monitor CPU/RAM and dock redrawing in both new housing styles.
+
+---
+
 # V3.2 Beta 4 acceptance checks (Windows pending)
 
 - [ ] Build and execute console tests; artifact NOVA-3.2.0-beta.4-Windows.zip.

@@ -1,3 +1,12 @@
+## V3.2 Beta 5 — Habitat & preset refinement (3.2.0-beta.5)
+
+- Capsule and Home use layered perspective artwork, curved chamber surfaces, bevels, lighting, recessed walls, and dimensional furnishings. Existing landing geometry and separate dock window retained. These are stylized 2.5D scenes, not full 3D rooms.
+- Redesigned Cyberpunk, Golden, Arctic, Inferno, Emerald and Stealth built-in recipes; Original, Galaxy and Sakura unchanged. Existing saved appearances and custom presets are not overwritten; reselect a built-in preset to apply its new recipe.
+- Christmas hat now has a curved hanging tip and lowered pom-pom in native 3D and cached rendering; shape-aware hat placement. Other seasonal designs and feeding/charging logic unchanged.
+- Windows build and visual verification pending.
+
+---
+
 # NOVA V3.2 Beta 4 — Visual Overhaul (3.2.0-beta.4)
 
 - Independent dock artwork: low ceramic ring, angular industrial station, tall open-front laboratory chamber, warm open-front miniature habitat. Different landing offsets and shared combined bounds; dock stays behind the robot when shown or moved. Open-front chambers intentionally avoid a glass overlay over the drop target.

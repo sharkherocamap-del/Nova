@@ -1,5 +1,6 @@
 ## V3.2 Beta 1 — Companion Evolution (3.2.0-beta.1)
 
+- Build Fix 2: rename the WorkshopDialog section lambda parameter to sectionTitle to resolve CS0136. Feeding repair remains included in cumulative source; Windows rebuild pending.
 - Integrate Alpha 1–4 into one preview. Harden corrupt local cosmetic data handling, limit dock redraw updates, prevent fully charged idle oscillation, maintain home position on appearance changes, preserve document interaction priority, and clean up dock on hide/exit. Includes C# housing and appearance logic tests and a combined Windows acceptance checklist. No Windows compilation or runtime certification in this environment. No new runtime dependencies or timers. Beta is not a stable release.
 
 ---

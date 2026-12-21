@@ -1,3 +1,12 @@
+# NOVA V3.3.3 — Compact Category Board
+
+- One fixed pair of To-do / Completed Today column headings with overall counts; they stay aligned with the scrollable rows, including the scrollbar.
+- Categories are full-width compact rows with a small color marker, item count, and quick-add button. No repeated section headers or nested tinted panels. Empty categories take minimal space. Completion stays in the same category.
+- Filters, edit/complete/reopen, weekly overview, archive, and popup dismissal logic are retained. The board projection is regression-tested.
+- Apply the incremental patch over 3.3.2 or the cumulative patch over 3.2.1. See the Windows checklist for manual visual acceptance.
+
+---
+
 # NOVA V3.3.2 — Category Workspace & Quiet Popup
 
 - To-do List: one category card at a time, with separately bordered To do and Completed today panels inside each category.

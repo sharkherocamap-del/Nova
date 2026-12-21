@@ -1,3 +1,7 @@
+# V3.3.3 verification
+
+Baseline: V3.3.2. Regression coverage in Tests/KnowledgeTests.cs validates the shared board projection and global totals, category order and color index, filtering, sorting, same-category completion and rollover. WPF layout, real scrollbar alignment, theme and DPI checks require Windows desktop acceptance.
+
 # V3.3.2 verification
 
 Source baseline: V3.3.1. Tests/KnowledgeTests.cs covers archive/restore, historical counts, pending exclusions, backup persistence, undo/redo and upcoming popup UTC dismissal boundaries. Windows GUI appearance and interaction require manual acceptance.

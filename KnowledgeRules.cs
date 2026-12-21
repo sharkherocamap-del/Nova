@@ -42,6 +42,26 @@ namespace Nova {
   }
   public static DateTime WeekStart(DateTime day){return day.Date.AddDays(-((int)day.DayOfWeek+6)%7);}
   public static bool CompletedBetween(Mission t,DateTime start,DateTime end){return t.Done&&t.CompletedAt.HasValue&&t.CompletedAt.Value.Date>=start.Date&&t.CompletedAt.Value.Date<end.Date;}
+  // A read-only view model for the two global columns. Each row is one active category.
+  public sealed class TodoCategoryRow {
+   public readonly string Category;public readonly int ColorIndex;public readonly Mission[] Pending,Completed;
+   internal TodoCategoryRow(string category,int colorIndex,Mission[] pending,Mission[] completed){Category=category;ColorIndex=colorIndex;Pending=pending;Completed=completed;}
+  }
+  public sealed class TodoBoardView {
+   public readonly int PendingCount,CompletedCount;public readonly TodoCategoryRow[] Rows;
+   internal TodoBoardView(int pending,int completed,TodoCategoryRow[] rows){PendingCount=pending;CompletedCount=completed;Rows=rows;}
+  }
+  public static TodoBoardView TodoBoard(State s,DateTime day,string search){
+   var pending=s.Tasks.Where(t=>ActivePending(s,t)).ToArray();
+   var completed=s.Tasks.Where(t=>!IsArchivedCategory(s,t.Category)&&CompletedBetween(t,day,day.AddDays(1))).ToArray();
+   var left=pending.Where(t=>Match(t,search)).ToLookup(t=>t.Category,StringComparer.OrdinalIgnoreCase);
+   var right=completed.Where(t=>Match(t,search)).ToLookup(t=>t.Category,StringComparer.OrdinalIgnoreCase);
+   var rows=s.KnowledgeCategories.Select((category,index)=>new TodoCategoryRow(category,index,
+    left[category].OrderByDescending(t=>t.Pinned).ThenBy(t=>t.Due??DateTime.MaxValue).ThenByDescending(t=>t.CreatedAt).ToArray(),
+    right[category].OrderByDescending(t=>t.CompletedAt??DateTime.MinValue).ThenByDescending(t=>t.CreatedAt).ToArray()))
+    .Where(row=>string.IsNullOrWhiteSpace(search)||row.Pending.Length+row.Completed.Length>0).ToArray();
+   return new TodoBoardView(pending.Length,completed.Length,rows);
+  }
   // Analytics are grouped by the actual category, not the item's behavioral kind.
   public sealed class CategoryProgress {
    public readonly string Category;

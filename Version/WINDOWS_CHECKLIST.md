@@ -1,3 +1,10 @@
+# V3.3.3 Windows acceptance
+
+- [ ] To-do List shows exactly one To-do and one Completed Today header, each with a total. Scroll a long category list; headers remain fixed and align to both columns when the scrollbar appears/disappears.
+- [ ] Each active category is a compact full-width row with a color marker, item count and + button. Empty categories occupy minimal space. No repeated column headings, nested tinted panels or red dividers.
+- [ ] Complete a task, reopen it, undo/redo; it moves within the same category and the global totals reconcile. Filter with Search, rename/archive/restore a category, and change theme; verify no duplicated headings and consistent row alignment.
+- [ ] Switch to Overview and History; the fixed To-do headers no longer appear. Check narrow/wide window sizes and 100/125/150% DPI. All V3.3.2 archive and dismissal tests remain applicable; the earlier V3.3.2 nested-panel layout check is superseded by this version.
+
 # V3.3.2 Windows acceptance
 
 - [ ] With multiple categories, each category has its own full-width card, To do and Completed today divided by a gap and separate borders. Complete a task: it moves to the right *inside the same category*. Check light/dark theme, minimum window size and high DPI.

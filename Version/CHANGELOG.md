@@ -1,3 +1,9 @@
+## NOVA V3.3.3 — Compact Category Board
+
+- Fixed global To-do and Completed Today headings; shared category rows with equal-width columns and subtle dividers.
+- Reduced nested borders, card padding and repetitive empty-state copy. Preserved category quick-add, search and same-category completion.
+- Added tests for board projection, column totals, category order, archive exclusions and day rollover.
+
 ## NOVA V3.3.2 — Category Workspace & Quiet Popup
 
 - Category-first workspace with independent bordered pending/completed-today panels inside each category.

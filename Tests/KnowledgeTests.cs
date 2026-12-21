@@ -95,6 +95,30 @@ static class KnowledgeTests {
    check(saved.ArchivedKnowledgeCategories.Contains("Learning")&&saved.Tasks.Any(t=>t.Title=="Archived study"&&t.Category=="Learning"&&!t.Done)&&saved.Templates.Count==1,"archive survives backup and restart without category reassignment");
    check(saved.MiniDismissMinutes==45&&DesktopRules.MiniDismissed(saved,utc.AddMinutes(10))&&!DesktopRules.MiniDismissed(saved,utc.AddMinutes(45)),"dismissal survives restart and expires normally");
   }finally{if(File.Exists(file))File.Delete(file);}
+  // The compact board has one pair of global headers and a single row per category.
+  var boardState=new State();KnowledgeRules.Ensure(boardState);
+  boardState.KnowledgeCategories.AddRange(new[]{"Work","Design","Empty"});
+  var boardJob=new Mission{Title="Test connection",Category="Work",Due=mon.AddHours(17)};
+  var boardPin=new Mission{Title="Pinned task",Category="Work",Pinned=true};
+  var boardDone=new Mission{Title="Verify interface",Category="Work",Done=true,CompletedAt=mon.AddHours(8)};
+  var boardYesterday=new Mission{Title="Yesterday",Category="Work",Done=true,CompletedAt=sun.AddHours(20)};
+  var boardDesign=new Mission{Title="Design UI",Category="Design",Done=true,CompletedAt=mon.AddHours(9)};
+  var boardHidden=new Mission{Title="Archived pending",Category="Reading"};
+  var boardHiddenDone=new Mission{Title="Archived today",Category="Reading",Done=true,CompletedAt=mon.AddHours(10)};
+  boardState.Tasks.AddRange(new[]{boardJob,boardPin,boardDone,boardYesterday,boardDesign,boardHidden,boardHiddenDone});KnowledgeRules.Remove(boardState,"Reading");
+  var board=KnowledgeRules.TodoBoard(boardState,mon,"");
+  var workRow=board.Rows.Single(r=>r.Category=="Work");
+  check(board.Rows.Select(r=>r.Category).SequenceEqual(boardState.KnowledgeCategories),"compact board retains one row per active category in user order");
+  check(board.PendingCount==2&&board.CompletedCount==2&&board.Rows.Sum(r=>r.Pending.Length)==2&&board.Rows.Sum(r=>r.Completed.Length)==2,"global headers reconcile with category rows");
+  check(workRow.Pending.SequenceEqual(new[]{boardPin,boardJob})&&workRow.Completed.SequenceEqual(new[]{boardDone}),"compact Work row aligns original category, pinned ordering, and current-day completion");
+  check(board.Rows.Single(r=>r.Category=="Empty").Pending.Length==0&&!board.Rows.Any(r=>r.Category=="Reading"),"empty active rows are retained and archived rows excluded");
+  var filtered=KnowledgeRules.TodoBoard(boardState,mon,"connection");
+  check(filtered.Rows.Length==1&&filtered.Rows[0].Category=="Work"&&filtered.Rows[0].ColorIndex==workRow.ColorIndex&&filtered.Rows[0].Pending.SequenceEqual(new[]{boardJob})&&filtered.PendingCount==2,"search preserves alignment, category color, and global counts");
+  check(KnowledgeRules.MoveItem(boardState,boardJob,SimpleRules.Done,mon.AddHours(12),null),"compact board uses existing shared completion action");
+  board=KnowledgeRules.TodoBoard(boardState,mon,"");
+  workRow=board.Rows.Single(r=>r.Category=="Work");
+  check(board.PendingCount==1&&board.CompletedCount==3&&workRow.Pending.SequenceEqual(new[]{boardPin})&&workRow.Completed.SequenceEqual(new[]{boardJob,boardDone}),"completion moves horizontally inside the same category with updated global headers");
+  check(KnowledgeRules.TodoBoard(boardState,mon.AddDays(1),"").CompletedCount==0&&boardState.Tasks.Contains(boardDone),"daily reset filters display without deleting history");
   var random=new Random(1);var dialogue=new DialogueSchedule();check(dialogue.Take(DialogueEvent.Hover,0,random,false,false,2)!=null&&dialogue.Take(DialogueEvent.Hover,60,random,false,false,2)==null&&dialogue.Take(DialogueEvent.Hover,120,random,false,false,2)!=null,"rare dialogue doubles cooldown");
   return count;
  }

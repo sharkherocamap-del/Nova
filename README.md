@@ -1,3 +1,13 @@
+# NOVA V3.3.2 — Category Workspace & Quiet Popup
+
+- To-do List: one category card at a time, with separately bordered To do and Completed today panels inside each category.
+- Upcoming tasks: use × to hide it for 30 minutes by default. Change the interval (1–1440 minutes) in Settings → General & Data → General. The dismissal survives restart. Regular reminders are unaffected; turning the mini widget off and back on clears dismissal. Changing the interval affects future dismissals.
+- Settings → Tasks & Reminders → Categories now archives instead of moving items to Uncategorized. History → Archived categories shows original category names, unfinished and completed records (all dates), and templates. Restore a category to edit or reactivate its items. Pending archived items do not trigger reminders or count as active tasks; selected-week completed records stay in the overview/chart with an archived label.
+- Items moved to Uncategorized in older versions cannot automatically recover their original category; their data is kept. Category archive/restore is undoable. Back up the data folder before upgrading.
+- Use the incremental patch over 3.3.1, cumulative patch over 3.2.1, or full source. Windows acceptance remains manual.
+
+---
+
 # NOVA V3.3.1 — Modular Workspace Fix
 
 - Two independent, side-by-side sections for To do and Completed today, each grouped by category. The completed section shows only categories with matching records.

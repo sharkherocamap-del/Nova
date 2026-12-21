@@ -57,7 +57,7 @@ class Core : IDisposable {
  public bool MissionActionActive {get{return missionActionActive;}}
  public bool CompleteUpcoming(string id){
   if(exiting||SessionSuspended||S.ClickThrough||missionActionActive)return false;
-  var task=S.Tasks.FirstOrDefault(t=>t.Id==id&&!t.Done&&!t.Archived);
+  var task=S.Tasks.FirstOrDefault(t=>t.Id==id&&KnowledgeRules.ActivePending(S,t));
   return task!=null&&MoveMission(task,SimpleRules.Done,Robot);
  }
  internal bool MoveMission(Mission task,string lane,Window owner){
@@ -131,7 +131,7 @@ class Core : IDisposable {
  public void OpenAssistant(){if(!S.SmartModule)return;if(exiting||(Dash!=null&&!Dash.IsEnabled))return;Open();Dash.AssistantSettings();}
  public void OpenBriefing(){if(!S.SmartModule)return;if(exiting||(Dash!=null&&!Dash.IsEnabled))return;Open();Dash.BriefingWindow();}
  public void Remind(bool manual){if(exiting||SessionSuspended||DashboardVisible)return;if(manual)Robot.RefreshDesktop();var now=DateTime.Now;if(Rules.Suppressed(S,now)||Robot.FullscreenHidden)return;
- var pending=S.Tasks.Where(t=>!t.Done).OrderBy(t=>Modular.PersonalAt(t,now)<=now?0:1).ThenBy(t=>Modular.PersonalAt(t,now)<=now?Modular.PersonalAt(t,now):DateTime.MaxValue).ThenByDescending(t=>t.Pinned).ThenBy(t=>t.Due??DateTime.MaxValue).ThenByDescending(Rules.Priority).ToList();if(pending.Count==0){Robot.ClearBubble();return;}
+ var pending=S.Tasks.Where(t=>KnowledgeRules.ActivePending(S,t)).OrderBy(t=>Modular.PersonalAt(t,now)<=now?0:1).ThenBy(t=>Modular.PersonalAt(t,now)<=now?Modular.PersonalAt(t,now):DateTime.MaxValue).ThenByDescending(t=>t.Pinned).ThenBy(t=>t.Due??DateTime.MaxValue).ThenByDescending(Rules.Priority).ToList();if(pending.Count==0){Robot.ClearBubble();return;}
  int late=pending.Count(t=>t.Due.HasValue&&t.Due.Value<=now);int soon=pending.Count(t=>t.Due.HasValue&&t.Due.Value>now&&t.Due.Value<=now.AddHours(1));var first=pending[0];
  int personalCount=pending.Count(t=>Modular.PersonalAt(t,now)<=now);bool personal=personalCount>0;
  string title=AssistantRules.ShortTitle(first.Title);string fallback=personal?"Task reminder!":late>0?"Deadline alert!":soon>0?"A mission is due soon!":Personality.Greeting(S.PersonalityMode,rng.Next(100));string msg=(S.SmartModule?AssistantRules.Phrase(S,pending.Count,late,soon,title,fallback):fallback)+"\n"+pending.Count+" pending · "+late+" overdue · "+soon+" soon\nNext: "+title+(personalCount>1?"\n"+personalCount+" individual reminders due; open board to review.":"");

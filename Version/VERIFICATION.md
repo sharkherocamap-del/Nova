@@ -1,3 +1,7 @@
+# V3.3.2 verification
+
+Source baseline: V3.3.1. Tests/KnowledgeTests.cs covers archive/restore, historical counts, pending exclusions, backup persistence, undo/redo and upcoming popup UTC dismissal boundaries. Windows GUI appearance and interaction require manual acceptance.
+
 # V3.3.1 verification
 
 Baseline: NOVA V3.3.0 complete source. New regression cases in Tests/KnowledgeTests.cs cover dynamic category aggregation, rename/delete effects, weekly boundaries, chart reconciliation and shared completion behavior (including issue solution validation and undo). Windows UI acceptance remains manual; see WINDOWS_CHECKLIST.md.

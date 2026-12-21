@@ -1,3 +1,10 @@
+# V3.3.2 Windows acceptance
+
+- [ ] With multiple categories, each category has its own full-width card, To do and Completed today divided by a gap and separate borders. Complete a task: it moves to the right *inside the same category*. Check light/dark theme, minimum window size and high DPI.
+- [ ] Enable Upcoming tasks, click ×, and verify it stays hidden during the chosen interval (including after NOVA restart). Try a 1-minute interval, verify it returns after expiry when otherwise eligible; normal reminders still work. Re-enable the mini widget to clear dismissal.
+- [ ] Archive a category containing pending tasks, done items, and a template. It disappears from To-do List and pending counts, reminder and widget; history and selected-week completed counts retain its original name. Restore from History → Archived categories; it returns with original contents and item types. Check undo/redo, search, empty categories, and backup/restore.
+- [ ] Archive all categories; workspace remains usable, and adding/restoring a category re-enables new item creation.
+
 # V3.3.1 — Windows acceptance
 - [ ] Confirm separately grouped To do and Completed today sections; complete items in different categories, including Work; right side shows only populated categories.
 - [ ] Add, rename and delete Learning/Reading/custom categories. Overview cards, weekly bar segments and legend update; deleted items remain under Uncategorized; compare overall count and daily totals.

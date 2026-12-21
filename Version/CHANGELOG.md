@@ -1,3 +1,10 @@
+## NOVA V3.3.2 — Category Workspace & Quiet Popup
+
+- Category-first workspace with independent bordered pending/completed-today panels inside each category.
+- Upcoming tasks dismissal, configurable persistent 1–1440 minute cooldown (default 30).
+- Category archive/restore with original names, content, templates and historic completion totals; excludes archived pending tasks from active scheduling, popup and focus timer.
+- Archive-aware search, backup, undo/redo, and regression tests.
+
 ## NOVA V3.3.1 — Modular Workspace Fix
 
 - Separated pending and completed-today sections into independently categorized panels, with no empty completed category groups.

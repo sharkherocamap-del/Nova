@@ -8,7 +8,7 @@ partial class Dashboard {
  internal sealed class BoardFilter {public string Search="",Category="All categories";public bool Today,Archived;}
  Dictionary<string,BoardFilter> boardFilters{get{return c.BoardFilters;}}
  string filterBoard;
- IEnumerable<Mission> BoardTasks(){var id=Workspace.Current(c.S).Id;return c.S.Tasks.Where(t=>t.BoardId==id);}
+ IEnumerable<Mission> BoardTasks(){var id=Workspace.Current(c.S).Id;return c.S.Tasks.Where(t=>t.BoardId==id&&!KnowledgeRules.IsArchivedCategory(c.S,t.Category));}
  string LayoutSignature(){return c.S.SelectedBoardId+"|"+string.Join("|",c.S.Boards.Select(b=>b.Id+":"+b.Name+":"+string.Join(",",b.Columns.Select(x=>x.Id+":"+x.Name))));}
  internal void ResetBoardFilters(){layoutSignature=null;filterBoard=null;search="";categoryFilter="All categories";today=archived=false;}
  void RememberBoardFilters(){if(filterBoard==null)return;boardFilters[filterBoard]=new BoardFilter{Search=search,Category=categoryFilter,Today=today,Archived=archived};}

@@ -11,7 +11,7 @@ namespace Nova {
   int knowledgePage; DateTime? selectedWeek; DateTime knowledgeDay=DateTime.MinValue;
   StackPanel knowledgeContent; ScrollViewer knowledgeScroll; Button[] knowledgeTabs;
   string historyCategory="All categories"; bool historyAllDates=true;
-  DateTime? historyFrom,historyTo; int historyLimit=100;
+  DateTime? historyFrom,historyTo; int historyLimit=100; bool archiveExpanded; readonly HashSet<string> expandedArchiveCategories=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
   void Build(){
    KnowledgeRules.Ensure(c.S);knowledgeDay=DateTime.Today;Theme();Title=c.S.RobotName+" · Workspace";Background=BackgroundColor;Foreground=Ink;
    var root=new DockPanel{Margin=new Thickness(18,9,18,13)};WindowFrame.SetContent(this,root,visual,true);
@@ -32,54 +32,58 @@ namespace Nova {
   protected override void OnPreviewKeyDown(KeyEventArgs e){base.OnPreviewKeyDown(e);if((Keyboard.Modifiers&ModifierKeys.Control)==0||e.Handled||Keyboard.FocusedElement is TextBox)return;if(e.Key==Key.Z||e.Key==Key.Y){UndoAction(e.Key==Key.Y);e.Handled=true;}}
   public void Refresh(){
    if(knowledgeContent==null||refreshing)return;if(knowledgeDay!=DateTime.Today){Build();return;}refreshing=true;try{
-    knowledgeDay=DateTime.Today;lastChecked=DateTime.Now;nextDeadline=PerformanceRules.NextDeadline(c.S.Tasks,lastChecked);
+    knowledgeDay=DateTime.Today;lastChecked=DateTime.Now;nextDeadline=PerformanceRules.NextDeadline(Pending(),lastChecked);
     for(int i=0;i<knowledgeTabs.Length;i++){var b=knowledgeTabs[i];bool selected=i==knowledgePage;b.Background=selected?Blue:White;b.Foreground=selected?AccentInk:Ink;b.BorderBrush=selected?Blue:Line;}
     knowledgeContent.Children.Clear();if(knowledgePage==0)BuildTodo();else if(knowledgePage==1)BuildOverview();else BuildHistory();UpdateStatus();
    }finally{refreshing=false;}
   }
   public void UpdateStatus(){if(status==null)return;var now=DateTime.Now;var next=Rules.NextAlert(c.S,now);status.Text=(c.SaveError!=null?"Unsaved changes · ":"")+(!c.S.Enabled?"Reminders paused":Modular.Quiet(c.S,now)?"Quiet hours":next==DateTime.MaxValue?"No upcoming reminders":next<=now?"Reminder ready when NOVA closes":"Next reminder in "+Math.Ceiling((next-now).TotalMinutes)+" min");if(!refreshing&&(knowledgeDay!=now.Date||PerformanceRules.RefreshDue(lastChecked,nextDeadline,now))&&IsEnabled){if(knowledgeDay!=now.Date)Build();else Refresh();}}
-  IEnumerable<Mission> Pending(){return c.S.Tasks.Where(t=>!t.Done&&!t.Archived);}
+  IEnumerable<Mission> Pending(){return c.S.Tasks.Where(t=>KnowledgeRules.ActivePending(c.S,t));}
   IEnumerable<Mission> SortedPending(IEnumerable<Mission> source){return source.OrderByDescending(x=>x.Pinned).ThenBy(x=>x.Due??DateTime.MaxValue).ThenByDescending(x=>x.CreatedAt);}
   static IEnumerable<Mission> SortedDone(IEnumerable<Mission> source){return source.OrderByDescending(x=>x.CompletedAt??DateTime.MinValue).ThenByDescending(x=>x.CreatedAt);}
   Border KnowledgeTile(UIElement child){var tile=visual.Tile(child);tile.Margin=new Thickness(0,0,0,9);return tile;}
   void BuildTodo(){
-   var heading=Text("To-do List",23,Ink,true);knowledgeContent.Children.Add(heading);
-   var allPending=Pending().ToArray();var allToday=c.S.Tasks.Where(t=>KnowledgeRules.CompletedBetween(t,knowledgeDay,knowledgeDay.AddDays(1))).ToArray();
-   var columns=new Grid{Margin=new Thickness(0,15,0,0)};
-   columns.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
-   columns.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(16)});
-   columns.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
-   knowledgeContent.Children.Add(columns);
-   var left=TodoSection(false,allPending);var right=TodoSection(true,allToday);
-   Grid.SetColumn(left,0);Grid.SetColumn(right,2);columns.Children.Add(left);columns.Children.Add(right);
-  }
-  Border TodoSection(bool completed,Mission[] all){
-   var list=new StackPanel();
-   var heading=new DockPanel{Margin=new Thickness(0,0,0,12)};list.Children.Add(heading);
-   var count=Text(all.Length.ToString(),20,completed?Green:Blue,true);count.Margin=new Thickness(8,0,0,0);DockPanel.SetDock(count,Dock.Right);heading.Children.Add(count);heading.Children.Add(Text(completed?"Completed today":"To do",19,completed?Green:Blue,true));
-   var matching=all.Where(t=>KnowledgeRules.Match(t,search)).ToArray();bool hasGroups=false;
+   knowledgeContent.Children.Add(Text("To-do List",23,Ink,true));
+   var allPending=Pending().ToArray();var allToday=c.S.Tasks.Where(t=>!KnowledgeRules.IsArchivedCategory(c.S,t.Category)&&KnowledgeRules.CompletedBetween(t,knowledgeDay,knowledgeDay.AddDays(1))).ToArray();
+   knowledgeContent.Children.Add(Text(allPending.Length+" remaining · "+allToday.Length+" completed today",13,Muted));
    foreach(var cat in c.S.KnowledgeCategories.ToArray()){
-    var filtered=matching.Where(t=>t.Category==cat);
-    var items=(completed?SortedDone(filtered):SortedPending(filtered)).ToArray();
-    // Completed groups exist only when there are matching completed items; pending groups retain quick add.
-    if(items.Length==0&&(completed||!string.IsNullOrWhiteSpace(search)))continue;
-    hasGroups=true;var group=new StackPanel();var top=new DockPanel{Margin=new Thickness(0,0,0,8)};group.Children.Add(top);
-    if(!completed){var add=MakeButton("+",()=>Edit(null,false,null,new Mission{Category=cat,KnowledgeKind=KnowledgeRules.CategoryKind(c.S,cat)}));add.ToolTip="Add item to "+cat;DockPanel.SetDock(add,Dock.Right);top.Children.Add(add);}
-    var groupCount=Text(items.Length.ToString(),12,Muted,true);groupCount.Margin=new Thickness(6,4,6,0);DockPanel.SetDock(groupCount,Dock.Right);top.Children.Add(groupCount);
-    var categoryTitle=Text(cat,15,Ink,true);categoryTitle.VerticalAlignment=VerticalAlignment.Center;top.Children.Add(categoryTitle);
-    if(items.Length==0)group.Children.Add(Text(KnowledgeRules.CategoryKind(c.S,cat)==KnowledgeRules.Notes?"Notes are saved directly":"Nothing pending",12,Muted));
-    foreach(var t in items)group.Children.Add(KnowledgeCard(t,completed));
-    var tile=visual.Tile(group,White);tile.Padding=new Thickness(10);tile.Margin=new Thickness(0,0,0,9);list.Children.Add(tile);
+    var pending=SortedPending(allPending.Where(t=>t.Category==cat&&KnowledgeRules.Match(t,search))).ToArray();
+    var completed=SortedDone(allToday.Where(t=>t.Category==cat&&KnowledgeRules.Match(t,search))).ToArray();
+    if(pending.Length==0&&completed.Length==0&&!string.IsNullOrWhiteSpace(search))continue;
+    var group=new StackPanel();
+    var top=new DockPanel{Margin=new Thickness(0,0,0,10)};group.Children.Add(top);
+    var add=MakeButton("+",()=>Edit(null,false,null,new Mission{Category=cat,KnowledgeKind=KnowledgeRules.CategoryKind(c.S,cat)}));add.ToolTip="Add item to "+cat;DockPanel.SetDock(add,Dock.Right);top.Children.Add(add);
+    var categoryTitle=Text(cat,18,Ink,true);categoryTitle.VerticalAlignment=VerticalAlignment.Center;top.Children.Add(categoryTitle);
+    group.Children.Add(CategoryColumns(cat,pending,completed,false));
+    var tile=KnowledgeTile(group);tile.Margin=new Thickness(0,10,0,0);knowledgeContent.Children.Add(tile);
    }
-   if(!hasGroups)list.Children.Add(Text(string.IsNullOrWhiteSpace(search)?(completed?"No items completed today.":"No pending items."):"No matching items.",13,Muted));
-   var section=visual.Tile(list,completed?visual.GoodTint:visual.Tint);section.VerticalAlignment=VerticalAlignment.Top;section.BorderBrush=completed?Green:Blue;return section;
+   if(c.S.KnowledgeCategories.Count==0)knowledgeContent.Children.Add(Text("No active categories. Create one in Settings or restore an archived category in History.",13,Muted));
+   else if(knowledgeContent.Children.Count==2)knowledgeContent.Children.Add(Text("No matching items.",13,Muted));
   }
-  Border KnowledgeCard(Mission t,bool done){
+  Grid CategoryColumns(string cat,Mission[] pending,Mission[] completed,bool archived){
+   var columns=new Grid();
+   columns.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
+   columns.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(12)});
+   columns.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
+   var left=CategorySection(cat,false,pending,archived);var right=CategorySection(cat,true,completed,archived);
+   Grid.SetColumn(left,0);Grid.SetColumn(right,2);columns.Children.Add(left);columns.Children.Add(right);return columns;
+  }
+  Border CategorySection(string cat,bool completed,Mission[] items,bool archived){
+   var list=new StackPanel();
+   var heading=new DockPanel{Margin=new Thickness(0,0,0,9)};list.Children.Add(heading);
+   var count=Text(items.Length.ToString(),14,completed?Green:Blue,true);count.Margin=new Thickness(6,0,0,0);DockPanel.SetDock(count,Dock.Right);heading.Children.Add(count);
+   heading.Children.Add(Text(completed?(archived?"Completed":"Completed today"):(archived?"Unfinished":"To do"),14,completed?Green:Blue,true));
+   if(items.Length==0)list.Children.Add(Text(completed?(archived?"No completed items":"Nothing completed today"):(!archived&&KnowledgeRules.CategoryKind(c.S,cat)==KnowledgeRules.Notes?"Notes are saved directly":"Nothing pending"),12,Muted));
+   foreach(var t in items)list.Children.Add(KnowledgeCard(t,completed,archived));
+   var section=visual.Tile(list,completed?visual.GoodTint:visual.Tint);section.Padding=new Thickness(10);section.BorderBrush=completed?Green:Blue;return section;
+  }
+  Border KnowledgeCard(Mission t,bool done,bool readOnly=false){
+   readOnly=readOnly||KnowledgeRules.IsArchivedCategory(c.S,t.Category);
    var card=Surface(done?visual.GoodTint:visual.Canvas,9);card.Padding=new Thickness(9);card.Margin=new Thickness(0,0,0,6);
    var row=new DockPanel();card.Child=row;
-   if(!done){var check=new CheckBox{VerticalAlignment=VerticalAlignment.Top,Margin=new Thickness(0,3,8,0),ToolTip="Mark complete"};DockPanel.SetDock(check,Dock.Left);row.Children.Add(check);check.Click+=(a,b)=>{Move(t,SimpleRules.Done);if(!t.Done)check.IsChecked=false;};}
-   var more=MakeButton("⋯",()=>KnowledgeMenu(t));more.Padding=new Thickness(5,0,5,0);more.MinHeight=25;more.Margin=new Thickness(4,0,0,0);DockPanel.SetDock(more,Dock.Right);row.Children.Add(more);
-   var stack=new StackPanel();row.Children.Add(stack);var title=Text((t.Pinned?"★  ":"")+t.Title,14,done?Green:Ink,true);title.Cursor=Cursors.Hand;title.ToolTip="Edit item";title.MouseLeftButtonUp+=(a,b)=>Edit(t);stack.Children.Add(title);
+   if(!done&&!readOnly){var check=new CheckBox{VerticalAlignment=VerticalAlignment.Top,Margin=new Thickness(0,3,8,0),ToolTip="Mark complete"};DockPanel.SetDock(check,Dock.Left);row.Children.Add(check);check.Click+=(a,b)=>{Move(t,SimpleRules.Done);if(!t.Done)check.IsChecked=false;};}
+   var more=MakeButton("⋯",()=>{if(readOnly)ArchiveDetails(t);else KnowledgeMenu(t);});more.Padding=new Thickness(5,0,5,0);more.MinHeight=25;more.Margin=new Thickness(4,0,0,0);DockPanel.SetDock(more,Dock.Right);row.Children.Add(more);
+   var stack=new StackPanel();row.Children.Add(stack);var title=Text((t.Pinned?"★  ":"")+t.Title,14,done?Green:Ink,true);title.Cursor=Cursors.Hand;title.ToolTip=readOnly?"View archived item":"Edit item";title.MouseLeftButtonUp+=(a,b)=>{if(readOnly)ArchiveDetails(t);else Edit(t);};stack.Children.Add(title);
    string date=done?(t.CompletedAt.HasValue?t.CompletedAt.Value.ToString("dd MMM · HH:mm",CultureInfo.InvariantCulture):"Completion date unavailable"):t.Due.HasValue?(SimpleRules.Overdue(t,DateTime.Now)?"Overdue · ":"")+t.Due.Value.ToString("dd MMM yyyy · HH:mm",CultureInfo.InvariantCulture):"No due date";
    stack.Children.Add(Text(date,11,!done&&SimpleRules.Overdue(t,DateTime.Now)?Red:Muted));
    if(KnowledgeRules.ValidLink(t.WebLink)){var link=Text(t.WebLink,11,Blue);link.MaxHeight=34;link.Cursor=Cursors.Hand;link.ToolTip=t.WebLink;link.MouseLeftButtonUp+=(a,b)=>{try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(t.WebLink){UseShellExecute=true});}catch(Exception ex){NovaMessage.Show(this,ex.Message);}};stack.Children.Add(link);}
@@ -107,7 +111,7 @@ namespace Nova {
    var metrics=new System.Windows.Controls.Primitives.UniformGrid{Columns=3,Margin=new Thickness(0,0,0,9)};knowledgeContent.Children.Add(metrics);
    metrics.SizeChanged+=(a,b)=>{int n=Math.Max(1,Math.Min(4,(int)(metrics.ActualWidth/205)));if(metrics.Columns!=n)metrics.Columns=n;};
    for(int i=0;i<progress.Length;i++){
-    var stat=progress[i];var body=new StackPanel();body.Children.Add(Text(stat.Category,15,Ink,true));var values=new Grid{Margin=new Thickness(0,9,0,0)};values.ColumnDefinitions.Add(new ColumnDefinition());values.ColumnDefinitions.Add(new ColumnDefinition());body.Children.Add(values);
+    var stat=progress[i];var body=new StackPanel();body.Children.Add(Text(KnowledgeRules.CategoryLabel(c.S,stat.Category),15,Ink,true));var values=new Grid{Margin=new Thickness(0,9,0,0)};values.ColumnDefinitions.Add(new ColumnDefinition());values.ColumnDefinitions.Add(new ColumnDefinition());body.Children.Add(values);
     var completed=new StackPanel();completed.Children.Add(Text(stat.Completed.ToString(),25,colors[i],true));completed.Children.Add(Text("Completed this week",11,Muted));values.Children.Add(completed);
     var pending=new StackPanel();pending.Children.Add(Text(stat.PendingNow.ToString(),25,Muted,true));pending.Children.Add(Text("Pending now",11,Muted));Grid.SetColumn(pending,1);values.Children.Add(pending);
     var tile=visual.Tile(body);tile.Margin=new Thickness(0,0,7,7);metrics.Children.Add(tile);
@@ -124,15 +128,15 @@ namespace Nova {
     for(int y=0;y<=scale;y+=step){double bottom=25+plotHeight*y/scale;var line=new Border{Height=1,Background=Line,Opacity=.65,VerticalAlignment=VerticalAlignment.Bottom,Margin=new Thickness(0,0,0,bottom)};Grid.SetColumn(line,1);Grid.SetColumnSpan(line,7);plot.Children.Add(line);var tick=Text(y.ToString(),10,Muted);tick.VerticalAlignment=VerticalAlignment.Bottom;tick.Margin=new Thickness(0,0,0,Math.Max(0,bottom-7));plot.Children.Add(tick);}
     for(int day=0;day<7;day++){
      var data=counts[day];int total=data.Sum();var column=new Grid();Grid.SetColumn(column,day+1);plot.Children.Add(column);
-     var stack=new StackPanel{Width=32,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Bottom,Margin=new Thickness(0,0,0,25),ToolTip=string.Join("\n",progress.Select((p,index)=>p.Category+": "+data[index]))};
+     var stack=new StackPanel{Width=32,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Bottom,Margin=new Thickness(0,0,0,25),ToolTip=string.Join("\n",progress.Select((p,index)=>KnowledgeRules.CategoryLabel(c.S,p.Category)+": "+data[index]))};
      for(int j=data.Length-1;j>=0;j--)if(data[j]>0)stack.Children.Add(new Border{Height=plotHeight*data[j]/scale,Background=colors[j]});
      if(total==0)stack.Children.Add(new Border{Height=2,Background=Line});column.Children.Add(stack);
      var value=Text(total.ToString(),12,Ink,true);value.TextAlignment=TextAlignment.Center;value.VerticalAlignment=VerticalAlignment.Bottom;value.Margin=new Thickness(0,0,0,27+plotHeight*total/scale);column.Children.Add(value);
      var label=Text(week.AddDays(day).ToString("ddd",CultureInfo.InvariantCulture),12,Muted,true);label.TextAlignment=TextAlignment.Center;label.VerticalAlignment=VerticalAlignment.Bottom;label.Margin=new Thickness(0,0,0,3);column.Children.Add(label);
     }
    }
-   var legend=new WrapPanel{HorizontalAlignment=HorizontalAlignment.Center};for(int i=0;i<progress.Length;i++){var entry=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(8,3,8,3)};entry.Children.Add(new Border{Width=9,Height=9,CornerRadius=new CornerRadius(3),Background=colors[i],Margin=new Thickness(0,0,5,0),VerticalAlignment=VerticalAlignment.Center});entry.Children.Add(Text(progress[i].Category,12,Ink,true));legend.Children.Add(entry);}chart.Children.Add(legend);knowledgeContent.Children.Add(KnowledgeTile(chart));
-   knowledgeContent.Children.Add(Text("Completed this week",18,Ink,true));var matched=SortedDone(done.Where(t=>KnowledgeRules.Match(t,search))).ToArray();foreach(var cat in matched.GroupBy(t=>t.Category)){var list=new StackPanel();list.Children.Add(Text(cat.Key,15,Ink,true));foreach(var t in cat)list.Children.Add(KnowledgeCard(t,true));knowledgeContent.Children.Add(KnowledgeTile(list));}if(matched.Length==0)knowledgeContent.Children.Add(Text(done.Length==0?"No completed items this week.":"No matching completed items.",13,Muted));
+   var legend=new WrapPanel{HorizontalAlignment=HorizontalAlignment.Center};for(int i=0;i<progress.Length;i++){var entry=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(8,3,8,3)};entry.Children.Add(new Border{Width=9,Height=9,CornerRadius=new CornerRadius(3),Background=colors[i],Margin=new Thickness(0,0,5,0),VerticalAlignment=VerticalAlignment.Center});entry.Children.Add(Text(KnowledgeRules.CategoryLabel(c.S,progress[i].Category),12,Ink,true));legend.Children.Add(entry);}chart.Children.Add(legend);knowledgeContent.Children.Add(KnowledgeTile(chart));
+   knowledgeContent.Children.Add(Text("Completed this week",18,Ink,true));var matched=SortedDone(done.Where(t=>KnowledgeRules.Match(t,search))).ToArray();foreach(var cat in matched.GroupBy(t=>t.Category)){var list=new StackPanel();list.Children.Add(Text(KnowledgeRules.CategoryLabel(c.S,cat.Key),15,Ink,true));foreach(var t in cat)list.Children.Add(KnowledgeCard(t,true));knowledgeContent.Children.Add(KnowledgeTile(list));}if(matched.Length==0)knowledgeContent.Children.Add(Text(done.Length==0?"No completed items this week.":"No matching completed items.",13,Muted));
   }
   Brush CategoryBrush(int index){
    uint[] light={0x2478BA,0x17856C,0xA85D12,0x835AC5,0xBA4665,0x257E92,0x827018,0x6854AA,0x557A37,0xAC4D24,0x966CA1,0x4785B5};
@@ -144,13 +148,43 @@ namespace Nova {
    double r=0,g=0,b=0;if(h<1){r=chroma;g=x;}else if(h<2){r=x;g=chroma;}else if(h<3){g=chroma;b=x;}else if(h<4){g=x;b=chroma;}else if(h<5){r=x;b=chroma;}else{r=chroma;b=x;}
    return B(((uint)Math.Round((r+m)*255)<<16)|((uint)Math.Round((g+m)*255)<<8)|(uint)Math.Round((b+m)*255));
   }
+  void ArchiveDetails(Mission t){
+   StackPanel p;var w=Dialog("Archived item",560,out p);
+   Label(p,t.Title);Label(p,t.Category+" · Archived · "+(t.Done?"Completed":"Unfinished"));
+   if(t.Due.HasValue)Label(p,"Due: "+t.Due.Value.ToString("dd MMM yyyy HH:mm"));
+   if(t.CompletedAt.HasValue)Label(p,"Completed: "+t.CompletedAt.Value.ToString("dd MMM yyyy HH:mm"));
+   if(!string.IsNullOrWhiteSpace(t.Notes)){Label(p,"Notes / details");Label(p,t.Notes);}
+   if(!string.IsNullOrWhiteSpace(t.SolutionKnowledge)){Label(p,"Solution / knowledge gained");Label(p,t.SolutionKnowledge);}
+   if(!string.IsNullOrWhiteSpace(t.WebLink))Label(p,t.WebLink);
+   if(t.Subtasks.Count>0){Label(p,"Subtasks");foreach(var sub in t.Subtasks)Label(p,(sub.Done?"✓ ":"□ ")+sub.Title);}
+   if(t.Attachments.Count>0){Label(p,"Attachments");foreach(var attachment in t.Attachments)Label(p,attachment);}
+   Label(p,"Restore the category to edit or complete this item.");Btn(p,"Close",()=>w.Close());w.ShowDialog();
+  }
+  void BuildCategoryArchive(){
+   var cats=c.S.ArchivedKnowledgeCategories.ToArray();if(cats.Length==0)return;
+   var folderBody=new StackPanel();
+   var archive=new Expander{Header="Archived categories ("+cats.Length+")",Foreground=Ink,FontSize=15,FontWeight=FontWeights.SemiBold,Content=folderBody,IsExpanded=archiveExpanded||!string.IsNullOrWhiteSpace(search)};
+   archive.Expanded+=(a,b)=>{if(b.Source==archive)archiveExpanded=true;};archive.Collapsed+=(a,b)=>{if(b.Source==archive)archiveExpanded=false;};
+   knowledgeContent.Children.Add(KnowledgeTile(archive));
+   foreach(var cat in cats){
+    var items=c.S.Tasks.Where(t=>string.Equals(t.Category,cat,StringComparison.OrdinalIgnoreCase)&&KnowledgeRules.Match(t,search)).ToArray();
+    var templates=c.S.Templates.Where(t=>string.Equals(t.Category,cat,StringComparison.OrdinalIgnoreCase)&&KnowledgeRules.Match(t,search)).ToArray();
+    if(items.Length==0&&templates.Length==0&&!string.IsNullOrWhiteSpace(search)&&cat.IndexOf(search,StringComparison.OrdinalIgnoreCase)<0)continue;
+    var detail=new StackPanel{Margin=new Thickness(0,9,0,0)};var action=new DockPanel{Margin=new Thickness(0,0,0,8)};detail.Children.Add(action);
+    var restore=MakeButton("Restore category",()=>{c.Undo.Record(c.S);if(KnowledgeRules.RestoreCategory(c.S,cat)){c.Save();Refresh();}});DockPanel.SetDock(restore,Dock.Right);action.Children.Add(restore);action.Children.Add(Text("All dates · Read-only until restored",12,Muted));
+    detail.Children.Add(CategoryColumns(cat,SortedPending(items.Where(t=>!t.Done)).ToArray(),SortedDone(items.Where(t=>t.Done)).ToArray(),true));
+    if(templates.Length>0){detail.Children.Add(Text("Templates",14,Ink,true));foreach(var t in templates)detail.Children.Add(KnowledgeCard(t,false,true));}
+    var entry=new Expander{Header=cat+" · "+items.Length+" items"+(templates.Length>0?" · "+templates.Length+" templates":""),Content=detail,IsExpanded=expandedArchiveCategories.Contains(cat)||!string.IsNullOrWhiteSpace(search),Foreground=Ink,Margin=new Thickness(0,8,0,0)};
+    entry.Expanded+=(a,b)=>{if(b.Source==entry)expandedArchiveCategories.Add(cat);};entry.Collapsed+=(a,b)=>{if(b.Source==entry)expandedArchiveCategories.Remove(cat);};folderBody.Children.Add(entry);
+   }
+  }
   void BuildHistory(){
-   knowledgeContent.Children.Add(Text("History",23,Ink,true));var filter=new WrapPanel{Margin=new Thickness(0,8,0,12)};knowledgeContent.Children.Add(filter);
-   var categories=new ComboBox{ItemsSource=new[]{"All categories"}.Concat(c.S.KnowledgeCategories).ToArray(),SelectedItem=historyCategory,Width=150,Margin=new Thickness(0,0,8,0)};if(categories.SelectedIndex<0)categories.SelectedIndex=0;filter.Children.Add(categories);categories.SelectionChanged+=(a,b)=>{historyCategory=(string)categories.SelectedItem;historyLimit=100;Refresh();};
+   knowledgeContent.Children.Add(Text("History",23,Ink,true));BuildCategoryArchive();var filter=new WrapPanel{Margin=new Thickness(0,8,0,12)};knowledgeContent.Children.Add(filter);
+   var categories=new ComboBox{ItemsSource=new[]{"All categories"}.Concat(KnowledgeRules.AllCategories(c.S)).ToArray(),SelectedItem=historyCategory,Width=150,Margin=new Thickness(0,0,8,0)};if(categories.SelectedIndex<0)categories.SelectedIndex=0;filter.Children.Add(categories);categories.SelectionChanged+=(a,b)=>{historyCategory=(string)categories.SelectedItem;historyLimit=100;Refresh();};
    var all=new CheckBox{Content="All dates",IsChecked=historyAllDates,Margin=new Thickness(0,6,8,0)};filter.Children.Add(all);
    var from=new DatePicker{SelectedDate=historyFrom??knowledgeDay.AddDays(-30),IsEnabled=!historyAllDates,Width=115};var to=new DatePicker{SelectedDate=historyTo??knowledgeDay,IsEnabled=!historyAllDates,Width=115};filter.Children.Add(from);filter.Children.Add(to);filter.Children.Add(MakeButton("Apply dates",()=>{if(all.IsChecked!=true&&(!from.SelectedDate.HasValue||!to.SelectedDate.HasValue||from.SelectedDate>to.SelectedDate)){NovaMessage.Show(this,"Choose a valid date range.");return;}historyAllDates=all.IsChecked==true;historyFrom=from.SelectedDate;historyTo=to.SelectedDate;historyLimit=100;Refresh();}));all.Click+=(a,b)=>{from.IsEnabled=to.IsEnabled=all.IsChecked!=true;};
    var matches=SortedDone(c.S.Tasks.Where(t=>t.Done&&(categories.SelectedIndex==0||t.Category==historyCategory)&&KnowledgeRules.Match(t,search)&&(historyAllDates||(t.CompletedAt.HasValue&&t.CompletedAt.Value.Date>=(historyFrom??knowledgeDay.AddDays(-30)).Date&&t.CompletedAt.Value.Date<=(historyTo??knowledgeDay).Date)))).ToArray();
-   knowledgeContent.Children.Add(Text(matches.Length+" completed records",13,Muted));foreach(var group in matches.Take(historyLimit).GroupBy(t=>t.CompletedAt?.Date)){var list=new StackPanel();list.Children.Add(Text(group.Key.HasValue?group.Key.Value.ToString("dddd, dd MMM yyyy",CultureInfo.InvariantCulture):"Unknown completion date",14,Muted,true));foreach(var t in group){list.Children.Add(Text(t.Category,11,Muted));list.Children.Add(KnowledgeCard(t,true));}knowledgeContent.Children.Add(KnowledgeTile(list));}if(matches.Length>historyLimit)knowledgeContent.Children.Add(MakeButton("Show more",()=>{historyLimit+=100;Refresh();}));if(matches.Length==0)knowledgeContent.Children.Add(Text("No matching records.",13,Muted));
+   knowledgeContent.Children.Add(Text(matches.Length+" completed records",13,Muted));foreach(var group in matches.Take(historyLimit).GroupBy(t=>t.CompletedAt?.Date)){var list=new StackPanel();list.Children.Add(Text(group.Key.HasValue?group.Key.Value.ToString("dddd, dd MMM yyyy",CultureInfo.InvariantCulture):"Unknown completion date",14,Muted,true));foreach(var t in group){list.Children.Add(Text(KnowledgeRules.CategoryLabel(c.S,t.Category),11,Muted));list.Children.Add(KnowledgeCard(t,true));}knowledgeContent.Children.Add(KnowledgeTile(list));}if(matches.Length>historyLimit)knowledgeContent.Children.Add(MakeButton("Show more",()=>{historyLimit+=100;Refresh();}));if(matches.Length==0)knowledgeContent.Children.Add(Text("No matching records.",13,Muted));
   }
  }
 }

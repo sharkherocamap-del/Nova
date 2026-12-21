@@ -15,23 +15,28 @@ namespace Nova {
    }
   }
   public static string CategoryKind(State s,string category){string k;return s.KnowledgeCategoryKinds!=null&&s.KnowledgeCategoryKinds.TryGetValue(category??"",out k)?k:Kind(category);}
+  public static bool IsArchivedCategory(State s,string category){return s.ArchivedKnowledgeCategories!=null&&s.ArchivedKnowledgeCategories.Contains(category??"",StringComparer.OrdinalIgnoreCase);}
+  public static bool ActivePending(State s,Mission task){return !task.Done&&!task.Archived&&!IsArchivedCategory(s,task.Category);}
+  public static IEnumerable<string> AllCategories(State s){return (s.KnowledgeCategories??new List<string>()).Concat(s.ArchivedKnowledgeCategories??new List<string>()).Distinct(StringComparer.OrdinalIgnoreCase);}
+  public static string CategoryLabel(State s,string category){return category+(IsArchivedCategory(s,category)?" (archived)":"");}
   public static bool Dated(string kind){return kind==Learning||kind==Reading;}
   public static bool ValidLink(string s){Uri u;return Uri.TryCreate(s,UriKind.Absolute,out u)&&(u.Scheme==Uri.UriSchemeHttp||u.Scheme==Uri.UriSchemeHttps)&&!string.IsNullOrWhiteSpace(u.Host);}
   public static void Ensure(State s){
    bool migrate=s.KnowledgeSchema<1;
    if(s.KnowledgeCategoryKinds==null)s.KnowledgeCategoryKinds=new Dictionary<string,string>();
    s.KnowledgeCategories=(s.KnowledgeCategories??new List<string>()).Where(x=>!string.IsNullOrWhiteSpace(x)).Select(x=>x.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-   if(migrate){s.KnowledgeCategories.InsertRange(0,Defaults.Where(x=>!s.KnowledgeCategories.Contains(x,StringComparer.OrdinalIgnoreCase)));s.KnowledgeSchema=1;}
+   s.ArchivedKnowledgeCategories=Modular.Clean(s.ArchivedKnowledgeCategories);
+   s.KnowledgeCategories.RemoveAll(x=>IsArchivedCategory(s,x));
+   if(migrate){s.KnowledgeCategories.InsertRange(0,Defaults.Where(x=>!AllCategories(s).Contains(x,StringComparer.OrdinalIgnoreCase)));s.KnowledgeSchema=1;}
    foreach(var t in s.Tasks.Concat(s.Templates)){
     if(migrate){var k=Kind(t.Category);if(k!=Task)t.Category=k;}
     if(string.IsNullOrWhiteSpace(t.Category))t.Category=Uncategorized;
     if(!Defaults.Contains(t.KnowledgeKind)&&t.KnowledgeKind!=Task){var k=Kind(t.Category);t.KnowledgeKind=k==Notes&&!t.Done?Task:k;}
     if(migrate){t.InProgress=false;t.ColumnId=null;}
-    var existing=s.KnowledgeCategories.FirstOrDefault(x=>string.Equals(x,t.Category,StringComparison.OrdinalIgnoreCase));
+    var existing=AllCategories(s).FirstOrDefault(x=>string.Equals(x,t.Category,StringComparison.OrdinalIgnoreCase));
     if(existing==null)s.KnowledgeCategories.Add(t.Category);else t.Category=existing;
    }
-   if(s.KnowledgeCategories.Count==0)s.KnowledgeCategories.Add(Uncategorized);
-   foreach(var cat in s.KnowledgeCategories)if(!s.KnowledgeCategoryKinds.ContainsKey(cat))s.KnowledgeCategoryKinds[cat]=Kind(cat);
+   foreach(var cat in AllCategories(s))if(!s.KnowledgeCategoryKinds.ContainsKey(cat))s.KnowledgeCategoryKinds[cat]=Kind(cat);
    s.Language="en";
    if(!new[]{"Off","Rare","Normal","Frequent"}.Contains(s.DialogueFrequency))s.DialogueFrequency="Normal";
   }
@@ -55,13 +60,14 @@ namespace Nova {
    };
    foreach(var category in s.KnowledgeCategories??new List<string>())if(!string.IsNullOrWhiteSpace(category))get(category);
    foreach(var task in s.Tasks){
-    if(!task.Done&&!task.Archived)get(task.Category).PendingNow++;
+    if(ActivePending(s,task))get(task.Category).PendingNow++;
     else if(CompletedBetween(task,week,end))get(task.Category).Daily[(task.CompletedAt.Value.Date-week).Days]++;
    }
    return result.ToArray();
   }
   public static string MoveProblem(State s,Mission t,string lane){
    if(t==null||!s.Tasks.Contains(t)||t.Done==(lane==SimpleRules.Done))return "This item is no longer available for that action.";
+   if(IsArchivedCategory(s,t.Category))return "Restore this archived category first.";
    if(t.KnowledgeKind==Notes)return "Saved notes are not actionable tasks. Edit the note instead.";
    if(t.Done&&!string.IsNullOrEmpty(t.NextOccurrenceId))return "A recurring successor exists. Use Ctrl+Z to undo the original completion.";
    if(!t.Done&&WorkRules.Blocked(s,t))return "Complete the linked prerequisites first.";
@@ -75,8 +81,19 @@ namespace Nova {
    return true;
   }
   public static bool Match(Mission t,string search){if(string.IsNullOrWhiteSpace(search))return true;return new[]{t.Title,t.Notes,t.Category,t.WebLink,t.SolutionKnowledge,string.Join(" ",t.Tags??new List<string>())}.Any(x=>x!=null&&x.IndexOf(search.Trim(),StringComparison.OrdinalIgnoreCase)>=0);}
-  public static bool ValidCategory(State s,string name,string except=null){return !string.IsNullOrWhiteSpace(name)&&name.Trim().Length<=60&&!s.KnowledgeCategories.Any(x=>!string.Equals(x,except,StringComparison.OrdinalIgnoreCase)&&string.Equals(x,name.Trim(),StringComparison.OrdinalIgnoreCase));}
+  public static bool ValidCategory(State s,string name,string except=null){return !string.IsNullOrWhiteSpace(name)&&name.Trim().Length<=60&&!AllCategories(s).Any(x=>!string.Equals(x,except,StringComparison.OrdinalIgnoreCase)&&string.Equals(x,name.Trim(),StringComparison.OrdinalIgnoreCase));}
   public static void Rename(State s,string old,string name){if(!ValidCategory(s,name,old))throw new ArgumentException("Choose a unique category name.");int i=s.KnowledgeCategories.IndexOf(old);if(i<0)return;name=name.Trim();var kind=CategoryKind(s,old);s.KnowledgeCategoryKinds.Remove(old);s.KnowledgeCategoryKinds[name]=kind;s.KnowledgeCategories[i]=name;foreach(var t in s.Tasks.Concat(s.Templates).Where(x=>x.Category==old))t.Category=name;}
-  public static void Remove(State s,string name){if(!s.KnowledgeCategories.Remove(name))return;s.KnowledgeCategoryKinds.Remove(name);var affected=s.Tasks.Concat(s.Templates).Where(x=>x.Category==name).ToArray();if(affected.Length==0&&s.KnowledgeCategories.Count>0)return;var target=s.KnowledgeCategories.FirstOrDefault(x=>string.Equals(x,Uncategorized,StringComparison.OrdinalIgnoreCase));if(target==null){target=Uncategorized;s.KnowledgeCategories.Add(target);}foreach(var t in affected)t.Category=target;}
+  public static void Remove(State s,string name){
+   if(!s.KnowledgeCategories.Remove(name))return;
+   if(s.ArchivedKnowledgeCategories==null)s.ArchivedKnowledgeCategories=new List<string>();
+   if(!IsArchivedCategory(s,name))s.ArchivedKnowledgeCategories.Add(name);
+  }
+  public static bool RestoreCategory(State s,string name){
+   if(!IsArchivedCategory(s,name))return false;
+   string original=s.ArchivedKnowledgeCategories.First(x=>string.Equals(x,name,StringComparison.OrdinalIgnoreCase));
+   s.ArchivedKnowledgeCategories.Remove(original);
+   if(!s.KnowledgeCategories.Contains(original,StringComparer.OrdinalIgnoreCase))s.KnowledgeCategories.Add(original);
+   return true;
+  }
  }
 }

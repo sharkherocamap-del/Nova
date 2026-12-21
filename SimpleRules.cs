@@ -19,6 +19,6 @@ public static class SimpleRules {
   s.Top=true;s.GlobalHotkeys=true;s.SnapEdges=true;s.HideFullscreen=true;
   s.Next=now.AddMinutes(Rules.Clamp(s.Interval));
  }
- public static DateTime Next(State s){return s.Enabled&&s.Tasks.Any(t=>!t.Done)?s.Next:DateTime.MaxValue;}
+ public static DateTime Next(State s){return s.Enabled&&s.Tasks.Any(t=>KnowledgeRules.ActivePending(s,t))?s.Next:DateTime.MaxValue;}
 }
 }

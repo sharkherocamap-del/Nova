@@ -20,6 +20,8 @@ public static class DesktopRules {
  }
  public static double Opacity(State s,bool active,double idleSeconds){if(active)return 1;double baseline=s.RobotOpacity/100.0;return s.IdleDimming&&idleSeconds>=s.IdleDimSeconds?Math.Min(baseline,s.IdleOpacity/100.0):baseline;}
  public static bool MiniAllowed(bool allowed,bool enabled,bool visible,bool fullscreen,bool reminder){return allowed&&enabled&&visible&&!fullscreen&&!reminder;}
- public static void Normalize(State s){s.MonitorId=s.MonitorId??"";s.MonitorX=Unit(s.MonitorX);s.MonitorY=Unit(s.MonitorY);s.SnapDistance=Math.Max(0,Math.Min(64,s.SnapDistance));s.RobotOpacity=Math.Max(30,Math.Min(100,s.RobotOpacity));s.IdleOpacity=Math.Max(20,Math.Min(100,s.IdleOpacity));s.IdleDimSeconds=Math.Max(5,Math.Min(600,s.IdleDimSeconds));s.MiniLimit=Math.Max(4,Math.Min(12,s.MiniLimit));if(s.PanelSide!="Above"&&s.PanelSide!="Below"&&s.PanelSide!="Left"&&s.PanelSide!="Right")s.PanelSide="Auto";}
+ public static bool MiniDismissed(State s,DateTime utcNow){return s.MiniDismissedUntilUtc.HasValue&&utcNow<s.MiniDismissedUntilUtc.Value;}
+ public static void DismissMini(State s,DateTime utcNow){s.MiniDismissedUntilUtc=utcNow.AddMinutes(Math.Max(1,Math.Min(1440,s.MiniDismissMinutes)));}
+ public static void Normalize(State s){s.MiniDismissMinutes=s.MiniDismissMinutes<=0?30:Math.Min(1440,s.MiniDismissMinutes);s.MonitorId=s.MonitorId??"";s.MonitorX=Unit(s.MonitorX);s.MonitorY=Unit(s.MonitorY);s.SnapDistance=Math.Max(0,Math.Min(64,s.SnapDistance));s.RobotOpacity=Math.Max(30,Math.Min(100,s.RobotOpacity));s.IdleOpacity=Math.Max(20,Math.Min(100,s.IdleOpacity));s.IdleDimSeconds=Math.Max(5,Math.Min(600,s.IdleDimSeconds));s.MiniLimit=Math.Max(4,Math.Min(12,s.MiniLimit));if(s.PanelSide!="Above"&&s.PanelSide!="Below"&&s.PanelSide!="Left"&&s.PanelSide!="Right")s.PanelSide="Auto";}
 }
 }

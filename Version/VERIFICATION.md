@@ -1,3 +1,15 @@
+## V3.2.1 — verification
+
+Base: V3.2.0 stable promotion over Beta 5 complete source. Changed existing code/doc files were compared against their live GitHub main blob SHA before patch preparation. Application and manifest version raised to 3.2.1. No external repository writes or release publication.
+
+New pure C# tests cover localized dialogue pools, non-repetition, per-event and shared cooldowns, original requested sayings, rapid-feed chatter suppression, work-use duration and break reset; battery tests cover 30-minute nominal charge, rate-specific drain, bounds, threshold/hysteresis, 1,000 date changes, same-day restart persistence, clock rollback, and legacy JSON migration. Windows CI must run these tests.
+
+Local checks passed: C# lexical delimiter/error scan across 12 changed/new C# files; XML and version checks; 13 bilingual pools with 43 lines per language; independent model checks for 13,000 no-repeat selections, charging/drain rates, threshold and daily-date guards, and an eight-hour cycle simulation. Source wiring checks confirmed optional feed dialogue is independent of dispatch and the ambient notice participates in the existing single-notice layout.
+
+No Windows MSBuild/.NET Framework compiler or WPF runtime is available in the preparation workspace. Packaging/static and independent rule-model checks are not a substitute for Windows build or manual UI acceptance. See WINDOWS_CHECKLIST.md.
+
+---
+
 # V3.2 release preparation audit — 2026-12-14
 
 Audited Beta 5 commit `60b16c96398d410037483826ae297be1669586d5` on `main`. [Windows Actions run 49206335574](https://github.com/sharkherocamap-del/Nova/actions/runs/49206335574) completed successfully; build log reports `3138 tests passed.` Eight existing CS0649 warnings are for GitHub release data-contract fields; no compilation errors. Executable assembly version and packaging checks succeeded. Publish job skipped because the run was a preview push. Artifact `nova-windows` available at audit time.

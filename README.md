@@ -1,3 +1,14 @@
+# NOVA V3.2.1 — Living Companion
+
+- New English/Vietnamese dialogue pools for idle, wandering, rushing home, low battery, returning to dock, full charge, feeding, task completion, all tasks complete, long computer-use sessions, double-tap, repeated taps and hover. Each event starts with its signature line and then picks a different random phrase; per-event and shared cooldowns prevent chatter spam.
+- Hover signature: You should go back to working. I need EBT 2.0. Feeding still chews and swallows before launch; fast consecutive feeds suppress only the optional dialogue, never the action.
+- New local day: virtual battery starts at a random 45–90%. Battery and same-day charging session are stored locally; restarting on the same date does not reroll. No activity drain or charging while NOVA is hidden, in standby, or closed. A new day is applied at launch or when NOVA is next visible.
+- Charging at 100/30 percentage points per minute (0 to 100% in 30 minutes of actual charging time). At home, automatic charging starts at 20% or below; at 10% or below, NOVA returns home, then charges to 100%. Charge now requests charging at any level; Leave dock pauses automatic charging as before. Activity reduces the battery: idle 0.1%/min, away 0.2%/min, tracked work 0.25%/min, wandering 1%/min, accepted feed 0.5%, touch reaction 0.2%, completion celebration 0.3%. The battery never blocks tasks or feeding.
+- Occasional idle chatter after 8–12 minutes when idle and no computer input for at least two minutes. Long-work nudge after 60 minutes of continued computer use; five minutes without input or a scheduled break resets it. No keystrokes or content are recorded. Quiet mode, reminders, feeding and other higher-priority interactions suppress optional chatter. Existing charging progress messages and dock visibility settings are preserved.
+- Windows 10/11, .NET Framework 4.8; no new dependencies or timers. Back up %LOCALAPPDATA%\NOVA before updating. Apply the V3.2.1 patch over V3.2.0, build/test, and only then publish v3.2.1. Historical release notes follow.
+
+---
+
 # NOVA V3.2 — Companion Evolution (3.2.0)
 
 Release preparation: the stable version is promoted from Beta 5 without changing application behavior or renderer code. Publish only after completing the release-candidate Windows acceptance checks. Earlier preview notes below are historical.

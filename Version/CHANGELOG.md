@@ -1,3 +1,12 @@
+## NOVA V3.2.1 — Living Companion (3.2.1)
+
+- Added 43 English/Vietnamese personality-driven sayings across 13 events; signature line first, random non-repeating alternatives thereafter. Hover now asks for EBT 2.0, feed dialogue includes new egg-tart lines, and repeated tapping uses cheeky responses.
+- Added rate-limited ambient bubbles for idle, starting a wander, low battery, returning to dock, full charge, genuine task completion and completing all tasks, and long computer sessions. Touch, feeding, and rush-return notices use their existing ownership and layout; ambient dialogue never owns movement, charging, or an external drop.
+- Battery begins at 45–90% once per local day, stored alongside the date and an optional same-day charging latch. Legacy percent-only state migrates on first active use. Charging fills 0–100% in 30 minutes of actual charge time; idle, away, tracked work, wandering, feeding, touch and task completion drain energy at different rates. Auto-charge at home at <=20%; forced return at <=10%; no frequent near-full top-ups. Manual Charge now and Leave dock kept. No changes to stored tasks, saved dock styles or feeding endpoints.
+- Existing reminder priority, focus/quiet suppression, feed animation/launch, and charging-only default preserved. New console regression cases registered for Windows CI. Windows compilation and interactive verification pending.
+
+---
+
 ## NOVA V3.2 — Companion Evolution (3.2.0)
 
 - Stable-version preparation based on Beta 5; includes Alpha 1–4 and Beta 1–5 changes. No new runtime behavior or dependencies introduced by this promotion.

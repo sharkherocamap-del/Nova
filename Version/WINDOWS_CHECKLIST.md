@@ -1,3 +1,20 @@
+## V3.2.1 — Living Companion acceptance checklist
+
+- [ ] BuildPortable.cmd / GitHub Windows build and console logic tests pass; version and artifact names are 3.2.1 / NOVA-3.2.1-Windows.zip. No older binary is substituted.
+- [ ] Hover for two seconds: first bubble is exactly “You should go back to working. I need EBT 2.0”; another hover inside 60 seconds is silent (animation still works); later hovers vary without consecutive repetition.
+- [ ] Double-click and immediately triple-click: tickle then annoyed reaction; rapid repeated tapping does not spam dialogue. Single click still toggles dashboard.
+- [ ] Feed normal text, document ID, ambiguous input, Shift+Drop and first search consent. First feed shows egg-tart line; later feed sayings vary. Multiple rapid feeds still chew, swallow and dispatch exactly once per accepted drop even when chatter is throttled.
+- [ ] Wandering starts with optional adventure bubble, resumes home on computer input with return message, and does not pause because of ambient dialogue. Confirm idle and work chatter do not overlap reminders, feeding, menus, or charging progress.
+- [ ] Complete individual and final tasks: celebration and appropriate phrase, no duplicate celebration when moving between done columns; recurring successor prevents false all-done announcement.
+- [ ] Test ordinary active computer use, 60-minute nudge, 5-minute idle reset, break timer, focus/quiet, fullscreen, hide, standby, and click-through.
+- [ ] Fresh energy JSON / legacy percent-only JSON: random 45–90% startup, no same-day restart reroll, saved date, next local day reroll, clock rollback does not reroll. Back up state before manipulating test dates; restore after.
+- [ ] Charge now above 20%, verify approximately +3.33% per charging minute; touch/feed/reminders pause charging and it resumes, battery holds while hidden or standby. Same-day close/reopen resumes unfinished latched recharge. At 100%, full-charge bubble if not blocked; dock hides with Charging only; battery starts draining instead of immediately topping up.
+- [ ] At home just below 20%, auto-charge starts; away just above 10%, no forced return, at or below 10%, return to dock when eligible. Leave dock suspension works and no discharge goes below zero.
+- [ ] Verify all four dock designs, both rendering modes, multiple monitor scales, EN/VI, text alignment and one visible notice. Confirm existing task/settings data is intact.
+- [ ] Publish only after acceptance on the exact Windows artifact: v3.2.1, main, explicit publish workflow dispatch.
+
+---
+
 # V3.2 stable release gate
 
 The Beta 5 Windows build and 3,138 console tests passed on GitHub. These boxes are for the exact final-version build and real Windows behavior; they are not automatically certified by CI.

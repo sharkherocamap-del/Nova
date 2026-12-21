@@ -122,7 +122,7 @@ partial class Robot {
   acceptedFeeds++;lastFeedEvent="Drop accepted; eating";pendingFeed=number;pendingKind=kind;documentEat.Start();documentNavigation=null;
   CloseFeedSelection();PrepareFeeding();documentLastFrame=wanderClock.Elapsed.TotalSeconds;documentResultMood="";documentFeedbackUntil=0;
   FeedEnergy();Head.DocumentMouth=1;taps.Reset();petHover.Reset();ClearTouch();
-  DocumentFeedback("Egg tarts are more delicious than this...",DocumentEatSequence.Duration,"");
+  string comment=Say(DialogueEvent.Feeding,true);if(!string.IsNullOrEmpty(comment))DocumentFeedback(comment,DocumentEatSequence.Duration,"");else{documentNotice.Visibility=Visibility.Collapsed;LayoutRobot();}
   Head.Refresh();if(!documentClosed&&IsVisible)Animate();
  }
  public void OpenNextDocumentServer(){

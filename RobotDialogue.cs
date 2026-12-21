@@ -16,7 +16,8 @@ namespace Nova {
    ambientNotice=new Border{Background=VisualTheme.B(0x142337),BorderBrush=PanelAccent(),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(13),Child=new TextBlock{Foreground=Brushes.White,FontSize=12,TextWrapping=TextWrapping.Wrap,TextAlignment=TextAlignment.Center},Visibility=Visibility.Collapsed,IsHitTestVisible=false};
    canvas.Children.Add(ambientNotice);
   }
-  string Say(DialogueEvent kind,bool bypassGlobal=false){return dialogue.Take(kind,wanderClock.Elapsed.TotalSeconds,random,c.S.Language=="vi",bypassGlobal);}
+  double DialogueMultiplier {get{return c.S.DialogueFrequency=="Rare"?2.0:c.S.DialogueFrequency=="Frequent"?.6:1.0;}}
+  string Say(DialogueEvent kind,bool bypassGlobal=false){if(c.S.DialogueFrequency=="Off"&&kind!=DialogueEvent.BackToWork&&kind!=DialogueEvent.Feeding)return null;return dialogue.Take(kind,wanderClock.Elapsed.TotalSeconds,random,false,bypassGlobal,DialogueMultiplier);}
   bool DialogueAvailable(DateTime now){return BehaviorAvailable&&!ClickThroughActive&&!HasReminder&&!HasUpdate&&!DocumentVisual&&!MenuOpen&&!DockMenuOpen&&!dragging&&!dockDragging&&touchMood==""&&!taps.Pending&&c.S.AnimateRobot&&c.S.PersonalityMode!="Minimal"&&!Rules.Suppressed(c.S,now)&&wanderNotice.Visibility!=Visibility.Visible&&touchNotice.Visibility!=Visibility.Visible;}
   bool BoardOpen {get{return c.Dash!=null&&c.Dash.IsVisible&&c.Dash.WindowState!=WindowState.Minimized;}}
   bool AmbientPhase(DialogueEvent kind){
@@ -55,9 +56,9 @@ namespace Nova {
     bool scheduledBreak=c.Work.Active&&(c.Work.Paused||c.Work.Kind=="Short break"||c.Work.Kind=="Long break");
     activeUse.Tick(clock,latestIdle,activityKnown&&!scheduledBreak);
    }
-   if(nextIdleTalk<0)nextIdleTalk=clock+random.Next(480,721);
-   if(activeUse.Due&&ShowAmbient(DialogueEvent.LongWork)){activeUse.Acknowledge();nextIdleTalk=clock+random.Next(480,721);return;}
-   if(clock>=nextIdleTalk&&activityKnown&&latestIdle>=120000&&ShowAmbient(DialogueEvent.Idle))nextIdleTalk=clock+random.Next(480,721);
+   if(nextIdleTalk<0)nextIdleTalk=clock+random.Next(480,721)*DialogueMultiplier;
+   if(activeUse.Due&&ShowAmbient(DialogueEvent.LongWork)){activeUse.Acknowledge();nextIdleTalk=clock+random.Next(480,721)*DialogueMultiplier;return;}
+   if(clock>=nextIdleTalk&&activityKnown&&latestIdle>=120000&&ShowAmbient(DialogueEvent.Idle))nextIdleTalk=clock+random.Next(480,721)*DialogueMultiplier;
   }
  }
 }

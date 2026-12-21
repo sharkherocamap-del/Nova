@@ -7,8 +7,8 @@ namespace Nova {
  sealed class CompanionPreview:Canvas {
   readonly DockArt dock=new DockArt{IsHitTestVisible=false};public readonly Face RobotFace;
   public CompanionPreview(Face face){RobotFace=face;Width=330;Height=292;ClipToBounds=true;Children.Add(dock);Children.Add(face);}
-  public void UpdatePreview(HousingSettings housing,RobotAppearance appearance,double battery,bool showDock,double zoom,bool sleeping){
-   double r=174*(appearance.Enabled?appearance.Size:100)/100.0*zoom;var g=new HomeLayout(0,0,10000,10000,r,r,showDock,housing.Size,housing.Style);
+  public void UpdatePreview(HousingSettings housing,RobotAppearance appearance,double battery,bool showDock,double zoom,bool sleeping,int classicSize=100){
+   double r=174*(appearance.Enabled?appearance.Size:classicSize)/100.0*zoom;var g=new HomeLayout(0,0,10000,10000,r,r,showDock,housing.Size,housing.Style);
    // Fit before computing final anchor (including upper enclosure and any side clearance).
    double scale=Math.Min(1,Math.Min((Width-12)/g.FootWidth,(Height-12)/g.FootHeight));r*=scale;g=new HomeLayout(0,0,Width,Height,r,r,showDock,housing.Size,housing.Style);
    double x=g.X(.5),y=g.Y(.5);RobotFace.Width=RobotFace.Height=r;SetLeft(RobotFace,x);SetTop(RobotFace,y);

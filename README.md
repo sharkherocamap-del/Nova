@@ -1,3 +1,23 @@
+# NOVA V3.3.0 — Simplified Workspace
+
+Windows 10/11, .NET Framework 4.8. This update replaces the Kanban board with three English pages: **To-do List**, **Overview**, and **History**.
+
+- To-do List: pending items on the left; completed today on the right, grouped by category. Learning and Reading require a date; Reading also requires an HTTP(S) link. Resolve Issues by recording the solution. Notes are saved directly into completed records.
+- Overview: Monday–Sunday activity, stacked daily progress, six statistics and completed items. Previous weeks can be browsed. Pending counts are current.
+- History: search all completed records, filter by category and date, reopen actionable items or edit notes. Daily and weekly rollovers never delete records. Ctrl+Z / Ctrl+Y undo and redo task/category changes while NOVA is running.
+- Settings: five sections, with a shared NOVA Studio preview and controls for modular design, dock, classic skins, seasonal decorations and cosmetics. Behavior and Feeding & Search are grouped, with the encrypted private document settings retained.
+- Companion: V3.2.1 daily randomized battery, 30-minute zero-to-full charging, activity drain, feeding animations, wandering and randomized sayings retained. Dialogue frequency is adjustable. Optional focus tools, backup/export, activity log, and templates are under General & Data.
+
+## Upgrade and build
+
+Exit NOVA and copy the entire `%LOCALAPPDATA%\NOVA` folder somewhere safe. The first launch creates a pre-upgrade task-state snapshot and migrates the old workflow without deleting items, including completed/archived records and existing categories. The old boards remain stored as metadata; In progress becomes pending. Existing custom robot/dock files are preserved.
+
+Apply the V3.3.0 changed-files patch over V3.2.1, or use the full source. Run `BuildPortable.cmd` or the GitHub Windows workflow. Only use the exact 3.3.0 artifact from a successful build and test run. Complete the focused manual checks in Version/WINDOWS_CHECKLIST.md before publishing `v3.3.0`.
+
+Historical release notes follow.
+
+---
+
 # NOVA V3.2.1 — Living Companion
 
 - New English/Vietnamese dialogue pools for idle, wandering, rushing home, low battery, returning to dock, full charge, feeding, task completion, all tasks complete, long computer-use sessions, double-tap, repeated taps and hover. Each event starts with its signature line and then picks a different random phrase; per-event and shared cooldowns prevent chatter spam.

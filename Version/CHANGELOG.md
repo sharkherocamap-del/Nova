@@ -1,3 +1,11 @@
+## NOVA V3.3.0 — Simplified Workspace
+
+- Replaced the multi-board Kanban homepage with category-aligned pending/today columns, weekly Overview, and searchable History.
+- Added default Learning, Reading, Issues and Notes categories, custom category management, typed fields, and persistent knowledge/links. Existing state migrates without deleting history or user boards. Notes are saved directly; issue completion records a solution. Completed records remain searchable after local midnight or Monday rollover.
+- English interface, reduced navigation and contextual robot/tray menus. Five-section Settings Center and shared NOVA Studio preview for robot, dock, classic cosmetics and seasonal options.
+- Dialogue frequency setting, keeping randomized V3.2.1 sayings, daily battery model, feeding, charging and wandering. Retained optional tools, CSV export, backup and encrypted document settings.
+- Added regression tests covering migration, history boundaries, category operations, reading links, recurrence, backup and dialogue frequency.
+
 ## NOVA V3.2.1 — Living Companion (3.2.1)
 
 - Added 43 English/Vietnamese personality-driven sayings across 13 events; signature line first, random non-repeating alternatives thereafter. Hover now asks for EBT 2.0, feed dialogue includes new egg-tart lines, and repeated tapping uses cheeky responses.

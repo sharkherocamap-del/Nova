@@ -10,6 +10,7 @@ namespace Nova {
  public Subtask Copy(bool reset=false){return new Subtask{Title=Title,Done=!reset&&Done};}
 }
 [DataContract] public class Mission {
+ [DataMember(EmitDefaultValue=false)] public string KnowledgeKind,WebLink,SolutionKnowledge;
  [DataMember] public bool Pinned,Archived;
  [DataMember] public string BoardId=Workspace.DefaultId,ColumnId;
  [DataMember] public List<string> Tags=new List<string>(),Attachments=new List<string>();
@@ -39,6 +40,10 @@ namespace Nova {
  public void Normalize(){DependsOn=DependsOn??new List<string>();Tags=Modular.Clean(Tags);Attachments=Modular.Clean(Attachments);if(!Done)Archived=false;if(!Done){CompletedAt=null;DueAtCompletion=null;}if(!CompletedAt.HasValue)DueAtCompletion=null;if(string.IsNullOrWhiteSpace(Id))Id=Guid.NewGuid().ToString();Title=Title??"Untitled";Notes=Notes??"";if(string.IsNullOrWhiteSpace(Category))Category="General";if(!Rules.Priorities.Contains(Priority))Priority="Normal";if(!Rules.Repeats.Contains(Repeat)||!Due.HasValue)Repeat="None";RepeatEvery=WeekdaySchedule.Pattern(Repeat)?1:Math.Max(1,Math.Min(365,RepeatEvery));if(!WeekdaySchedule.Pattern(PersonalRepeat)||!PersonalReminder.HasValue)PersonalRepeat=WeekdaySchedule.Once;if(AnchorDay<1||AnchorDay>31)AnchorDay=Due.HasValue?Due.Value.Day:1;if(Subtasks==null)Subtasks=new List<Subtask>();Subtasks.RemoveAll(x=>x==null||string.IsNullOrWhiteSpace(x.Title));}
 }
 [DataContract] public class State {
+ [DataMember] public int KnowledgeSchema;
+ [DataMember] public Dictionary<string,string> KnowledgeCategoryKinds=new Dictionary<string,string>();
+ [DataMember] public List<string> KnowledgeCategories=new List<string>();
+ [DataMember] public string DialogueFrequency="Normal";
  [DataMember] public int ModularVersion=22;
  [DataMember] public List<TaskBoard> Boards=new List<TaskBoard>{Workspace.DefaultBoard()};
  [DataMember] public string SelectedBoardId=Workspace.DefaultId;
@@ -151,7 +156,7 @@ public static class Rules {
   if(t.Done||WorkRules.Blocked(s,t))return null;if(s.PetModule)Pet.Normalize(s);t.Done=true;t.InProgress=false;t.ColumnId=null;t.CompletedAt=now;t.DueAtCompletion=t.Due;if(s.AdvancedModule)foreach(var sub in t.Subtasks)sub.Done=true;if(s.PetModule)Pet.Reward(s,t);
   if(!s.AdvancedModule||t.Repeat=="None"||!string.IsNullOrEmpty(t.NextOccurrenceId))return null;
   var due=NextDue(t,now);if(!due.HasValue)return null;
-  var next=new Mission{BoardId=t.BoardId,CreatedAt=now,Title=t.Title,Notes=t.Notes,Due=due,Priority=t.Priority,Category=t.Category,Repeat=t.Repeat,RepeatEvery=t.RepeatEvery,AnchorDay=t.AnchorDay,Subtasks=t.Subtasks.Select(x=>x.Copy(true)).ToList()};next.Tags=new List<string>(t.Tags);next.Attachments=new List<string>(t.Attachments);next.Pinned=t.Pinned;next.PersonalRepeat=t.PersonalRepeat;if(WeekdaySchedule.Pattern(t.PersonalRepeat)&&t.PersonalReminder.HasValue){next.PersonalReminder=t.PersonalReminder;next.PersonalAlerted=now;}else if(t.PersonalReminder.HasValue&&t.Due.HasValue){try{next.PersonalReminder=due.Value+(t.PersonalReminder.Value-t.Due.Value);}catch(ArgumentOutOfRangeException){}}t.NextOccurrenceId=next.Id;s.Tasks.Add(next);return next;
+  var next=new Mission{BoardId=t.BoardId,KnowledgeKind=t.KnowledgeKind,WebLink=t.WebLink,CreatedAt=now,Title=t.Title,Notes=t.Notes,Due=due,Priority=t.Priority,Category=t.Category,Repeat=t.Repeat,RepeatEvery=t.RepeatEvery,AnchorDay=t.AnchorDay,Subtasks=t.Subtasks.Select(x=>x.Copy(true)).ToList()};next.Tags=new List<string>(t.Tags);next.Attachments=new List<string>(t.Attachments);next.Pinned=t.Pinned;next.PersonalRepeat=t.PersonalRepeat;if(WeekdaySchedule.Pattern(t.PersonalRepeat)&&t.PersonalReminder.HasValue){next.PersonalReminder=t.PersonalReminder;next.PersonalAlerted=now;}else if(t.PersonalReminder.HasValue&&t.Due.HasValue){try{next.PersonalReminder=due.Value+(t.PersonalReminder.Value-t.Due.Value);}catch(ArgumentOutOfRangeException){}}t.NextOccurrenceId=next.Id;s.Tasks.Add(next);return next;
  }
 }
 }

@@ -23,6 +23,9 @@ namespace Nova {
   bool HousingSleep {get{return Charging&&!ClickThroughActive&&!hovering&&!c.Work.Active&&!HasUpdate;}}
   bool HousingBusy {get{return CurrentBehavior!=CompanionPhase.Idle&&CurrentBehavior!=CompanionPhase.Charging&&CurrentBehavior!=CompanionPhase.Wandering;}}
   bool HousingBlocksWander {get{return housing.Enabled&&(returnRequested||Charging||(housing.Battery&&chargeHold));}}
+  public string DockActionLabel {get{return Charging||returnRequested||chargeHold?"Leave dock":"Charge now";}}
+  public void ToggleDockCharge(){if(!housing.Enabled)return;if(Charging||returnRequested||chargeHold)LeaveDock();else ChargeNow();}
+  public void ReturnHome(){if(DocumentInteraction||HasReminder)return;if(housing.Enabled){returnRequested=!AtHousing;StopWandering(false);Animate();}else StopWandering();}
   public void ChargeNow(){if(!housing.Enabled||!BehaviorAvailable)return;EnsureEnergyDay();leaveUntil=0;wakeUntil=0;SetChargeHold(housing.Battery&&energy.Percent<100);SaveCompanionEnergy();returnRequested=!AtHousing;StopWandering(false);Animate();}
   public void LeaveDock(){if(!housing.Enabled||DocumentInteraction||HasReminder)return;returnRequested=false;SetChargeHold(false);SaveCompanionEnergy();leaveUntil=wanderClock.Elapsed.TotalSeconds+Math.Max(60,WanderRules.IdleThresholdMilliseconds(c.S.WanderFrequency,c.S.WanderIdleMinutes)/1000.0+30);wakeUntil=leaveUntil;wanderSchedule.Reset();nextProbe=0;Animate();}
   readonly ChargingNoticeSchedule chargingMessages=new ChargingNoticeSchedule();

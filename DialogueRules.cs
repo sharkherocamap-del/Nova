@@ -56,7 +56,7 @@ namespace Nova {
   readonly Dictionary<DialogueEvent,int> previous=new Dictionary<DialogueEvent,int>();
   readonly Dictionary<DialogueEvent,double> next=new Dictionary<DialogueEvent,double>();
   double ambientNext,gestureNext;
-  public string Take(DialogueEvent kind,double now,Random random,bool vi,bool bypassGlobal=false){
+  public string Take(DialogueEvent kind,double now,Random random,bool vi,bool bypassGlobal=false,double multiplier=1){
    double due;
    if(next.TryGetValue(kind,out due)&&now<due)return null;
    bool ambient=DialogueRules.Ambient(kind);
@@ -64,9 +64,9 @@ namespace Nova {
    if(!bypassGlobal&&((ambient&&now<ambientNext)||(gesture&&now<gestureNext)))return null;
    int prior,index=0,count=DialogueRules.Count(kind);
    if(previous.TryGetValue(kind,out prior)){index=random.Next(count-1);if(index>=prior)index++;}
-   previous[kind]=index;next[kind]=now+DialogueRules.Cooldown(kind);
-   ambientNext=Math.Max(ambientNext,now+20);
-   if(gesture)gestureNext=now+8;
+   previous[kind]=index;next[kind]=now+DialogueRules.Cooldown(kind)*multiplier;
+   ambientNext=Math.Max(ambientNext,now+20*multiplier);
+   if(gesture)gestureNext=now+8*multiplier;
    return DialogueRules.Text(kind,index,vi);
   }
  }

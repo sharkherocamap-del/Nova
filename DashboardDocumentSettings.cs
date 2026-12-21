@@ -3,9 +3,8 @@ using System.Windows;
 using System.Windows.Controls;
 namespace Nova {
  partial class Dashboard {
-  public void DocumentDropSettings(Window parent=null){
-   StackPanel p;var w=Dialog(L("Document Drop Settings","Cài đặt thả tài liệu"),650,out p);if(parent!=null)w.Owner=parent;
-   w.Width=Math.Min(580,SystemParameters.WorkArea.Width-20);
+  public void DocumentDropSettings(Window parent=null){SettingsCenter(3,1);}
+ void BuildDocuments(Window w,StackPanel p){
    var settings=c.Robot.CurrentDocumentSettings;var values=settings.Templates;
    Label(p,L("Private to this Windows account. No server URLs are built into NOVA.","Riêng tư cho tài khoản Windows này. NOVA không chứa sẵn URL máy chủ."));
    if(c.Robot.DocumentSettingsError!=null)Label(p,c.Robot.DocumentSettingsError);
@@ -35,7 +34,7 @@ namespace Nova {
     DocumentSettings next;try{next=new DocumentSettings(enabled.IsChecked==true,entries);}catch(ArgumentException){NovaMessage.Show(w,L("Enter valid, unique HTTP(S) templates ending in /{DocumentNumber}. Enable requires at least one URL.","Nhập mẫu HTTP(S) hợp lệ, không trùng, kết thúc bằng /{DocumentNumber}. Cần ít nhất một URL để bật."));return;}
     string error;if(!c.Robot.SaveDocumentSettings(next,out error)){NovaMessage.Show(w,error);return;}w.Close();
    });Btn(row,L("Cancel","Hủy"),()=>w.Close());
-   w.Closed+=(s,e)=>{foreach(var field in visible)field.Clear();foreach(var field in masked)field.Password="";};w.ShowDialog();
+   w.Closed+=(s,e)=>{foreach(var field in visible)field.Clear();foreach(var field in masked)field.Password="";};
   }
  }
 }

@@ -1,3 +1,12 @@
+# NOVA V3.3.1 — Modular Workspace Fix
+
+- Two independent, side-by-side sections for To do and Completed today, each grouped by category. The completed section shows only categories with matching records.
+- Overview cards, pending counts, weekly chart segments and legend follow the current category list, including custom categories. Renamed categories update automatically; deleted categories move their items into Uncategorized without losing history or item behavior. Pending counts are current, completed counts belong to the selected week.
+- Each Upcoming tasks row has a completion checkbox, independent of opening the item. Issue completion asks for the solution. Recurring tasks, undo, timestamps and saving use the same task completion path as the dashboard.
+- Apply the 3.3.1 changed-files patch over V3.3.0, or use the complete source. When upgrading directly from V3.2.1 use the cumulative patch or complete source. Back up the full NOVA data folder first.
+
+---
+
 # NOVA V3.3.0 — Simplified Workspace
 
 Windows 10/11, .NET Framework 4.8. This update replaces the Kanban board with three English pages: **To-do List**, **Overview**, and **History**.

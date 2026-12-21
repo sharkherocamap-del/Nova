@@ -37,6 +37,43 @@ namespace Nova {
   }
   public static DateTime WeekStart(DateTime day){return day.Date.AddDays(-((int)day.DayOfWeek+6)%7);}
   public static bool CompletedBetween(Mission t,DateTime start,DateTime end){return t.Done&&t.CompletedAt.HasValue&&t.CompletedAt.Value.Date>=start.Date&&t.CompletedAt.Value.Date<end.Date;}
+  // Analytics are grouped by the actual category, not the item's behavioral kind.
+  public sealed class CategoryProgress {
+   public readonly string Category;
+   public readonly int[] Daily=new int[7];
+   public int PendingNow {get;internal set;}
+   public int Completed {get{return Daily.Sum();}}
+   internal CategoryProgress(string category){Category=category;}
+  }
+  public static CategoryProgress[] WeeklyProgress(State s,DateTime week){
+   week=WeekStart(week);var end=week.AddDays(7);
+   var result=new List<CategoryProgress>();var byCategory=new Dictionary<string,CategoryProgress>(StringComparer.OrdinalIgnoreCase);
+   Func<string,CategoryProgress> get=category=>{
+    string key=string.IsNullOrWhiteSpace(category)?Uncategorized:category.Trim();CategoryProgress row;
+    if(!byCategory.TryGetValue(key,out row)){row=new CategoryProgress(key);byCategory.Add(key,row);result.Add(row);}
+    return row;
+   };
+   foreach(var category in s.KnowledgeCategories??new List<string>())if(!string.IsNullOrWhiteSpace(category))get(category);
+   foreach(var task in s.Tasks){
+    if(!task.Done&&!task.Archived)get(task.Category).PendingNow++;
+    else if(CompletedBetween(task,week,end))get(task.Category).Daily[(task.CompletedAt.Value.Date-week).Days]++;
+   }
+   return result.ToArray();
+  }
+  public static string MoveProblem(State s,Mission t,string lane){
+   if(t==null||!s.Tasks.Contains(t)||t.Done==(lane==SimpleRules.Done))return "This item is no longer available for that action.";
+   if(t.KnowledgeKind==Notes)return "Saved notes are not actionable tasks. Edit the note instead.";
+   if(t.Done&&!string.IsNullOrEmpty(t.NextOccurrenceId))return "A recurring successor exists. Use Ctrl+Z to undo the original completion.";
+   if(!t.Done&&WorkRules.Blocked(s,t))return "Complete the linked prerequisites first.";
+   return null;
+  }
+  public static bool MoveItem(State s,Mission t,string lane,DateTime now,string solution){
+   if(MoveProblem(s,t,lane)!=null)return false;
+   if(lane==SimpleRules.Done&&t.KnowledgeKind==Issues&&string.IsNullOrWhiteSpace(solution))return false;
+   if(!Modular.Move(s,t,lane,now))return false;
+   if(lane==SimpleRules.Done&&t.KnowledgeKind==Issues)t.SolutionKnowledge=solution.Trim();
+   return true;
+  }
   public static bool Match(Mission t,string search){if(string.IsNullOrWhiteSpace(search))return true;return new[]{t.Title,t.Notes,t.Category,t.WebLink,t.SolutionKnowledge,string.Join(" ",t.Tags??new List<string>())}.Any(x=>x!=null&&x.IndexOf(search.Trim(),StringComparison.OrdinalIgnoreCase)>=0);}
   public static bool ValidCategory(State s,string name,string except=null){return !string.IsNullOrWhiteSpace(name)&&name.Trim().Length<=60&&!s.KnowledgeCategories.Any(x=>!string.Equals(x,except,StringComparison.OrdinalIgnoreCase)&&string.Equals(x,name.Trim(),StringComparison.OrdinalIgnoreCase));}
   public static void Rename(State s,string old,string name){if(!ValidCategory(s,name,old))throw new ArgumentException("Choose a unique category name.");int i=s.KnowledgeCategories.IndexOf(old);if(i<0)return;name=name.Trim();var kind=CategoryKind(s,old);s.KnowledgeCategoryKinds.Remove(old);s.KnowledgeCategoryKinds[name]=kind;s.KnowledgeCategories[i]=name;foreach(var t in s.Tasks.Concat(s.Templates).Where(x=>x.Category==old))t.Category=name;}

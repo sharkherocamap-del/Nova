@@ -1,3 +1,7 @@
+# V3.3.1 verification
+
+Baseline: NOVA V3.3.0 complete source. New regression cases in Tests/KnowledgeTests.cs cover dynamic category aggregation, rename/delete effects, weekly boundaries, chart reconciliation and shared completion behavior (including issue solution validation and undo). Windows UI acceptance remains manual; see WINDOWS_CHECKLIST.md.
+
 # V3.3.0 verification
 
 Baseline: NOVA V3.2.1 complete source. Existing changed source files were checked against GitHub main blob SHAs. The upgrade retains the full companion renderer/assets and the existing GitHub Windows build/test workflow. New console regression cases are in Tests/KnowledgeTests.cs.

@@ -1,3 +1,10 @@
+## NOVA V3.3.1 — Modular Workspace Fix
+
+- Separated pending and completed-today sections into independently categorized panels, with no empty completed category groups.
+- Weekly analytics and chart now group by actual category, include custom types, and adapt to rename/delete operations. All completed records in the selected week are counted, including archived completions, with deleted-category data retained under Uncategorized.
+- Added direct completion checkboxes to the Upcoming tasks companion panel, sharing the dashboard action, resolution prompt, undo and persistence. Task titles still open their editor.
+- Added category analytics and shared completion regression tests.
+
 ## NOVA V3.3.0 — Simplified Workspace
 
 - Replaced the multi-board Kanban homepage with category-aligned pending/today columns, weekly Overview, and searchable History.

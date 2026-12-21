@@ -31,6 +31,41 @@ static class KnowledgeTests {
   string file=Path.Combine(Path.GetTempPath(),"nova-knowledge-"+Guid.NewGuid().ToString("N")+".json");
   try{BackupData.Write(file,state);var restored=BackupData.Read(file,mon);KnowledgeRules.Ensure(restored);check(restored.KnowledgeCategories.Contains("Uncategorized")&&restored.Tasks.Any(t=>t.SolutionKnowledge==issue.SolutionKnowledge),"backup restores knowledge and categories");}
   finally{if(File.Exists(file))File.Delete(file);}
+  // Dashboard metrics and stacked chart use the same dynamic category totals.
+  var modular=new State();KnowledgeRules.Ensure(modular);
+  modular.KnowledgeCategories.AddRange(new[]{"Work","Projects","Research"});
+  var work=new Mission{Title="Work done",Category="Work",KnowledgeKind=KnowledgeRules.Task,Done=true,CompletedAt=mon.AddHours(8)};
+  var pending=new Mission{Title="Work pending",Category="Work",KnowledgeKind=KnowledgeRules.Task};
+  var archived=new Mission{Title="Archived completion",Category="Projects",Done=true,Archived=true,CompletedAt=mon.AddDays(6).AddHours(23)};
+  var oldWork=new Mission{Title="Last week",Category="Work",Done=true,CompletedAt=sun.AddHours(23)};
+  var nextWork=new Mission{Title="Next week",Category="Work",Done=true,CompletedAt=mon.AddDays(7)};
+  var unknown=new Mission{Title="Unknown completion date",Category="Work",Done=true};
+  var learning=new Mission{Title="Moved learning",Category="Learning",KnowledgeKind=KnowledgeRules.Learning,Done=true,CompletedAt=mon.AddDays(1)};
+  modular.Tasks.AddRange(new[]{work,pending,archived,oldWork,nextWork,unknown,learning});
+  var stats=KnowledgeRules.WeeklyProgress(modular,mon);
+  check(stats.Single(x=>x.Category=="Work").Completed==1&&stats.Single(x=>x.Category=="Work").PendingNow==1,"custom categories count completed and pending");
+  check(stats.Single(x=>x.Category=="Projects").Daily[6]==1,"archived completed records count on Sunday");
+  check(stats.Single(x=>x.Category=="Research").Completed==0&&stats.Single(x=>x.Category=="Research").PendingNow==0,"empty custom category represented");
+  check(stats.Sum(x=>x.Completed)==3&&stats.Sum(x=>x.Daily.Sum())==3&&stats.Sum(x=>x.PendingNow)==1,"chart and totals reconcile; exclude unknown and other weeks");
+  check(KnowledgeRules.WeeklyProgress(modular,sun).Single(x=>x.Category=="Work").Completed==1,"previous week counts historical category records");
+  KnowledgeRules.Rename(modular,"Work","Engineering");
+  stats=KnowledgeRules.WeeklyProgress(modular,mon);check(!stats.Any(x=>x.Category=="Work")&&stats.Single(x=>x.Category=="Engineering").Completed==1&&stats.Single(x=>x.Category=="Engineering").PendingNow==1,"rename dynamically updates counts and legend");
+  KnowledgeRules.Remove(modular,"Learning");KnowledgeRules.Remove(modular,"Reading");KnowledgeRules.Ensure(modular);
+  stats=KnowledgeRules.WeeklyProgress(modular,mon);check(!stats.Any(x=>x.Category=="Learning"||x.Category=="Reading")&&stats.Single(x=>x.Category=="Uncategorized").Daily[1]==1&&learning.KnowledgeKind==KnowledgeRules.Learning,"deleted categories disappear while history counts under Uncategorized");
+  check(stats.Sum(x=>x.Completed)==3,"category deletion preserves the completed total");
+  KnowledgeRules.Remove(modular,"Projects");
+  stats=KnowledgeRules.WeeklyProgress(modular,mon);check(!stats.Any(x=>x.Category=="Projects")&&stats.Single(x=>x.Category=="Uncategorized").Completed==2,"multiple deleted categories consolidate dynamically");
+  // The companion checkbox uses this exact same move operation as the dashboard.
+  var actions=new State();KnowledgeRules.Ensure(actions);var job=new Mission{Title="Complete from widget",Category="Work",KnowledgeKind=KnowledgeRules.Task};var fix=new Mission{Title="Resolve from widget",Category="Issues",KnowledgeKind=KnowledgeRules.Issues};var memo=new Mission{Title="Note",Category="Notes",KnowledgeKind=KnowledgeRules.Notes};
+  actions.Tasks.AddRange(new[]{job,fix,memo});var actionUndo=new TaskUndo();actionUndo.Record(actions);
+  check(KnowledgeRules.MoveItem(actions,job,SimpleRules.Done,mon.AddHours(9),null)&&job.Done&&job.CompletedAt==mon.AddHours(9),"shared checkbox action timestamps completion");
+  check(!KnowledgeRules.MoveItem(actions,job,SimpleRules.Done,mon.AddHours(10),null),"duplicate completion ignored");
+  int upcoming;check(!PerformanceRules.MiniTasks(actions.Tasks,3,out upcoming).Contains(job)&&upcoming==2,"completed item disappears from mini list");
+  check(actionUndo.Apply(actions,false)&&!actions.Tasks.Single(t=>t.Title=="Complete from widget").Done,"shared completion remains undoable");
+  fix=actions.Tasks.Single(t=>t.Title=="Resolve from widget");memo=actions.Tasks.Single(t=>t.Title=="Note");
+  check(!KnowledgeRules.MoveItem(actions,fix,SimpleRules.Done,mon,null)&&!fix.Done,"issue must have solution before shared completion");
+  check(KnowledgeRules.MoveItem(actions,fix,SimpleRules.Done,mon," verified fix ")&&fix.Done&&fix.SolutionKnowledge=="verified fix","shared issue completion persists trimmed solution");
+  check(!KnowledgeRules.MoveItem(actions,memo,SimpleRules.Done,mon,null)&&!memo.Done,"saved notes are non-actionable");
   var random=new Random(1);var dialogue=new DialogueSchedule();check(dialogue.Take(DialogueEvent.Hover,0,random,false,false,2)!=null&&dialogue.Take(DialogueEvent.Hover,60,random,false,false,2)==null&&dialogue.Take(DialogueEvent.Hover,120,random,false,false,2)!=null,"rare dialogue doubles cooldown");
   return count;
  }

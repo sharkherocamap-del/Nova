@@ -52,6 +52,44 @@ class Core : IDisposable {
   // Commit on disk first. Keep existing in-memory state untouched if the write fails.
   KnowledgeRules.Ensure(next);Rules.ResetSchedule(next,DateTime.Now);store.Save(next);saveDirty=false;SaveError=null;retrySaveAt=DateTime.MinValue;if(tray!=null)tray.Text="NOVA Task Companion";backupCheck=DateTime.MinValue;workNoticeUntil=DateTime.MinValue;Work.Cancel();Work.Saved();S=next;Undo.Clear();BoardFilters.Clear();if(Dash!=null)Dash.ResetBoardFilters();UiText.Vietnamese=S.Language=="vi";S.WorkFocus=false;Robot.UpdateWork();bubbleUntil=DateTime.MaxValue;Robot.ClearBubble();Robot.Topmost=S.Top;Robot.ApplyAppearance(false);Robot.Place();ApplyDesktop();Update();return recovery;
  }
+ // Both dashboard and companion checkboxes use the same validation, undo and completion path.
+ bool missionActionActive;
+ public bool MissionActionActive {get{return missionActionActive;}}
+ public bool CompleteUpcoming(string id){
+  if(exiting||SessionSuspended||S.ClickThrough||missionActionActive)return false;
+  var task=S.Tasks.FirstOrDefault(t=>t.Id==id&&!t.Done&&!t.Archived);
+  return task!=null&&MoveMission(task,SimpleRules.Done,Robot);
+ }
+ internal bool MoveMission(Mission task,string lane,Window owner){
+  if(exiting||SessionSuspended||missionActionActive)return false;
+  missionActionActive=true;
+  try{
+   string reason=KnowledgeRules.MoveProblem(S,task,lane);
+   if(reason!=null){NovaMessage.Show(owner,reason);return false;}
+   string solution=task.SolutionKnowledge;
+   if(lane==SimpleRules.Done&&task.KnowledgeKind==KnowledgeRules.Issues&&!AskIssueSolution(owner,task,out solution))return false;
+   if(exiting||SessionSuspended||KnowledgeRules.MoveProblem(S,task,lane)!=null)return false;
+   StopWorkFor(task);Undo.Record(S);
+   if(!KnowledgeRules.MoveItem(S,task,lane,DateTime.Now,solution))return false;
+   if(task.Done)Celebrate();
+   Save();Update();return true;
+  }finally{missionActionActive=false;}
+ }
+ bool AskIssueSolution(Window owner,Mission task,out string solution){
+  solution=null;
+  var theme=new VisualTheme(S);var area=owner is Robot?Robot.Area():SystemParameters.WorkArea;
+  var dialog=new Window{Title="Resolve issue",Owner=owner,Width=Math.Min(450,Math.Max(280,area.Width-24)),Height=Math.Min(350,Math.Max(200,area.Height-24)),ShowInTaskbar=false,ResizeMode=ResizeMode.CanResize,WindowStartupLocation=owner is Robot?WindowStartupLocation.Manual:WindowStartupLocation.CenterOwner};
+  if(owner is Robot){dialog.Left=area.Left+(area.Width-dialog.Width)/2;dialog.Top=area.Top+(area.Height-dialog.Height)/2;}
+  theme.Apply(dialog);var root=new DockPanel{Margin=new Thickness(16)};var actions=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,12,0,0)};DockPanel.SetDock(actions,Dock.Bottom);root.Children.Add(actions);
+  var header=new StackPanel();DockPanel.SetDock(header,Dock.Top);root.Children.Add(header);
+  header.Children.Add(new TextBlock{Text=task.Title,Foreground=theme.Ink,TextWrapping=TextWrapping.Wrap,FontSize=17,FontWeight=FontWeights.SemiBold,MaxHeight=54});
+  header.Children.Add(new TextBlock{Text="Solution / knowledge gained",Foreground=theme.Muted,Margin=new Thickness(0,12,0,6)});
+  var field=new TextBox{Text=task.SolutionKnowledge??"",AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MinHeight=60};root.Children.Add(field);
+  var cancel=new Button{Content="Cancel",IsCancel=true,Margin=new Thickness(0,0,6,0)};var resolve=new Button{Content="Resolve",Background=theme.Accent,Foreground=theme.OnAccent};actions.Children.Add(cancel);actions.Children.Add(resolve);
+  resolve.IsEnabled=!string.IsNullOrWhiteSpace(field.Text);field.TextChanged+=(a,b)=>resolve.IsEnabled=!string.IsNullOrWhiteSpace(field.Text);resolve.Click+=(a,b)=>{if(!string.IsNullOrWhiteSpace(field.Text))dialog.DialogResult=true;};
+  dialog.Loaded+=(a,b)=>field.Focus();WindowFrame.SetContent(dialog,root,theme,false);
+  if(dialog.ShowDialog()!=true)return false;solution=field.Text.Trim();return true;
+ }
  public void OpenTask(string id){if(exiting||(Dash!=null&&!Dash.IsEnabled))return;Open();var task=S.Tasks.FirstOrDefault(t=>t.Id==id);if(task!=null&&Dash!=null){Dash.RevealTask(task);Dash.Edit(task);}}
  public void DismissBubble(){bubbleUntil=DateTime.MaxValue;workNoticeUntil=briefingNoticeUntil=DateTime.MinValue;Robot.ClearBubble(true);}
  public void ToggleDashboard(){if(exiting||(Dash!=null&&(!Dash.IsEnabled||Dash.OwnedWindows.Cast<Window>().Any(w=>w.IsVisible))))return;if(DashboardVisible){Dash.Hide();return;}Open();}
@@ -85,7 +123,7 @@ class Core : IDisposable {
  public void Update(){if(Dash!=null)Dash.Refresh();}
  public void Celebrate(){bubbleUntil=DateTime.MaxValue;Robot.ClearBubble();Robot.Celebrate();}
  bool DashboardVisible {get{return Dash!=null&&Dash.IsVisible&&Dash.WindowState!=WindowState.Minimized;}}
- void Tick(){if(exiting)return;if(saveDirty&&DateTime.UtcNow>=retrySaveAt)Save(true);if(SessionSuspended)return;Updates.Tick();var now=DateTime.Now;if(ReleaseRules.RebaseClock(S,lastWallClock,now)){backupCheck=DateTime.MinValue;workNoticeUntil=briefingNoticeUntil=DateTime.MinValue;bubbleUntil=DateTime.MaxValue;Robot.ClearBubble();Save(true);}lastWallClock=now;Robot.RefreshDesktop();if(Rules.Suppressed(S,now)||Robot.FullscreenHidden){Robot.ClearBubble();bubbleUntil=DateTime.MaxValue;workNoticeUntil=briefingNoticeUntil=DateTime.MinValue;}else if(!Robot.HasReminder)bubbleUntil=DateTime.MaxValue;bool workFinished=S.FocusModule&&TickWork();DailyBackup(now);if(bubbleUntil!=DateTime.MaxValue && now>=bubbleUntil){bubbleUntil=DateTime.MaxValue;Robot.ClearBubble(true);}bool greeted=!workFinished&&!Robot.FeedingInProgress&&TryStartupGreeting(now);bool briefed=!greeted&&!workFinished&&!Robot.FeedingInProgress&&!Robot.MenuOpen&&!Robot.HasReminder&&AssistantRules.CanBrief(S,now,Robot.FullscreenHidden,DashboardVisible,now<workNoticeUntil||now<briefingNoticeUntil);if(briefed)DeliverBriefing(now);if(!greeted&&!briefed&&!workFinished&&!Robot.MenuOpen&&!Robot.HasReminder&&now>=workNoticeUntil&&now>=briefingNoticeUntil&&!Robot.FullscreenHidden&&!DashboardVisible&&!Rules.Suppressed(S,now)&&now>=Rules.NextAlert(S,now))Remind(false);if(DashboardVisible)Dash.UpdateStatus();Robot.UpdateMini(!DashboardVisible&&!Robot.HasReminder&&!Rules.Suppressed(S,now));}
+ void Tick(){if(exiting)return;if(saveDirty&&DateTime.UtcNow>=retrySaveAt)Save(true);if(SessionSuspended)return;Updates.Tick();var now=DateTime.Now;if(ReleaseRules.RebaseClock(S,lastWallClock,now)){backupCheck=DateTime.MinValue;workNoticeUntil=briefingNoticeUntil=DateTime.MinValue;bubbleUntil=DateTime.MaxValue;Robot.ClearBubble();Save(true);}lastWallClock=now;Robot.RefreshDesktop();if(Rules.Suppressed(S,now)||Robot.FullscreenHidden){Robot.ClearBubble();bubbleUntil=DateTime.MaxValue;workNoticeUntil=briefingNoticeUntil=DateTime.MinValue;}else if(!Robot.HasReminder)bubbleUntil=DateTime.MaxValue;bool workFinished=S.FocusModule&&TickWork();DailyBackup(now);if(bubbleUntil!=DateTime.MaxValue && now>=bubbleUntil){bubbleUntil=DateTime.MaxValue;Robot.ClearBubble(true);}bool greeted=!missionActionActive&&!workFinished&&!Robot.FeedingInProgress&&TryStartupGreeting(now);bool briefed=!missionActionActive&&!greeted&&!workFinished&&!Robot.FeedingInProgress&&!Robot.MenuOpen&&!Robot.HasReminder&&AssistantRules.CanBrief(S,now,Robot.FullscreenHidden,DashboardVisible,now<workNoticeUntil||now<briefingNoticeUntil);if(briefed)DeliverBriefing(now);if(!missionActionActive&&!greeted&&!briefed&&!workFinished&&!Robot.MenuOpen&&!Robot.HasReminder&&now>=workNoticeUntil&&now>=briefingNoticeUntil&&!Robot.FullscreenHidden&&!DashboardVisible&&!Rules.Suppressed(S,now)&&now>=Rules.NextAlert(S,now))Remind(false);if(DashboardVisible)Dash.UpdateStatus();Robot.UpdateMini(!missionActionActive&&!DashboardVisible&&!Robot.HasReminder&&!Rules.Suppressed(S,now));}
  bool TryStartupGreeting(DateTime now){if(!startupGreetingPending)return false;if(!GreetingRules.Due(S,now)){startupGreetingPending=false;return false;}bool blocked=DashboardVisible||Robot.MenuOpen||Robot.HasReminder||Robot.HasUpdate||Robot.FullscreenHidden||SessionSuspended||Work.Active||Robot.Celebrating||now<workNoticeUntil||now<briefingNoticeUntil||S.Hidden||!S.CompanionModule||!Robot.IsVisible||Rules.NextAlert(S,now)<=now;
   if(!GreetingRules.CanGreet(S,now,blocked))return false;bool summary=S.GreetingSummary||(S.SmartModule&&S.BriefingEnabled&&AssistantRules.BriefingDue(S,now));if(S.LastBriefing.HasValue&&S.LastBriefing.Value.Date>=now.Date)summary=false;string text=GreetingRules.Text(S,now,rng.Next(3),summary);PresentNotice(text,"Greeting",now,12);S.LastGreeting=now.Date;if(summary&&S.SmartModule&&S.BriefingEnabled)S.LastBriefing=now.Date;startupGreetingPending=false;briefingNoticeUntil=now.AddSeconds(12);Save(true);return true;}
  void DeliverBriefing(DateTime now){string msg=AssistantRules.Briefing(S,now);int seconds=S.Duration==0?15:S.Duration;PresentNotice(msg,"Reminder",now,seconds);S.LastBriefing=now.Date;briefingNoticeUntil=now.AddSeconds(Math.Max(5,seconds));Save(true);}

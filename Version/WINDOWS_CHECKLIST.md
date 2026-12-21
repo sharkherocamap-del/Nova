@@ -1,3 +1,11 @@
+# V3.3.1 — Windows acceptance
+- [ ] Confirm separately grouped To do and Completed today sections; complete items in different categories, including Work; right side shows only populated categories.
+- [ ] Add, rename and delete Learning/Reading/custom categories. Overview cards, weekly bar segments and legend update; deleted items remain under Uncategorized; compare overall count and daily totals.
+- [ ] Tick a normal item in Upcoming tasks without opening the dashboard; verify it disappears and appears in Completed today/History. Click the task title to open its editor.
+- [ ] Complete an issue from Upcoming tasks, cancel the solution dialog, then retry and enter a solution. Confirm no completion on cancel, and saved solution on confirm. Check recurring task and Undo.
+- [ ] Check both themes at narrow and wide window sizes, 100–150% DPI.
+- [ ] Existing V3.3.0 acceptance checks below remain applicable.
+
 # V3.3.0 — final Windows acceptance
 
 Use ONE exact 3.3.0 artifact from a successful Windows build. Back up the full NOVA data directory before upgrading.

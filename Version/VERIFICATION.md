@@ -1,3 +1,6 @@
+# V3.4.1 verification
+Baseline: V3.4.0. Timing, speech acceptance, blocked casts, cooldown, random selection, season reset and animation priority are covered by console regression tests. Visual timing still requires Windows desktop acceptance.
+
 # V3.4.0 verification
 
 Baseline: V3.3.3. Tests/WizardTests.cs covers recurring season boundaries, Tết and birthday priority, manual/off modes, geometry at minimum/maximum scales, wave trajectory, interruption, cooldown, charging and retained sayings. Desktop visual acceptance on Windows is separate from the Windows compile and logic tests.

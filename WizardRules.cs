@@ -14,6 +14,7 @@ namespace Nova {
   public bool Animated {get{return Effect!=WizardEffect.None;}}
  }
  public static class WizardRules {
+  public const double CastInterval=180, CastDuration=2.8;
   public static WizardHatFit Fit(string shape){
    switch(shape){
     case "Oval":return new WizardHatFit(55,65,.83,.84,.82);
@@ -39,6 +40,12 @@ namespace Nova {
     default:return null;
    }
   }
+  // Match the existing summoning and comic miscast effects to specific incantations.
+  public static WizardEffect SpellEffect(string spell){
+   if(spell=="Accio!")return WizardEffect.Summon;
+   if(spell=="Riddikulus!")return WizardEffect.Miscast;
+   return WizardEffect.Wave;
+  }
   public static string SeasonalLine(DialogueEvent kind,int index,string original){
    switch(kind){
     case DialogueEvent.Idle:return index==0?"A little quiet... time to practise magic.":index==1?"Perhaps I should study another spell.":original;
@@ -58,23 +65,25 @@ namespace Nova {
  public sealed class WizardSchedule {
   double due=-1,start,previous=-1; WizardEffect cast; bool wasCelebrating;
   public void Reset(){due=-1;previous=-1;cast=WizardEffect.None;wasCelebrating=false;}
-  public WizardPose Tick(double now,bool enabled,CompanionPhase phase,bool idleAllowed,bool celebrating,Random random,out WizardEffect started){
+  public WizardPose Tick(double now,bool enabled,CompanionPhase phase,bool idleAllowed,bool celebrating,Func<WizardEffect> tryCast,out WizardEffect started){
    started=WizardEffect.None;
    if(!enabled){Reset();return new WizardPose(WizardEffect.None,0);}
    if(now<previous){Reset();}
    previous=now;
-   if(due<0)due=now+random.Next(35,76);
+   if(due<0)due=now+WizardRules.CastInterval;
    bool celebrateEdge=celebrating&&!wasCelebrating;wasCelebrating=celebrating;
    bool idle=phase==CompanionPhase.Idle&&idleAllowed;
    bool celebration=phase==CompanionPhase.DirectInteraction&&celebrating;
    if(celebrateEdge&&celebration){cast=WizardEffect.Celebrate;start=now;}
    if(cast!=WizardEffect.None){
-    if((cast==WizardEffect.Celebrate?!celebration:!idle)||now-start>=2.8){cast=WizardEffect.None;due=now+random.Next(90,181);}
-    else return new WizardPose(cast,(now-start)/2.8);
+    if((cast==WizardEffect.Celebrate?!celebration:!idle)||now-start>=WizardRules.CastDuration)cast=WizardEffect.None;
+    else return new WizardPose(cast,(now-start)/WizardRules.CastDuration);
    }
    if(idle&&now>=due){
-    int choice=random.Next(10);cast=choice<6?WizardEffect.Wave:choice<9?WizardEffect.Summon:WizardEffect.Miscast;
-    start=now;started=cast;return new WizardPose(cast,0);
+    // Only consume the interval when a speech bubble is actually accepted.
+    // If another action or dialogue blocks it, keep the single pending cast.
+    WizardEffect accepted=tryCast==null?WizardEffect.None:tryCast();
+    if(accepted!=WizardEffect.None){cast=accepted;start=now;due=now+WizardRules.CastInterval;started=cast;return new WizardPose(cast,0);}
    }
    // These are passive decorations only, tied to the action already owning the robot.
    WizardEffect effect=phase==CompanionPhase.Feeding?WizardEffect.Feeding:phase==CompanionPhase.Charging?WizardEffect.Charging:phase==CompanionPhase.Wandering?WizardEffect.Wander:WizardEffect.None;

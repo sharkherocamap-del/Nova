@@ -32,18 +32,24 @@ namespace Nova {
   }
   bool AmbientAllowed(DialogueEvent kind,DateTime now){
    if(!DialogueAvailable(now)||!AmbientPhase(kind))return false;
+   if(kind==DialogueEvent.WizardSpell&&(c.S.DialogueFrequency=="Off"||SeasonalRules.Resolve(c.S,now)!="Wizard"))return false;
    if(kind!=DialogueEvent.TaskDone&&kind!=DialogueEvent.AllDone&&BoardOpen)return false;
-   if((kind==DialogueEvent.Idle||kind==DialogueEvent.LongWork)&&hovering)return false;
+   if((kind==DialogueEvent.Idle||kind==DialogueEvent.LongWork||kind==DialogueEvent.WizardSpell)&&hovering)return false;
    if(c.Work.Active&&kind!=DialogueEvent.TaskDone&&kind!=DialogueEvent.AllDone&&kind!=DialogueEvent.LongWork)return false;
    return true;
   }
-  bool ShowAmbient(DialogueEvent kind,bool important=false,string overrideText=null){
+  bool ShowAmbient(DialogueEvent kind,bool important=false,string overrideText=null,Action<string> onShown=null){
    if(!AmbientAllowed(kind,DateTime.Now)||(!important&&(AmbientVisible||chargingNotice.Visibility==Visibility.Visible)))return false;
    string text=Say(kind,important);if(string.IsNullOrEmpty(text))return false;if(!string.IsNullOrEmpty(overrideText))text=overrideText;
    if(important)HideChargingNotice();
    if(mini)ClearBubble(false,false);
    ambientKind=kind;ambientUntil=wanderClock.Elapsed.TotalSeconds+4;
-   ((TextBlock)ambientNotice.Child).Text=text;ambientNotice.BorderBrush=PanelAccent();ambientNotice.Visibility=Visibility.Visible;LayoutRobot();Touch();return true;
+   ((TextBlock)ambientNotice.Child).Text=text;ambientNotice.BorderBrush=PanelAccent();ambientNotice.Visibility=Visibility.Visible;LayoutRobot();Touch();if(onShown!=null)onShown(text);return true;
+  }
+  WizardEffect TryWizardSpell(){
+   string spell=null;
+   if(!ShowAmbient(DialogueEvent.WizardSpell,onShown: text=>spell=text))return WizardEffect.None;
+   return WizardRules.SpellEffect(spell);
   }
   void ClearAmbient(){if(!AmbientVisible)return;ambientNotice.Visibility=Visibility.Collapsed;if(IsVisible&&!documentClosed)LayoutRobot();}
   void ResetActivityDialogue(){ClearAmbient();activeUse.Reset();activityKnown=false;nextActivityProbe=0;nextIdleTalk=-1;}

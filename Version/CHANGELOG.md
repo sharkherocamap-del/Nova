@@ -1,3 +1,9 @@
+## NOVA V3.4.1 — Wizard Incantations
+
+- During Wizard Season, NOVA casts a randomly selected spell every three minutes with a synchronized wand animation and four-second speech bubble. The first cast is also delayed three minutes; no consecutive repeat.
+- A cast waits for an idle, unobstructed moment, observes the shared dialogue cooldown and Off setting, and never catches up with a burst of spells. Feeding, charging, reminders, focus, menus, gestures and celebrations retain priority.
+- Existing Accio summoning and comic miscast animation effects are paired with appropriate spell names. Added timing and dialogue regression tests.
+
 ## NOVA V3.4.0 — Wizard Season
 
 - Automatic classical wizard decoration from December 29 until the existing Tết lead-in, repeated annually through the known calendar; manual Wizard mode for preview.

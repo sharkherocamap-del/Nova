@@ -195,16 +195,16 @@ partial class Robot:Window {
  bool seasonChanged=ApplySeason(now);
  // Wizard actions never own movement, input, charging or document execution.
  var oldWizard=Head.WizardPose;WizardEffect wizardStarted;
- bool wizardEnabled=Head.Season=="Wizard"&&active&&c.S.PersonalityMode!="Minimal"&&BehaviorAvailable&&!ClickThroughActive&&!HasReminder&&!HasUpdate&&!MenuOpen&&!DockMenuOpen&&!dragging&&!dockDragging&&!panelHover&&!taps.Pending&&!c.Work.Active;
- bool wizardIdle=wizardEnabled&&!hovering&&!BoardOpen&&!AmbientVisible&&bubble.Visibility!=Visibility.Visible&&touchMood=="";
+ bool wizardSeason=Head.Season=="Wizard"&&c.S.AnimateRobot&&c.S.PersonalityMode!="Minimal";
+ bool wizardEnabled=wizardSeason&&active&&BehaviorAvailable&&!ClickThroughActive&&!HasReminder&&!HasUpdate&&!MenuOpen&&!DockMenuOpen&&!dragging&&!dockDragging&&!panelHover&&!taps.Pending&&!c.Work.Active;
+ bool wizardIdle=wizardEnabled&&c.S.DialogueFrequency!="Off"&&!hovering&&!BoardOpen&&!AmbientVisible&&bubble.Visibility!=Visibility.Visible&&touchMood=="";
  // An incantation bubble created by this same cast must not interrupt its own animation.
- if(wizardEnabled&&WizardRules.IsWave(oldWizard.Effect)&&oldWizard.Effect!=WizardEffect.Celebrate&&!hovering&&!BoardOpen&&bubble.Visibility!=Visibility.Visible&&touchMood=="")wizardIdle=true;
- var wizardPhase=CurrentBehavior;
+ if(wizardEnabled&&WizardRules.IsWave(oldWizard.Effect)&&oldWizard.Effect!=WizardEffect.Celebrate&&!hovering&&!BoardOpen&&bubble.Visibility!=Visibility.Visible&&touchMood==""&&c.S.DialogueFrequency!="Off")wizardIdle=true;
+ var wizardPhase=wizardEnabled?CurrentBehavior:CompanionPhase.Choice;
  if(wizardPhase==CompanionPhase.Feeding&&(!DocumentAnimating||documentDragSession||documentHover))wizardPhase=CompanionPhase.Choice;
- var nextWizard=wizardSchedule.Tick(wanderClock.Elapsed.TotalSeconds,wizardEnabled,wizardPhase,wizardIdle,Celebrating,random,out wizardStarted);
+ var nextWizard=wizardSchedule.Tick(wanderClock.Elapsed.TotalSeconds,wizardSeason,wizardPhase,wizardIdle,Celebrating,TryWizardSpell,out wizardStarted);
  Head.WizardPose=nextWizard;
  bool wizardChanged=oldWizard.Effect!=nextWizard.Effect||((WizardRules.IsWave(nextWizard.Effect)||(nextWizard.Animated&&Head.SeasonParticles))&&Math.Abs(oldWizard.Progress-nextWizard.Progress)>.004);
- if(wizardStarted!=WizardEffect.None)ShowAmbient(DialogueEvent.Idle,false,WizardRules.Incantation(wizardStarted));
  var mouse=WF.Cursor.Position;var local=ToDip(mouse.X,mouse.Y);bool nearby=!ClickThroughActive&&Math.Abs(local.X-ax-hw/2)<hw*1.5&&Math.Abs(local.Y-ay-hh/2)<hh*1.5;bool attention=AmbientVisible||DocumentVisual||MenuOpen||wander.Active||wanderNotice.Visibility==Visibility.Visible||touchMood!=""||hovering||panelHover||dragging||nearby||alert!=""||now<celebrateUntil||(c.Work.Active&&c.S.WorkCountdown);if(attention)Touch();double targetOpacity=DesktopRules.Opacity(c.S,attention,Math.Max(0,(now-lastInteraction).TotalSeconds));if(Math.Abs(lastHeadOpacity-targetOpacity)>.001){Fade(Head,Head.Opacity,targetOpacity,180);lastHeadOpacity=targetOpacity;}
  double dt=lastPose==DateTime.MinValue?.1:Math.Max(0,(now-lastPose).TotalSeconds);lastPose=now; if(moving)motionClock=(motionClock+Math.Min(.5,dt))%3600;else motionClock=0; int frame=moving?(int)(motionClock*8):0; Head.MotionTime=motionClock;
  double dx=0,dy=0;bool tracking=active&&c.S.RobotTracking&&c.S.PersonalityMode!="Minimal"&&!dragging&&!ClickThroughActive;

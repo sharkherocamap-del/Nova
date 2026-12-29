@@ -1,3 +1,8 @@
+# NOVA V3.4.1 — Wizard Incantations
+
+- Every three minutes during Wizard Season, NOVA displays a randomly selected spell and waves the wand. If busy, it waits until safe; no consecutive repeats or queued bursts. Dialogue Off disables spoken casts.
+- Existing hat, wand, particle settings, seasonal dates and companion priorities are unchanged. See the Windows checklist for desktop acceptance.
+
 # NOVA V3.4.0 — Wizard Season
 
 - One classical wizard decoration (no new presets): curved felt hat, burgundy band, brass buckle and carved wooden wand. The hat is a fitted mesh in native 3D and shaded vector art in cached mode.

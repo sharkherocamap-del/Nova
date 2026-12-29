@@ -1,3 +1,7 @@
+# V3.4.1 Windows acceptance
+- [ ] Select Wizard and wait three minutes in idle: a spell bubble and wand wave must start together, with the next cast three minutes after the previous start. Verify varied spells and no consecutive duplicates.
+- [ ] Feed a document, charge, wander, open a menu or trigger a reminder at the due time; the spell waits and does not interrupt. Verify no catch-up burst. Set dialogue Off and switch to Classic/Tet: no periodic spoken spells.
+
 # V3.4.0 Windows acceptance
 
 - [ ] In NOVA Studio, choose Wizard manually. Compare all five shells and legacy skins in Cached 3D and Real-time 3D at minimum/maximum sizes; rotate native preview, verify hat contact, visible eyes/mouth, and no clipping. Verify with the dock visible and at 100/125/150% DPI.

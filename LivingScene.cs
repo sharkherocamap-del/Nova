@@ -21,9 +21,10 @@ sealed class LivingScene {
  readonly MaterialGroup visorMaterial=new MaterialGroup();
  readonly EmissiveMaterial display=new EmissiveMaterial();
  readonly DiffuseMaterial baseVisor=new DiffuseMaterial(Brushes.Black);
- static readonly MeshGeometry3D Ball=Surface(24,14,false), Screen=Surface(24,16,true), Ring=RingMesh(), Cone=ConeMesh(), SantaHat=SantaHatMesh();
+ static readonly MeshGeometry3D Ball=Surface(24,14,false), Screen=Surface(24,16,true), Ring=RingMesh(), Cone=ConeMesh(), SantaHat=SantaHatMesh(), WizardHat=WizardHatMesh();
  static readonly Material Dark=Mat(Color.FromRgb(39,54,73),40), Metal=Mat(Color.FromRgb(119,148,174),65), Blue=Lit(Color.FromRgb(83,223,249)), Gold=Mat(Color.FromRgb(245,185,65),50), Pink=Mat(Color.FromRgb(240,114,156),35);
  static readonly Material FestRed=Mat(Color.FromRgb(210,43,62),35),FestDarkRed=Mat(Color.FromRgb(145,25,42),40),FestWhite=Mat(Color.FromRgb(242,248,255),20),FestPurple=Mat(Color.FromRgb(73,42,108),40),FestViolet=Mat(Color.FromRgb(155,91,221),45),FestOrange=Mat(Color.FromRgb(248,143,48),35),FestGreen=Mat(Color.FromRgb(81,161,99),30);
+ static readonly Material WizardCloth=Mat(Color.FromRgb(69,54,48),9),WizardBand=Mat(Color.FromRgb(91,36,42),18),WizardBrim=Mat(Color.FromRgb(53,41,37),9);
  string accessory="",faceKey="",seasonKey="",seasonLevel="",seasonShape="";
  bool focus;
  public LivingScene(){
@@ -57,8 +58,16 @@ sealed class LivingScene {
  static MeshGeometry3D ConeMesh(){var mesh=new MeshGeometry3D();const int n=32;for(int i=0;i<n;i++){double a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n;var p=new Point3D(Math.Cos(a),0,Math.Sin(a));var q=new Point3D(Math.Cos(b),0,Math.Sin(b));int k=mesh.Positions.Count;mesh.Positions.Add(p);mesh.Positions.Add(new Point3D(0,1,0));mesh.Positions.Add(q);var na=new Vector3D(Math.Cos(a),1,Math.Sin(a));na.Normalize();var nb=new Vector3D(Math.Cos(b),1,Math.Sin(b));nb.Normalize();var nt=na+nb;nt.Normalize();mesh.Normals.Add(na);mesh.Normals.Add(nt);mesh.Normals.Add(nb);mesh.TriangleIndices.Add(k);mesh.TriangleIndices.Add(k+1);mesh.TriangleIndices.Add(k+2);k=mesh.Positions.Count;mesh.Positions.Add(new Point3D(0,0,0));mesh.Positions.Add(p);mesh.Positions.Add(q);for(int j=0;j<3;j++){mesh.Normals.Add(new Vector3D(0,-1,0));mesh.TriangleIndices.Add(k+j);}}mesh.Freeze();return mesh;}
  // A tapered cloth mesh with a rounded crown and gravity-drooping right tip.
  static MeshGeometry3D SantaHatMesh(){
-  var m=new MeshGeometry3D();const int sides=32,sub=4;
   double[,] profile={{0,.89,.59,.45},{-.04,1.02,.52,.40},{-.01,1.16,.40,.32},{.13,1.25,.30,.24},{.34,1.27,.22,.18},{.53,1.19,.16,.13},{.66,1.06,.115,.10},{.73,.91,.075,.07},{.77,.78,.035,.035}};
+  return ClothMesh(profile);
+ }
+ // Crooked, tapered felt hat; the tip bends sideways rather than pointing straight up.
+ static MeshGeometry3D WizardHatMesh(){
+  double[,] profile={{0,.025,.55,.40},{-.035,.14,.47,.35},{-.065,.27,.34,.27},{-.015,.40,.23,.17},{.12,.53,.13,.105},{.27,.50,.067,.055},{.39,.41,.033,.030},{.46,.42,.006,.006}};
+  return ClothMesh(profile);
+ }
+ static MeshGeometry3D ClothMesh(double[,] profile){
+  var m=new MeshGeometry3D();const int sides=32,sub=4;
   int count=profile.GetLength(0),rings=(count-1)*sub+1;
   for(int k=0;k<rings;k++){int i=Math.Min(count-2,k/sub);double t=(k-i*sub)/(double)sub;double x=profile[i,0]+(profile[i+1,0]-profile[i,0])*t,y=profile[i,1]+(profile[i+1,1]-profile[i,1])*t,rx=profile[i,2]+(profile[i+1,2]-profile[i,2])*t,rz=profile[i,3]+(profile[i+1,3]-profile[i,3])*t;
    int lo=Math.Max(0,i-1);var before=new Vector3D(profile[i+1,0]-profile[lo,0],profile[i+1,1]-profile[lo,1],0);int next=Math.Min(count-1,i+2);var after=new Vector3D(profile[next,0]-profile[i,0],profile[next,1]-profile[i,1],0);var tangent=before*(1-t)+after*t;tangent.Normalize();var side=new Vector3D(tangent.Y,-tangent.X,0);
@@ -66,12 +75,24 @@ sealed class LivingScene {
   }
   for(int k=0;k<rings-1;k++)for(int j=0;j<sides;j++){int a=k*(sides+1)+j,b=a+sides+1;foreach(int v in new[]{a,b,a+1,a+1,b,b+1})m.TriangleIndices.Add(v);}m.Freeze();return m;
  }
- void Seasonal(Face f){string hatShape=f.Season=="Christmas"&&f.CustomAppearance!=null&&f.CustomAppearance.Enabled?f.CustomAppearance.Shape:"Round";if(f.Season==seasonKey&&f.SeasonIntensity==seasonLevel&&hatShape==seasonShape)return;seasonKey=f.Season;seasonLevel=f.SeasonIntensity;seasonShape=hatShape;seasonal.Children.Clear();bool festive=f.SeasonIntensity=="Festive";if(f.Season=="Classic"){if((f.CustomAppearance==null||!f.CustomAppearance.Enabled)&&!head.Children.Contains(antenna))head.Children.Add(antenna);return;}head.Children.Remove(antenna);
+ void Seasonal(Face f){string hatShape=(f.Season=="Christmas"||f.Season=="Wizard")&&f.CustomAppearance!=null&&f.CustomAppearance.Enabled?f.CustomAppearance.Shape:"Round";if(f.Season==seasonKey&&f.SeasonIntensity==seasonLevel&&hatShape==seasonShape)return;seasonKey=f.Season;seasonLevel=f.SeasonIntensity;seasonShape=hatShape;seasonal.Children.Clear();bool festive=f.SeasonIntensity=="Festive";if(f.Season=="Classic"){if((f.CustomAppearance==null||!f.CustomAppearance.Enabled)&&!head.Children.Contains(antenna))head.Children.Add(antenna);return;}head.Children.Remove(antenna);
   switch(f.Season){
    case "Christmas":
     var hat=new Model3DGroup();seasonal.Children.Add(hat);double hatWidth=hatShape=="Oval"?.86:hatShape=="Capsule"?1.08:1;double hatY=hatShape=="Oval"?.10:hatShape=="Capsule"?-.25:hatShape=="Rounded square"?-.07:0;var hatTransform=new Transform3DGroup();hatTransform.Children.Add(new ScaleTransform3D(hatWidth,.82,1));hatTransform.Children.Add(new TranslateTransform3D(0,hatY+.86*.18,0));hat.Transform=hatTransform;
     Ellipsoid(hat,0,.86,.02,.65,.095,.50,FestWhite);Model(hat,SantaHat,FestRed,0,0,0,1,1,1);Ellipsoid(hat,.77,.74,0,.11,.12,.11,FestWhite);
     if(festive){Ellipsoid(seasonal,0,-.77,.08,.57,.105,.49,FestRed);Ellipsoid(seasonal,.30,-.90,.39,.095,.20,.065,FestRed);}break;
+   case "Wizard":
+    var wizardFit=WizardRules.Fit(hatShape);var wizardHat=new Model3DGroup();seasonal.Children.Add(wizardHat);
+    var wizardTransform=new Transform3DGroup();wizardTransform.Children.Add(new ScaleTransform3D(wizardFit.NativeWidth,wizardFit.NativeHeight,1));wizardTransform.Children.Add(new TranslateTransform3D(0,wizardFit.NativeY,0));wizardHat.Transform=wizardTransform;
+    // Wide brim, soft crown, burgundy belt and antiqued brass buckle; the base follows the head.
+    Ellipsoid(wizardHat,0,0,.025,.80,.075,.52,WizardBrim);
+    Model(wizardHat,WizardHat,WizardCloth,0,0,0,1,1,1);
+    Ellipsoid(wizardHat,0,.075,.014,.55,.075,.41,WizardBand);
+    Ellipsoid(wizardHat,0,.072,.405,.115,.074,.033,Gold);
+    Ellipsoid(wizardHat,0,.072,.431,.064,.040,.014,WizardBand);
+    Ellipsoid(wizardHat,.015,.072,.445,.012,.041,.009,Gold);
+    if(festive){Ellipsoid(wizardHat,-.27,.22,.28,.021,.021,.016,Gold);Ellipsoid(wizardHat,-.16,.30,.22,.016,.016,.014,Gold);}
+    break;
    case "Tet":
     Ellipsoid(seasonal,0,.91,0,.60,.17,.49,FestDarkRed);Ellipsoid(seasonal,0,1.04,0,.52,.20,.42,FestRed);Ellipsoid(seasonal,0,.96,0,.54,.036,.45,Gold);Ellipsoid(seasonal,0,.97,.46,.10,.10,.028,Gold);
     if(festive){Ellipsoid(seasonal,.91,-.64,.39,.16,.27,.045,FestRed);Ellipsoid(seasonal,.91,-.60,.44,.07,.07,.016,Gold);}break;
@@ -99,9 +120,10 @@ sealed class LivingScene {
  public void Update(Face f){bool custom=f.CustomAppearance!=null&&f.CustomAppearance.Enabled;
  Cosmetics(f.Season=="Classic"?(custom?f.CustomAppearance.Accessory:f.Accessory):"None",f.WorkFocus||(custom&&(f.CustomAppearance.Ear=="Headphones"||f.CustomAppearance.Accessory=="Headphones")));Seasonal(f);Workshop(f);yaw.Angle=f.Yaw;pitch.Angle=f.Pitch;roll.Angle=f.Mood=="Confused"?8:f.Motion?Math.Sin(f.MotionTime*.96)*1.8:0;bob.OffsetY=(f.Motion?Math.Sin(f.MotionTime*1.12)*.035+(f.Mood=="Bounce"?Math.Abs(Math.Sin(f.MotionTime*3.6))*.065:0):0)-f.DockPose*.045;
  var light=f.Mood=="Overdue"?Color.FromRgb(180,55,65):f.Mood=="Reminder"?Color.FromRgb(185,125,55):f.Mood=="Celebrate"?Color.FromRgb(65,175,110):Color.FromRgb(80,145,195);if(rim.Color!=light)rim.Color=light;
- bool waving=f.Mood=="Wave";if(waving&&!head.Children.Contains(wave))head.Children.Add(wave);else if(!waving&&head.Children.Contains(wave))head.Children.Remove(wave);if(waving)waveRotation.Angle=-20+Math.Sin(f.MotionTime*9)*22;
+ bool waving=f.Mood=="Wave"&&f.Season!="Wizard";if(waving&&!head.Children.Contains(wave))head.Children.Add(wave);else if(!waving&&head.Children.Contains(wave))head.Children.Remove(wave);if(waving)waveRotation.Angle=-20+Math.Sin(f.MotionTime*9)*22;
  var key=Math.Ceiling(f.DocumentMouth*16)+"|"+f.Mood+"|"+f.Blink+"|"+f.Talking+"|"+(f.Talking||f.Mood=="Scan"?f.Phase%8:0)+"|"+Math.Round(f.EyeX)+"|"+Math.Round(f.EyeY);
  if(key==faceKey)return;faceKey=key;var drawing=new DrawingGroup();using(var d=drawing.Open()){d.DrawRectangle(Brushes.Transparent,null,new Rect(62,96,132,76));f.DrawFeatures(d);}drawing.Freeze();var brush=new DrawingBrush(drawing){ViewboxUnits=BrushMappingMode.Absolute,Viewbox=new Rect(62,96,132,76),Stretch=Stretch.Fill};brush.Freeze();display.Brush=brush;
  }
 }
 }
+

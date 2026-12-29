@@ -56,7 +56,7 @@ namespace Nova {
   readonly Dictionary<DialogueEvent,int> previous=new Dictionary<DialogueEvent,int>();
   readonly Dictionary<DialogueEvent,double> next=new Dictionary<DialogueEvent,double>();
   double ambientNext,gestureNext;
-  public string Take(DialogueEvent kind,double now,Random random,bool vi,bool bypassGlobal=false,double multiplier=1){
+  public string Take(DialogueEvent kind,double now,Random random,bool vi,bool bypassGlobal=false,double multiplier=1,bool wizard=false){
    double due;
    if(next.TryGetValue(kind,out due)&&now<due)return null;
    bool ambient=DialogueRules.Ambient(kind);
@@ -67,7 +67,7 @@ namespace Nova {
    previous[kind]=index;next[kind]=now+DialogueRules.Cooldown(kind)*multiplier;
    ambientNext=Math.Max(ambientNext,now+20*multiplier);
    if(gesture)gestureNext=now+8*multiplier;
-   return DialogueRules.Text(kind,index,vi);
+   string line=DialogueRules.Text(kind,index,vi);return wizard&&!vi?WizardRules.SeasonalLine(kind,index,line):line;
   }
  }
  // Only tracks duration of activity using Windows' idle duration, never actual keyboard content.
@@ -85,3 +85,4 @@ namespace Nova {
   public void Acknowledge(){next=elapsed+ReminderSeconds;}
  }
 }
+

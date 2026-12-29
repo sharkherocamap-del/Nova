@@ -1,3 +1,11 @@
+# NOVA V3.4.0 — Wizard Season
+
+- One classical wizard decoration (no new presets): curved felt hat, burgundy band, brass buckle and carved wooden wand. The hat is a fitted mesh in native 3D and shaded vector art in cached mode.
+- Automatic: Dec 29 to the beginning of the existing Tết season (seven days before Tết), recurring with the supported calendar through 2045. The first interval is Dec 29, 2026–Jan 29, 2027 inclusive. Existing birthday priority, manual overrides and Classic/off remain.
+- NOVA occasionally flicks and waves its wand, with golden sparks, an egg-tart summoning or a miscast. Task completion triggers a flourish; feeding, charging and wandering have passive, action-owned effects. Existing dialogue and battery/scheduling rules stay intact.
+- NOVA Studio → Classic & seasonal → Wizard to preview manually; use Expression preview → Wand wave. Use Auto for the seasonal schedule. Seasonal particles and animation settings are respected.
+- No extra runtime dependencies. See Version/WINDOWS_CHECKLIST.md for desktop acceptance.
+
 # NOVA V3.3.3 — Compact Category Board
 
 - One fixed pair of To-do / Completed Today column headings with overall counts; they stay aligned with the scrollable rows, including the scrollbar.
@@ -349,3 +357,4 @@ Windows 10/11, Visual Studio 2022, WPF, C# 7.3, .NET Framework 4.8. Offline oper
 Task dependencies, natural-language Quick Add and offline speech are not active. Their old fields/source may remain for compatibility; legacy parser source is excluded from the app project. Tests may still exercise historical pure functions. No runtime speech dependency. Live 3D uses native meshes, a curved textured visor and real geometry for cosmetics. Cached mode retains the V2.2 shell images.
 
 Read `Version/CHANGELOG.md` and `Version/VERIFICATION.md` before deployment. Windows build, logic test execution, UI tests and performance measurements remain unverified in this environment.
+

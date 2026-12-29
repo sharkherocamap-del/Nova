@@ -15,6 +15,7 @@ class LogicTests {
  tests+=KnowledgeTests.Run();
  tests+=BehaviorTests.Run();
  tests+=AppearanceTests.Run();
+ tests+=WizardTests.Run();
  Check(UpdateRules.StableVersion("v3.0.10")>UpdateRules.StableVersion("v3.0.2"),"numeric update version");
  Check(UpdateRules.StableVersion("v3.0.2-rc1")==null,"prerelease rejected");
  Check(UpdateRules.StableVersion("v03.0.2")==null,"noncanonical tag rejected");
@@ -359,7 +360,7 @@ var now=new DateTime(2026,12,4,12,0,0);var s=new State{Next=now.AddMinutes(30)};
  Check(SeasonalRules.Resolve("Auto",0,0,new DateTime(2026,11,30,23,59,59))=="Classic"&&SeasonalRules.Resolve("Auto",0,0,new DateTime(2026,12,1))=="Christmas"&&SeasonalRules.Resolve("Auto",0,0,new DateTime(2026,12,26,23,59,59))=="Christmas"&&SeasonalRules.Resolve("Auto",0,0,new DateTime(2026,12,27))=="Classic","Christmas inclusive dates");
  Check(SeasonalRules.Resolve("Auto",0,0,new DateTime(2026,10,24))=="Classic"&&SeasonalRules.Resolve("Auto",0,0,new DateTime(2026,10,25))=="Halloween"&&SeasonalRules.Resolve("Auto",0,0,new DateTime(2026,10,31))=="Halloween"&&SeasonalRules.Resolve("Auto",0,0,new DateTime(2026,11,1))=="Classic","Halloween inclusive dates");
  Check(SeasonalRules.TetDate(2027)==new DateTime(2027,2,6)&&SeasonalRules.TetDate(2030)==new DateTime(2030,2,2),"Vietnamese Tet dates include UTC+7 difference in 2030");
- for(int year313=2025;year313<=2045;year313++){var tet313=SeasonalRules.TetDate(year313).Value;Check(SeasonalRules.Resolve("Auto",0,0,tet313.AddDays(-8))=="Classic"&&SeasonalRules.Resolve("Auto",0,0,tet313.AddDays(-7))=="Tet"&&SeasonalRules.Resolve("Auto",0,0,tet313.AddDays(7))=="Tet"&&SeasonalRules.Resolve("Auto",0,0,tet313.AddDays(8))=="Classic","Tet boundaries "+year313);}
+ for(int year313=2025;year313<=2045;year313++){var tet313=SeasonalRules.TetDate(year313).Value;Check(SeasonalRules.Resolve("Auto",0,0,tet313.AddDays(-8))==(year313>=2027?"Wizard":"Classic")&&SeasonalRules.Resolve("Auto",0,0,tet313.AddDays(-7))=="Tet"&&SeasonalRules.Resolve("Auto",0,0,tet313.AddDays(7))=="Tet"&&SeasonalRules.Resolve("Auto",0,0,tet313.AddDays(8))=="Classic","Tet boundaries "+year313);}
  Check(SeasonalRules.TetDate(2024)==null&&SeasonalRules.TetDate(2046)==null&&SeasonalRules.Resolve("Auto",0,0,new DateTime(2046,2,1))=="Classic","out-of-table Tet fallback");
  Check(SeasonalRules.Resolve("Auto",12,25,new DateTime(2026,12,25))=="Birthday"&&SeasonalRules.Resolve("Auto",2,6,new DateTime(2027,2,6))=="Birthday","birthday overrides holidays");
  Check(SeasonalRules.Resolve("Auto",2,29,new DateTime(2027,2,28))=="Birthday"&&SeasonalRules.Resolve("Auto",2,29,new DateTime(2028,2,28))!="Birthday"&&SeasonalRules.Resolve("Auto",2,29,new DateTime(2028,2,29))=="Birthday","leap birthday policy");
@@ -399,3 +400,4 @@ var now=new DateTime(2026,12,4,12,0,0);var s=new State{Next=now.AddMinutes(30)};
  }
  Console.WriteLine(tests+" tests passed.");}
 }
+

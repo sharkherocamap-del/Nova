@@ -1,3 +1,7 @@
+# V3.4.0 verification
+
+Baseline: V3.3.3. Tests/WizardTests.cs covers recurring season boundaries, Tết and birthday priority, manual/off modes, geometry at minimum/maximum scales, wave trajectory, interruption, cooldown, charging and retained sayings. Desktop visual acceptance on Windows is separate from the Windows compile and logic tests.
+
 # V3.3.3 verification
 
 Baseline: V3.3.2. Regression coverage in Tests/KnowledgeTests.cs validates the shared board projection and global totals, category order and color index, filtering, sorting, same-category completion and rollover. WPF layout, real scrollbar alignment, theme and DPI checks require Windows desktop acceptance.
@@ -15,3 +19,4 @@ Baseline: NOVA V3.3.0 complete source. New regression cases in Tests/KnowledgeTe
 Baseline: NOVA V3.2.1 complete source. Existing changed source files were checked against GitHub main blob SHAs. The upgrade retains the full companion renderer/assets and the existing GitHub Windows build/test workflow. New console regression cases are in Tests/KnowledgeTests.cs.
 
 Windows GUI interaction and DPI acceptance require a Windows desktop. See WINDOWS_CHECKLIST.md. No old executable is included in the source package.
+

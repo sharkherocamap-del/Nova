@@ -1,3 +1,10 @@
+# V3.4.0 Windows acceptance
+
+- [ ] In NOVA Studio, choose Wizard manually. Compare all five shells and legacy skins in Cached 3D and Real-time 3D at minimum/maximum sizes; rotate native preview, verify hat contact, visible eyes/mouth, and no clipping. Verify with the dock visible and at 100/125/150% DPI.
+- [ ] Select Expression preview → Wand wave. Verify wand flick/sweep, glow, no face obstruction; leave Studio and confirm preview timer stops. Choose Classic and Auto to check existing decorations and dates.
+- [ ] Leave NOVA idle: within 35–75 seconds of eligibility it waves, with 90–180 seconds between random casts. Confirm a completion flourish; feeding/charging/wandering, reminders, drag, hidden and focus states interrupt or suppress autonomous magic. The feeding egg-tart bubble and browser launch still work. Test particles off, animations off, Minimal personality and quiet hours.
+- [ ] Verify original dock designs, charging progress, 30-minute virtual charge, category workspace and updater remain unchanged. Check all four screen corners.
+
 # V3.3.3 Windows acceptance
 
 - [ ] To-do List shows exactly one To-do and one Completed Today header, each with a total. Scroll a long category list; headers remain fixed and align to both columns when the scrollbar appears/disappears.
@@ -33,3 +40,4 @@ Use ONE exact 3.3.0 artifact from a successful Windows build. Back up the full N
 - [ ] Drag/drop Text and Document identifiers; chewing/swallowing and browser launch; charge or leave dock, wander, reminders, activity and randomized sayings. Try click-through recovery from tray and optional focus timer. Verify no conflicts or clipping.
 - [ ] Test backup/restore/CSV using a disposable data copy and confirm new fields are present.
 - [ ] Publish only after successful automated build/tests and this acceptance, from main using explicit publish workflow dispatch. No old executable or failed build should be distributed.
+

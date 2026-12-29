@@ -13,10 +13,19 @@ sealed class SeasonalEffects:FrameworkElement {
  static readonly Brush Velvet=Fabric(Color.FromRgb(244,81,91),Color.FromRgb(147,24,42),55),Fur=Fabric(Colors.White,Color.FromRgb(200,218,232),90);
  static Pen P(Brush b,double w){var p=new Pen(b,w){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round};p.Freeze();return p;}
  static readonly Pen GoldPen=P(Gold,3),SnowPen=P(White,2),StringPen=P(White,1.5),GreenPen=P(Green,4),RedPen=P(Red,12),DarkPen=P(Dark,3);
- string season="Classic",hatShape="Round";bool live,festive,sparkles;int particleFrame=-1;double offset;
- public void Set(Face f,bool native){string key=f.Season??"Classic";bool extra=f.SeasonIntensity=="Festive",fx=key!="Classic"&&SeasonalRules.ParticlesActive(f.SeasonParticles,f.Motion,f.Mood);string shape=key=="Christmas"&&f.CustomAppearance!=null&&f.CustomAppearance.Enabled?f.CustomAppearance.Shape:"Round";int frame=fx?(int)(f.MotionTime*8)%240:-1;double bob=!native&&key!="Classic"&&f.Motion?Math.Sin(f.MotionTime*2.24)*2.7:0;
-  if(season==key&&hatShape==shape&&live==native&&festive==extra&&sparkles==fx&&particleFrame==frame&&Math.Abs(offset-bob)<.5)return;season=key;hatShape=shape;live=native;festive=extra;sparkles=fx;particleFrame=frame;offset=bob;InvalidateVisual();}
+ string season="Classic",hatShape="Round";bool live,festive,sparkles;int particleFrame=-1;double offset;WizardPose wizard;bool wizardParticles;
+ public void Set(Face f,bool native){string key=f.Season??"Classic";bool extra=f.SeasonIntensity=="Festive",fx=key!="Classic"&&SeasonalRules.ParticlesActive(f.SeasonParticles,f.Motion,f.Mood);string shape=(key=="Christmas"||key=="Wizard")&&f.CustomAppearance!=null&&f.CustomAppearance.Enabled?f.CustomAppearance.Shape:"Round";int frame=fx?(int)(f.MotionTime*8)%240:-1;double bob=!native&&key!="Classic"&&f.Motion?Math.Sin(f.MotionTime*2.24)*2.7:0;
+  var nextWizard=key=="Wizard"?f.WizardPose:new WizardPose(WizardEffect.None,0);
+  bool showMagic=key=="Wizard"&&f.SeasonParticles;
+  if(key=="Wizard"){bob=native?-(f.Motion?Math.Sin(f.MotionTime*1.12)*2.7:0)+f.DockPose*3.5:bob+f.DockPose*5;fx=false;frame=-1;}
+  bool wizardChanged=nextWizard.Effect!=wizard.Effect||Math.Abs(nextWizard.Progress-wizard.Progress)>.004||showMagic!=wizardParticles;
+  wizard=nextWizard;wizardParticles=showMagic;
+  if(!wizardChanged&&season==key&&hatShape==shape&&live==native&&festive==extra&&sparkles==fx&&particleFrame==frame&&Math.Abs(offset-bob)<.5)return;season=key;hatShape=shape;live=native;festive=extra;sparkles=fx;particleFrame=frame;offset=bob;InvalidateVisual();}
  protected override void OnRender(DrawingContext d){base.OnRender(d);if(season=="Classic"||ActualWidth<=0||ActualHeight<=0)return;d.PushClip(new RectangleGeometry(new Rect(0,0,ActualWidth,ActualHeight)));d.PushTransform(new ScaleTransform(ActualWidth/256,ActualHeight/256));
+  if(season=="Wizard"){
+   if(!live)WizardArt.Hat(d,WizardRules.Fit(hatShape),offset,festive);
+   WizardArt.WandAndEffects(d,wizard,offset,wizardParticles,festive);d.Pop();d.Pop();return;
+  }
   if(!live){d.PushTransform(new TranslateTransform(0,offset));switch(season){
    case "Christmas":double hatOffset=hatShape=="Oval"?-9:hatShape=="Capsule"?24:hatShape=="Rounded square"?2:0;double hatScale=hatShape=="Oval"?.84:hatShape=="Capsule"?1.06:1;d.PushTransform(new TranslateTransform(0,hatOffset));d.PushTransform(new ScaleTransform(hatScale,1,128,70));d.DrawGeometry(Velvet,null,Santa);d.DrawGeometry(DarkRed,null,SantaFold);d.DrawRoundedRectangle(Fur,null,new Rect(65,61,121,18),9,9);d.DrawEllipse(Fur,null,new Point(207,86),11,11);d.Pop();d.Pop();if(festive){d.DrawLine(RedPen,new Point(81,193),new Point(172,193));d.DrawRoundedRectangle(Red,null,new Rect(155,190,20,29),4,4);}break;
    case "Tet":d.DrawEllipse(DarkRed,null,new Point(128,49),55,30);d.DrawEllipse(Red,null,new Point(128,41),49,24);d.DrawEllipse(null,GoldPen,new Point(128,47),49,23);d.DrawRoundedRectangle(DarkRed,GoldPen,new Rect(68,55,120,16),6,6);d.DrawEllipse(Gold,null,new Point(128,59),7,7);if(festive){d.PushTransform(new RotateTransform(12,218,185));d.DrawRoundedRectangle(Red,GoldPen,new Rect(204,161,28,43),3,3);d.DrawEllipse(Gold,null,new Point(218,181),6,6);d.Pop();}break;
@@ -28,3 +37,4 @@ sealed class SeasonalEffects:FrameworkElement {
  }
 }
 }
+

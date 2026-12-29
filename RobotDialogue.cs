@@ -17,7 +17,7 @@ namespace Nova {
    canvas.Children.Add(ambientNotice);
   }
   double DialogueMultiplier {get{return c.S.DialogueFrequency=="Rare"?2.0:c.S.DialogueFrequency=="Frequent"?.6:1.0;}}
-  string Say(DialogueEvent kind,bool bypassGlobal=false){if(c.S.DialogueFrequency=="Off"&&kind!=DialogueEvent.BackToWork&&kind!=DialogueEvent.Feeding)return null;return dialogue.Take(kind,wanderClock.Elapsed.TotalSeconds,random,false,bypassGlobal,DialogueMultiplier);}
+  string Say(DialogueEvent kind,bool bypassGlobal=false){if(c.S.DialogueFrequency=="Off"&&kind!=DialogueEvent.BackToWork&&kind!=DialogueEvent.Feeding)return null;return dialogue.Take(kind,wanderClock.Elapsed.TotalSeconds,random,false,bypassGlobal,DialogueMultiplier,SeasonalRules.Resolve(c.S,DateTime.Now)=="Wizard");}
   bool DialogueAvailable(DateTime now){return BehaviorAvailable&&!ClickThroughActive&&!HasReminder&&!HasUpdate&&!DocumentVisual&&!MenuOpen&&!DockMenuOpen&&!dragging&&!dockDragging&&touchMood==""&&!taps.Pending&&c.S.AnimateRobot&&c.S.PersonalityMode!="Minimal"&&!Rules.Suppressed(c.S,now)&&wanderNotice.Visibility!=Visibility.Visible&&touchNotice.Visibility!=Visibility.Visible;}
   bool BoardOpen {get{return c.Dash!=null&&c.Dash.IsVisible&&c.Dash.WindowState!=WindowState.Minimized;}}
   bool AmbientPhase(DialogueEvent kind){
@@ -37,9 +37,9 @@ namespace Nova {
    if(c.Work.Active&&kind!=DialogueEvent.TaskDone&&kind!=DialogueEvent.AllDone&&kind!=DialogueEvent.LongWork)return false;
    return true;
   }
-  bool ShowAmbient(DialogueEvent kind,bool important=false){
+  bool ShowAmbient(DialogueEvent kind,bool important=false,string overrideText=null){
    if(!AmbientAllowed(kind,DateTime.Now)||(!important&&(AmbientVisible||chargingNotice.Visibility==Visibility.Visible)))return false;
-   string text=Say(kind,important);if(string.IsNullOrEmpty(text))return false;
+   string text=Say(kind,important);if(string.IsNullOrEmpty(text))return false;if(!string.IsNullOrEmpty(overrideText))text=overrideText;
    if(important)HideChargingNotice();
    if(mini)ClearBubble(false,false);
    ambientKind=kind;ambientUntil=wanderClock.Elapsed.TotalSeconds+4;
@@ -62,3 +62,4 @@ namespace Nova {
   }
  }
 }
+

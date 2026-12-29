@@ -1,3 +1,10 @@
+## NOVA V3.4.0 — Wizard Season
+
+- Automatic classical wizard decoration from December 29 until the existing Tết lead-in, repeated annually through the known calendar; manual Wizard mode for preview.
+- Shape-fitted felt hat, burgundy band with brass buckle, native mesh and cached shaded artwork; wooden floating wand with intermittent flick/sweep, sparks, egg-tart and miscast effects.
+- Interruptible shared-dispatcher spell schedule, preserves feeding/reminder/dock/wandering priorities, randomized sayings and existing cooldowns; original egg-tart/EBT lines preserved.
+- Studio expression preview for wand wave; geometry/date/timing/priority regression tests. No new presets, dependencies or changes to user data.
+
 ## NOVA V3.3.3 — Compact Category Board
 
 - Fixed global To-do and Completed Today headings; shared category rows with equal-width columns and subtle dividers.
@@ -685,3 +692,4 @@ Click robot or reminder to open Mission Control. Drag robot to reposition on pri
 Source-only delivery: Linux authoring environment has no Windows WPF runtime or C# compiler. Not compiled or executed. Verify on Windows before relying on reminders. Performance targets not measured. Primary screen only; overdue list row styling refreshes when dashboard is reopened or edited. No deadline-specific alarms yet, only periodic summaries. 
 
 Manual acceptance checks: build Release; start once and attempt second launch; add task with no date and task with past due date; reject invalid time; edit title/date; complete/reopen; delete confirmation; set interval to 1 min and duration to 5 sec; confirm bubble appears without dashboard activation; click bubble and robot; snooze; pause and wait beyond interval; hide/unhide and check tray; drag and restart; close dashboard while robot remains active; exit and restart to verify persisted tasks; test startup toggle; confirm no pending tasks produces no reminders; check CPU/RAM in Task Manager and high DPI screen placement.
+

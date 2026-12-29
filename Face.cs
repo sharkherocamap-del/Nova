@@ -7,7 +7,7 @@ using System.Windows.Media.Imaging;
 namespace Nova {
 // Real-time native WPF scene or V2.2 cached shell, with shared expressions.
 class Face:Grid {
- public string Renderer="Cached 3D";public double Yaw,Pitch,EyeX,EyeY,MotionTime;public double DocumentMouth,DockPose;
+ public string Renderer="Cached 3D";public double Yaw,Pitch,EyeX,EyeY,MotionTime;public double DocumentMouth,DockPose;public WizardPose WizardPose;
  public RobotAppearance CustomAppearance;
  readonly WorkshopEffects workshopEffects=new WorkshopEffects{IsHitTestVisible=false};
  bool Custom {get{return CustomAppearance!=null&&CustomAppearance.Enabled;}}
@@ -26,8 +26,8 @@ class Face:Grid {
  static Brush BrushOf(byte r,byte g,byte b){var brush=new SolidColorBrush(Color.FromRgb(r,g,b));brush.Freeze();return brush;}
  static readonly Brush Cyan=BrushOf(111,240,251),Amber=BrushOf(255,211,122),Rose=BrushOf(255,139,155),Mint=BrushOf(140,251,192),Lavender=BrushOf(192,193,253);
  static readonly Brush GlowBlue=new SolidColorBrush(Color.FromArgb(42,110,237,251));
- protected override void OnRender(DrawingContext d){base.OnRender(d);if(Live&&scene!=null)return;if(ActualWidth<=0||ActualHeight<=0)return;d.DrawRectangle(Brushes.Transparent,null,new Rect(0,0,ActualWidth,ActualHeight));d.PushTransform(new ScaleTransform(ActualWidth/256,ActualHeight/256));double y=(Motion?Math.Sin(MotionTime*2.24)*2.7:0)+DockPose*5;d.PushTransform(new TranslateTransform(0,y));if(Season!="Classic")d.PushClip(new RectangleGeometry(new Rect(0,49,256,207)));if(Custom)WorkshopArt.Shell(d,CustomAppearance,Season);else d.DrawImage(LoadShell(Skin),new Rect(0,0,256,256));if(Season!="Classic")d.Pop();
-  if(Mood=="Wave"){var p=new Pen(BrushOf(131,161,190),9){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round};Curve(d,p,210,163,242,160,238,125+Math.Sin(MotionTime*9)*8);d.DrawEllipse(Cyan,null,new Point(238,125+Math.Sin(MotionTime*9)*8),6,7);}
+ protected override void OnRender(DrawingContext d){base.OnRender(d);if(Live&&scene!=null)return;if(ActualWidth<=0||ActualHeight<=0)return;d.DrawRectangle(Brushes.Transparent,null,new Rect(0,0,ActualWidth,ActualHeight));d.PushTransform(new ScaleTransform(ActualWidth/256,ActualHeight/256));double y=(Motion?Math.Sin(MotionTime*2.24)*2.7:0)+DockPose*5;d.PushTransform(new TranslateTransform(0,y));if(Season!="Classic"&&(Season!="Wizard"||!Custom))d.PushClip(new RectangleGeometry(new Rect(0,49,256,207)));if(Custom)WorkshopArt.Shell(d,CustomAppearance,Season);else d.DrawImage(LoadShell(Skin),new Rect(0,0,256,256));if(Season!="Classic"&&(Season!="Wizard"||!Custom))d.Pop();
+  if(Mood=="Wave"&&Season!="Wizard"){var p=new Pen(BrushOf(131,161,190),9){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round};Curve(d,p,210,163,242,160,238,125+Math.Sin(MotionTime*9)*8);d.DrawEllipse(Cyan,null,new Point(238,125+Math.Sin(MotionTime*9)*8),6,7);}
   if(WorkFocus||(Custom&&CustomAppearance.Accessory=="Headphones")){var headPen=new Pen(BrushOf(50,68,89),8);Curve(d,headPen,36,111,128,-4,220,111);d.DrawRoundedRectangle(BrushOf(50,68,89),null,new Rect(31,98,16,45),7,7);d.DrawRoundedRectangle(BrushOf(50,68,89),null,new Rect(209,98,16,45),7,7);}
   string accessory=Custom?CustomAppearance.Accessory:Accessory;
   if(Season=="Classic"){if(accessory=="Halo")d.DrawEllipse(null,new Pen(Amber,5),new Point(128,28),37,9);else if(accessory=="Bow"){d.DrawEllipse(Rose,null,new Point(72,49),14,9);d.DrawEllipse(Rose,null,new Point(96,49),14,9);d.DrawEllipse(Brushes.White,null,new Point(84,49),5,5);}else if(accessory=="Crown")d.DrawGeometry(Amber,null,Geometry.Parse("M 156,55 L 152,27 L 168,39 L 181,20 L 194,39 L 210,27 L 206,55 Z"));else if(accessory=="Star pin")d.DrawGeometry(Amber,null,Geometry.Parse("M 208,52 L 212,64 L 225,64 L 215,72 L 219,85 L 208,77 L 197,85 L 201,72 L 191,64 L 204,64 Z"));
@@ -65,3 +65,4 @@ class Face:Grid {
  static void Curve(DrawingContext d,Pen p,double x,double y,double cx,double cy,double ex,double ey){var g=new StreamGeometry();using(var ctx=g.Open()){ctx.BeginFigure(new Point(x,y),false,false);ctx.QuadraticBezierTo(new Point(cx,cy),new Point(ex,ey),true,false);}d.DrawGeometry(null,p,g);}
 }
 }
+
